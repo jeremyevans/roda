@@ -1,5 +1,7 @@
 === master
 
+* Deprecate the padrino_render plugin (jeremyevans)
+
 * Support nested r.is calls in not_allowed plugin (jeremyevans)
 
 * Support query method in not_allowed plugin on Rack 3.3+ (jeremyevans)

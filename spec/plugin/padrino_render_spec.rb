@@ -7,8 +7,11 @@ rescue LoadError
 else
 describe "padrino_render plugin" do
   before do
+    spec = self
     app(:bare) do
-      plugin :padrino_render, :views=>"./spec/views"
+      spec.deprecated do
+        plugin :padrino_render, :views=>"./spec/views"
+      end
 
       route do |r|
         

@@ -1,5 +1,7 @@
 # frozen-string-literal: true
 
+Roda::RodaPlugins.warn("The padrino_render plugin is deprecated and will be removed in Roda 4. Drop the plugin and switch render calls to view.", uplevel: 5)
+
 #
 class Roda
   module RodaPlugins
