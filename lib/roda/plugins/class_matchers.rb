@@ -77,9 +77,6 @@ class Roda
     # Use of <tt>segment: true</tt> requires that the regexp not match more than
     # one segment (i.e. it cannot match +/+). Additionally, the entire segment will
     # be captured, so any capture groups in the regexp will be ignored.
-    #
-    # This plugin does not work with the params_capturing plugin, as it does not
-    # offer the ability to associate block arguments with named keys.
     module ClassMatchers
       def self.load_dependencies(app)
         app.plugin :_symbol_class_matchers

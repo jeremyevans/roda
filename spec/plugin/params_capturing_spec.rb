@@ -1,7 +1,7 @@
 require_relative "../spec_helper"
 
 describe "params_capturing plugin" do 
-  it "should add captures to r.params for symbol matchers" do
+  deprecated "should add captures to r.params for symbol matchers" do
     app(:params_capturing) do |r|
       r.on('foo', :y, :z, :w) do |y, z, w|
         (r.params.values_at('y', 'z', 'w') + [y, z, w, r.params['captures'].length]).join('-')

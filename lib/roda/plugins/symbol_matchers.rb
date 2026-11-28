@@ -44,9 +44,6 @@ class Roda
     # Would match +/users/foobar123+, but not +/users/foo+, +/users/FooBar123+,
     # or +/users/foobar_123+.
     #
-    # If using this plugin with the params_capturing plugin, this plugin should
-    # be loaded first.
-    #
     # You can provide a block when calling +symbol_matcher+, and it will be called
     # for all matches to allow for type conversion:
     #
@@ -102,9 +99,7 @@ class Roda
     # Blocks passed to the symbol matchers plugin are evaluated in route
     # block context.
     #
-    # If providing a block to the symbol_matchers plugin, the symbol may 
-    # not work with the params_capturing plugin. Note that the use of
-    # symbol matchers inside strings when using the placeholder_string_matchers
+    # Note that the use of symbol matchers inside strings when using the placeholder_string_matchers
     # plugin only uses the regexp, it does not respect the conversion blocks
     # registered with the symbols.
     module SymbolMatchers

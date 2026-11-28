@@ -1,7 +1,7 @@
 require_relative "../spec_helper"
 
 describe "params_capturing_restore plugin" do 
-  it "should add captures to r.params for symbol matchers" do
+  deprecated "should add captures to r.params for symbol matchers" do
     app(:params_capturing_restore) do |r|
       r.on('foo', :y, :z, :w) do |y, z, w|
         (r.params.values_at('y', 'z', 'w') + [y, z, w, r.params['captures'].length]).join('-')
@@ -39,7 +39,7 @@ describe "params_capturing_restore plugin" do
   end
 
   [:pass, :break].each do |type|
-    it "should work with #{type} plugin" do
+    deprecated "should work with #{type} plugin" do
       app(:bare) do
         plugin type
         plugin :params_capturing_restore

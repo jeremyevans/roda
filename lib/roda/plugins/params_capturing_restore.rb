@@ -1,5 +1,7 @@
 # frozen-string-literal: true
 
+Roda::RodaPlugins.warn("The params_capturing_restore plugin is deprecated and will be removed in Roda 4.", uplevel: 5)
+
 #
 class Roda
   module RodaPlugins

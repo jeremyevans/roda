@@ -1,5 +1,7 @@
 === master
 
+* Deprecate the params_capturing and params_capturing_restore plugins (jeremyevans)
+
 * Deprecate the padrino_render plugin (jeremyevans)
 
 * Support nested r.is calls in not_allowed plugin (jeremyevans)

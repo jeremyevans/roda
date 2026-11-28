@@ -46,7 +46,7 @@ describe "json_parser plugin" do
     req('rack.input'=>rack_input('{"a":{"b":1}'), 'CONTENT_TYPE'=>'application/json', 'REQUEST_METHOD'=>'POST').must_equal [400, {}, []]
   end
 
-  it "returns 400 for invalid json when using params_capturing plugin" do
+  deprecated "returns 400 for invalid json when using params_capturing plugin" do
     @app.plugin :params_capturing
     req('rack.input'=>rack_input('{"a":{"b":1}'), 'CONTENT_TYPE'=>'application/json', 'REQUEST_METHOD'=>'POST').must_equal [400, {}, []]
   end

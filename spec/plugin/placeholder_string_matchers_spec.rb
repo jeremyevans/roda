@@ -55,7 +55,7 @@ describe "placeholder_string_matchers plugin" do
     status("/u/a/jdoe/post/b123").must_equal 404
   end
 
-  it "should work with params_capturing plugin to add captures to r.params for string matchers" do
+  deprecated "should work with params_capturing plugin to add captures to r.params for string matchers" do
     app(:bare) do
       plugin :placeholder_string_matchers
       plugin :params_capturing
