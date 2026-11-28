@@ -22,13 +22,13 @@ class Roda
     #     "Where did it go?"
     #   end
     #
-    # Before not_found is called, any existing headers on the response
+    # Before +not_found+ is called, any existing headers on the response
     # will be cleared.  So if you want to be sure the headers are set
     # even in a not_found block, you need to reset them in the
-    # not_found block.
+    # +not_found+ block.
     #
-    # This plugin is now a wrapper around the +status_handler+ plugin and
-    # still exists mainly for backward compatibility.
+    # This plugin is now a wrapper around the status_handler plugin and
+    # exists for backward compatibility.
     module NotFound
       # Require the status_handler plugin
       def self.load_dependencies(app, &_)
