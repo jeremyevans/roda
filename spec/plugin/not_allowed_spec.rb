@@ -25,6 +25,19 @@ describe "not_allowed plugin" do
         end
       end
 
+      r.is "n" do
+        r.is "b" do
+        end
+
+        r.get do
+          "ng"
+        end
+
+        r.post do
+          "np"
+        end
+      end
+
       r.get do
         r.is 'b' do
           'b'
@@ -61,6 +74,13 @@ describe "not_allowed plugin" do
     body('/c').must_equal 'cg'
     body('/c', 'REQUEST_METHOD'=>'POST').must_equal 'cp'
     s, h, b = req('/c', 'REQUEST_METHOD'=>'PATCH')
+    s.must_equal 405
+    h[RodaResponseHeaders::ALLOW].must_equal 'GET, POST'
+    b.must_be_empty
+
+    body("/n").must_equal 'ng'
+    body("/n", 'REQUEST_METHOD'=>'POST').must_equal 'np'
+    s, h, b = req('/n', 'REQUEST_METHOD'=>'PATCH')
     s.must_equal 405
     h[RodaResponseHeaders::ALLOW].must_equal 'GET, POST'
     b.must_be_empty

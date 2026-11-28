@@ -1,5 +1,9 @@
 === master
 
+* Support nested r.is calls in not_allowed plugin (jeremyevans)
+
+* Support query method in not_allowed plugin on Rack 3.3+ (jeremyevans)
+
 * Fix middleware_stack before and after methods when use is called on the result more than once (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for middleware plugin (jeremyevans)

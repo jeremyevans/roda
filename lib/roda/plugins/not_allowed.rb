@@ -5,7 +5,7 @@ class Roda
   module RodaPlugins
     # The not_allowed plugin makes Roda attempt to automatically
     # support the 405 Method Not Allowed response status. The plugin
-    # changes the +r.get+ and +r.post+ verb methods to automatically
+    # changes the verb methods (e.g. +r.get+, +r.post+) to automatically
     # return a 405 status if they are called with any arguments, and
     # the arguments match but the request method does not match. So
     # this code:
@@ -37,7 +37,7 @@ class Roda
     # will return a 200 response for <tt>GET /</tt> and <tt>POST /</tt>,
     # but a 405 response for <tt>PUT /</tt>.
     #
-    # Note that this plugin will probably not do what you want for
+    # Note that this plugin will not do what you want for
     # code such as:
     #
     #   r.get '' do
@@ -85,6 +85,7 @@ class Roda
         # response in that case.
         def is(*args)
           super(*args) do
+            prev = @_is_verbs
             begin
               is_verbs = @_is_verbs = []
 
@@ -100,7 +101,7 @@ class Roda
 
               ret
             ensure
-              @_is_verbs = nil
+              @_is_verbs = prev
             end
           end
         end
@@ -117,7 +118,7 @@ class Roda
         # Setup methods for all verbs.  If inside an is block and not given
         # arguments, record the verb used.  If given an argument, add an is
         # check with the arguments.
-        %w'get post delete head options link patch put trace unlink'.each do |verb|
+        %w'get post delete head options link patch put trace unlink query'.each do |verb|
           if ::Rack::Request.method_defined?("#{verb}?")
             class_eval(<<-END, __FILE__, __LINE__+1)
               def #{verb}(*args, &block)
