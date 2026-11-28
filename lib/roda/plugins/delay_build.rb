@@ -1,10 +1,10 @@
 # frozen-string-literal: true
 
+Roda::RodaPlugins.warn("The delay_build plugin no longer has an effect. It will be removed in Roda 4.", uplevel: 5)
+
 #
 class Roda
   module RodaPlugins
-    warn("The delay_build plugin no longer has an effect. It will be removed in Roda 4.", uplevel: 1)
-
     module DelayBuild
       module ClassMethods
         # No-op for backwards compatibility

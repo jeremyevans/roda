@@ -1,10 +1,10 @@
 # frozen-string-literal: true
 
+Roda::RodaPlugins.warn("The run_require_slash plugin is deprecated and will be removed in Roda 4.", uplevel: 5)
+
 #
 class Roda
   module RodaPlugins
-    warn("The run_require_slash plugin is deprecated and will be removed in Roda 4.", uplevel: 1)
-
     # The run_require_slash plugin makes +r.run+ a no-op if the remaining
     # path is not empty and does not start with +/+. The Rack SPEC requires that
     # +PATH_INFO+ start with a slash if not empty, so this plugin prevents
