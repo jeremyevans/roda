@@ -83,10 +83,10 @@ class Roda
         # the named template block to get the inline template to use.
         def find_template(options)
           if options[:template] && (template_opts, meth = self.class.named_templates[template_name(options)]; meth)
-            if template_opts
-              options = template_opts.merge(options)
+            options = if template_opts
+              template_opts.merge(options)
             else
-              options = Hash[options]
+              Hash[options]
             end
 
             options[:inline] = send(meth)
