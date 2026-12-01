@@ -93,7 +93,7 @@ class Roda
           needs_httponly = opts.httponly
           if needs_same_site = opts.same_site
             same_site_string = opts.same_site_string
-            same_site_regexp = /;\s*samesite\s*=\s*(\S+)\s*(?:\z|;)/i
+            same_site_regexp = /;\s*samesite\s*=\s*([^;\s]+)\s*(?=\z|;)/i
           end
           action = opts.action
 

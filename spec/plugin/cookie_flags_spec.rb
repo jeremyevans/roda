@@ -130,6 +130,26 @@ describe "cookie_flags plugin" do
     b.wont_match(/samesite/i)
   end
 
+  it "keeps attributes after samesite when modifying samesite" do
+    cookie = nil
+    @app.route do |r|
+      response[RodaResponseHeaders::SET_COOKIE] = cookie
+      ''
+    end
+
+    [
+      ['a=b; SameSite=Lax; Secure; HttpOnly', 'a=b; samesite=strict; Secure; HttpOnly'],
+      ['a=b; SameSite=Lax;Secure;HttpOnly', 'a=b; samesite=strict;Secure;HttpOnly'],
+      ['a=b; SameSite=Lax ; Path=/', 'a=b; samesite=strict; Path=/; secure; httponly'],
+      ['a=b; Secure; HttpOnly; SameSite=Lax', 'a=b; Secure; HttpOnly; samesite=strict'],
+    ].each do |before, after|
+      cookie = before
+      h = header(RodaResponseHeaders::SET_COOKIE)
+      h = h[0] if h.is_a?(Array)
+      h.must_equal after
+    end
+  end
+
   it "supports enforcing samesite=lax" do
     @app.plugin :cookie_flags, :httponly=>false, :secure=>nil, :same_site=>:lax
     _, h, b = req('/nosecure/nohttponly/none')
