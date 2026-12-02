@@ -1,5 +1,7 @@
 === master
 
+* Fix cookie_flags plugin handling of samesite flag when other flags follow it (Asimmimx) (#440)
+
 * Deprecate the params_capturing and params_capturing_restore plugins (jeremyevans)
 
 * Deprecate the padrino_render plugin (jeremyevans)

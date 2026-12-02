@@ -148,6 +148,17 @@ describe "cookie_flags plugin" do
       h = h[0] if h.is_a?(Array)
       h.must_equal after
     end
+
+    [
+      'a=b; SameSite=Strict;Secure;HttpOnly',
+      'a=b; SameSite=Strict; Secure; HttpOnly',
+      'a=b; SameSite=Strict ; Secure; HttpOnly',
+    ].each do |c|
+      cookie = c
+      h = header(RodaResponseHeaders::SET_COOKIE)
+      h = h[0] if h.is_a?(Array)
+      h.must_equal c
+    end
   end
 
   it "supports enforcing samesite=lax" do
