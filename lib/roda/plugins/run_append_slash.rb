@@ -44,7 +44,8 @@ class Roda
         def run(*)
           if @remaining_path.empty?
             if roda_class.run_append_slash_redirect? && !(path = self.path).start_with?('//')
-              redirect("#{path}/")
+              query = query_string
+              redirect(query.empty? ? "#{path}/" : "#{path}/?#{query}")
             else
               @remaining_path += '/'
             end
