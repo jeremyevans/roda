@@ -115,6 +115,15 @@ describe 'request.last_modified' do
     res('HTTP_IF_MODIFIED_SINCE' => (@last_modified + 1).httpdate).must_equal [304, '']
   end
 
+  it 'returns 304 for HEAD requests if modified before If-Modified-Since header' do
+    res('REQUEST_METHOD' => 'HEAD', 'HTTP_IF_MODIFIED_SINCE' => (@last_modified + 1).httpdate).must_equal [304, '']
+  end
+
+  it 'ignores If-Modified-Since header for methods other than GET and HEAD' do
+    res('REQUEST_METHOD' => 'POST', 'HTTP_IF_MODIFIED_SINCE' => (@last_modified + 1).httpdate).must_equal [200, 'ok']
+    res('REQUEST_METHOD' => 'PUT', 'HTTP_IF_MODIFIED_SINCE' => @last_modified.httpdate).must_equal [200, 'ok']
+  end
+
   it 'sets Last-Modified if If-None-Match header present' do
     res('HTTP_IF_NONE_MATCH' => '*', 'HTTP_IF_MODIFIED_SINCE' => (@last_modified + 1).httpdate).must_equal [200, 'ok']
   end

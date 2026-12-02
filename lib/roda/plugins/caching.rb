@@ -79,9 +79,10 @@ class Roda
         # before than the time specified, immediately returns a response
         # with a 412 status.
         #
-        # If the current request does not include an If-None-Match header and
-        # includes an If-Modified-Since header that is equal or later than the
-        # time specified, immediately returns a response with a 304 status.
+        # If the current request is a GET or HEAD request, does not include an
+        # If-None-Match header, and includes an If-Modified-Since header that is
+        # equal or later than the time specified, immediately returns a response
+        # with a 304 status.
         def last_modified(time)
           return unless time
           res = response
@@ -94,7 +95,7 @@ class Roda
             halt
           end
 
-          if !e['HTTP_IF_NONE_MATCH'] && (!status || status == 200) && (ims = time_from_header(e['HTTP_IF_MODIFIED_SINCE'])) && ims >= time.to_i
+          if !e['HTTP_IF_NONE_MATCH'] && (!status || status == 200) && (is_get? || e['REQUEST_METHOD'] == 'HEAD') && (ims = time_from_header(e['HTTP_IF_MODIFIED_SINCE'])) && ims >= time.to_i
             res.status = 304
             halt
           end
