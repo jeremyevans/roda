@@ -82,6 +82,12 @@ describe "run_append_slash plugin" do
     body('//a').must_equal 'sub-root'
   end
 
+  it "keeps the query string when redirecting #run sub apps" do
+    app.plugin :run_append_slash, :use_redirects => true
+    header(RodaResponseHeaders::LOCATION, '/sub', 'QUERY_STRING'=>'a=1&b=2').must_equal '/sub/?a=1&b=2'
+    header(RodaResponseHeaders::LOCATION, '/sub', 'QUERY_STRING'=>'').must_equal '/sub/'
+  end
+
   it "works with run_handler plugin" do
     sub = app(:bare) { }
 
