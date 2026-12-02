@@ -114,8 +114,8 @@ class Roda
         # depending on the request method.
         #
         # When the current request includes an <tt>If-Match</tt> header with an etag that
-        # doesn't match, or where the +weak+ argument was used, immediately returns a
-        # response with a 412 status.
+        # doesn't match, or where the +weak+ argument was used and the header is not
+        # <tt>*</tt>, immediately returns a response with a 412 status.
         def etag(value, opts=(no_positional_opts = true; OPTS), weak: opts[:weak], new_resource: opts.fetch(:new_resource){post?}, **kw)
           RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
           
@@ -131,7 +131,7 @@ class Roda
             end
 
             if ifm = e['HTTP_IF_MATCH']
-              if weak || !etag_matches?(ifm, etag, new_resource)
+              if (weak && ifm != '*') || !etag_matches?(ifm, etag, new_resource)
                 res.status = 412
                 halt
               end

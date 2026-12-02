@@ -245,6 +245,14 @@ describe 'request.etag' do
       status('HTTP_IF_MATCH' => 'W/"foo"', 'weak'=>'true').must_equal 412
     end
 
+    it "sets etag if If-Match is * and etag is weak" do
+      status('HTTP_IF_MATCH' => '*', 'weak'=>'true').must_equal 200
+    end
+
+    it "sets etag and returns 412 if If-Match is * for new resources and etag is weak" do
+      status('HTTP_IF_MATCH' => '*', 'weak'=>'true', 'new_resource'=>'true').must_equal 412
+    end
+
     it "sets etag and returns 412 if If-Match is * for new resources" do
       res('HTTP_IF_MATCH' => '*', 'new_resource'=>'true').must_equal [412, '']
     end
