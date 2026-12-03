@@ -1,5 +1,9 @@
 === master
 
+* Fix handling of * in If-Match header when using weak: true option to r.etag in the caching plugin (Asimmimx) (#441)
+
+* Fix r.last_modified in the caching plugin returning 304 for not GET/HEAD requests (Asimmimx) (#441)
+
 * Fix cookie_flags plugin handling of samesite flag when other flags follow it (Asimmimx) (#440)
 
 * Deprecate the params_capturing and params_capturing_restore plugins (jeremyevans)

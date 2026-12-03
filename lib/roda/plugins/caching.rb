@@ -95,7 +95,8 @@ class Roda
             halt
           end
 
-          if !e['HTTP_IF_NONE_MATCH'] && (!status || status == 200) && (is_get? || e['REQUEST_METHOD'] == 'HEAD') && (ims = time_from_header(e['HTTP_IF_MODIFIED_SINCE'])) && ims >= time.to_i
+          request_method = e['REQUEST_METHOD']
+          if !e['HTTP_IF_NONE_MATCH'] && (!status || status == 200) && (request_method == "GET" || request_method == 'HEAD') && (ims = time_from_header(e['HTTP_IF_MODIFIED_SINCE'])) && ims >= time.to_i
             res.status = 304
             halt
           end
