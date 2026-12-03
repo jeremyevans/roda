@@ -1,5 +1,7 @@
 === master
 
+* Add keyword arguments and deprecate positional hash for run_append_slash plugin (jeremyevans)
+
 * Do not redirect if path starts with /\ for run_append_slash plugin with use_redirects argument (jeremyevans)
 
 * Use 307 status when redirecting for run_append_slash plugin with use_redirects argument (jeremyevans)

@@ -21,14 +21,15 @@ class Roda
     #   # GET /a => App gets "/" as PATH_INFO
     #   # GET /a/ => App gets "/" as PATH_INFO
     module RunAppendSlash
-      # Set plugin specific options.  Options:
-      # :use_redirects :: Whether to issue a redirect to the path with the slash
-      #                   appended, instead of calling the app directly with the
-      #                   trailing slash. Note that if the current path starts
-      #                   with +//+, it will call the app directly instead of
-      #                   redirecting.
-      def self.configure(app, opts=OPTS)
-        app.opts[:run_append_slash_redirect] = !!opts[:use_redirects]
+      # Set plugin specific options.  Arguments:
+      # +use_redirects+ :: Whether to issue a redirect to the path with the slash
+      #                    appended, instead of calling the app directly with the
+      #                    trailing slash. Note that if the current path starts
+      #                    with +//+, it will call the app directly instead of
+      #                    redirecting.
+      def self.configure(app, opts=(no_positional_opts = true; OPTS), use_redirects: opts.fetch(:use_redirects, false), **kw)
+        RodaPlugins.check_keywords("the run_append_slash plugin", no_positional_opts, opts, kw)
+        app.opts[:run_append_slash_redirect] = use_redirects
       end
 
       module ClassMethods
