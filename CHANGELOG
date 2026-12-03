@@ -1,5 +1,11 @@
 === master
 
+* Do not redirect if path starts with /\ for run_append_slash plugin with use_redirects argument (jeremyevans)
+
+* Use 307 status when redirecting for run_append_slash plugin with use_redirects argument (jeremyevans)
+
+* Include query string when redirecting if using run_append_slash plugin with use_redirects argument (Asimmimx) (#442)
+
 * Fix handling of * in If-Match header when using weak: true option to r.etag in the caching plugin (Asimmimx) (#441)
 
 * Fix r.last_modified in the caching plugin returning 304 for not GET/HEAD requests (Asimmimx) (#441)

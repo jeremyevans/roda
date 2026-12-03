@@ -39,6 +39,10 @@ describe "run_append_slash plugin" do
         r.on '/a' do
           r.run sub1
         end
+
+        r.on '\\a' do
+          r.run sub1
+        end
       end
     end
   end
@@ -70,7 +74,7 @@ describe "run_append_slash plugin" do
 
   it "redirects #run sub apps when trailing slash is missing" do
     app.plugin :run_append_slash, :use_redirects => true
-    status('/sub').must_equal 302
+    status('/sub').must_equal 307
     header(RodaResponseHeaders::LOCATION, '/sub').must_equal '/sub/'
     body('/sub/').must_equal 'sub-root'
     body('/sub/foo').must_equal 'sub-foo'
@@ -80,6 +84,7 @@ describe "run_append_slash plugin" do
     body('/sub/bar/baz').must_equal 'sub-bar-baz'
     status('/sub/bar/baz/').must_equal 404
     body('//a').must_equal 'sub-root'
+    body('/\\a').must_equal 'sub-root'
   end
 
   it "keeps the query string when redirecting #run sub apps" do
