@@ -24,6 +24,9 @@ class Roda
     # This provides the same basic feature as the pass plugin, but
     # uses Ruby's standard control flow primitive instead of a
     # separate method.
+    #
+    # In most cases, it is better to structure your routing tree so that you
+    # do not need to use this plugin.
     module Break
       module RequestMethods
         private

@@ -3,7 +3,7 @@
 #
 class Roda
   module RodaPlugins
-    # The pass plugin adds a request +pass+ method to skip the current match
+    # The pass plugin adds a +r.pass+ method to skip the current match
     # block as if it did not match.
     #
     #   plugin :pass
@@ -18,6 +18,9 @@ class Roda
     #       "/foo/baz"
     #     end
     #   end
+    #
+    # In most cases, it is better to structure your routing tree so that you
+    # do not need to use this plugin.
     module Pass
       module RequestMethods
         # Skip the current match block as if it did not match.
