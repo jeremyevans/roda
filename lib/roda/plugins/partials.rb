@@ -19,7 +19,7 @@ class Roda
     #   render('dir/_test')
     #
     # To render the same template once for each object in an enumerable,
-    # you can use the +render_partials+ method:
+    # you can use the +each_partial+ method:
     #
     #   each_partial([1,2,3], :foo) # uses _foo.erb
     #
@@ -28,6 +28,10 @@ class Roda
     #   render_each([1,2,3], "_foo", local: :foo)
     #
     # This plugin depends on the render and render_each plugins.
+    #
+    # While this plugin is supported, it is recommended to call +render+
+    # directly instead of using +partial+, and to call +render_each+
+    # instead of +each_partial+.
     module Partials
       # Depend on the render plugin, passing received options to it.
       # Also depend on the render_each plugin.
@@ -62,9 +66,11 @@ class Roda
 
         # Prefix the template base filename with an underscore.
         def partial_template_name(template)
-          segments = template.split('/')
-          segments[-1] = "_#{segments[-1]}"
-          segments.join('/')
+          if i = template.rindex("/")
+            template.dup.insert(i+1, "_")
+          else
+            "_#{template}"
+          end
         end
       end
     end
