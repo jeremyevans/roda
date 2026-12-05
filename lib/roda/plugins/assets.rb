@@ -820,6 +820,8 @@ class Roda
 
             if o.gzip && env['HTTP_ACCEPT_ENCODING'] =~ /\bgzip\b/
               @_response[RodaResponseHeaders::CONTENT_ENCODING] = 'gzip'
+              vary = @_response[RodaResponseHeaders::VARY]
+              @_response[RodaResponseHeaders::VARY] = "#{vary}#{", " if vary}Accept-Encoding"
               file += '.gz'
             end
 

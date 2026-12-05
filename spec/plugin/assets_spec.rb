@@ -39,6 +39,7 @@ if run_tests
           :js_compressor => :none
 
         route do |r|
+          response[RodaResponseHeaders::VARY] = env["VARY"] if env["VARY"]
           r.assets
 
           r.is 'test' do
@@ -580,8 +581,12 @@ END
       css.must_match(/color: ?blue/)
       js.must_include('console.log')
 
-      css = gunzip(body(css_path, 'HTTP_ACCEPT_ENCODING'=>'deflate, gzip'))
-      js = gunzip(body(js_path, 'HTTP_ACCEPT_ENCODING'=>'deflate, gzip'))
+      _, h, b = req(css_path, 'HTTP_ACCEPT_ENCODING'=>'deflate, gzip')
+      h[RodaResponseHeaders::VARY].must_equal "Accept-Encoding"
+      css = gunzip(b.join)
+      _, h, b = req(js_path, 'HTTP_ACCEPT_ENCODING'=>'deflate, gzip', 'VARY'=>"Foo")
+      h[RodaResponseHeaders::VARY].must_equal "Foo, Accept-Encoding"
+      js = gunzip(b.join)
       css.must_match(/color: ?red/)
       css.must_match(/color: ?blue/)
       js.must_include('console.log')
