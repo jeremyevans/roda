@@ -42,6 +42,9 @@ describe "type_routing plugin" do
 
     body('/a', 'HTTP_ACCEPT' => 'some/thing').must_equal 'HTML: html'
     header(RodaResponseHeaders::CONTENT_TYPE, '/a', 'HTTP_ACCEPT' => 'some/thing').must_equal 'text/html'
+
+    body('/a', 'HTTP_ACCEPT' => ' APPLICATION/JSON ').must_equal 'JSON: json'
+    body('/a', 'HTTP_ACCEPT' => ', Application/XML; q=0.9').must_equal 'XML: xml'
   end
 
   it "sets Vary header when using Accept header value" do
@@ -270,6 +273,7 @@ describe "type_routing plugin" do
     end
 
     body('/a').must_equal 'None'
+    header(RodaResponseHeaders::VARY, '/a').must_equal 'Accept'
     body('/a.html').must_equal 'HTML'
     body('/a.json').must_equal 'JSON'
   end
@@ -364,5 +368,19 @@ describe "type_routing plugin" do
     body('/a').must_equal "NO"
     body('/a.gz').must_equal 'GZ'
     body('/a.tar.gz').must_equal 'TAR.GZ'
+  end
+
+  it "does not strip prefix before newline when matching file extensions" do
+    app(:bare) do
+      plugin :type_routing
+
+      route do |r|
+        r.is 'a' do
+          r.json{ "JSON" }
+        end
+      end
+    end
+
+    status("/prefix\n/a.json").must_equal 404
   end
 end

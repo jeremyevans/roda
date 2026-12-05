@@ -128,7 +128,7 @@ class Roda
 
           mapping.each do |k, v|
             if v
-              mimes[v.split(';', 2).first] = k
+              mimes[v.split(';', 2).first.strip.downcase] = k
             end
           end
         end
@@ -137,7 +137,7 @@ class Roda
         mimes.freeze
 
         type_keys = config[:types].keys
-        config[:extension_regexp] = /(.*?)\.(#{Regexp.union(type_keys.map(&:to_s))})\z/
+        config[:extension_regexp] = /\A(.*?)\.(#{Regexp.union(type_keys.map(&:to_s))})\z/m
 
         type_keys.each do |type|
           app::RodaRequest.send(:define_method, type) do |&block|
@@ -164,11 +164,15 @@ class Roda
 
         # Returns the data type the client requests.
         def requested_type
-          return @requested_type if @requested_type
+          unless @requested_type.nil?
+            return @requested_type || nil
+          end
 
           opts = roda_class.type_routing_opts
-          @requested_type = accept_response_type if opts[:use_header]
-          @requested_type ||= opts[:default_type]
+          type = accept_response_type if opts[:use_header]
+          type ||= opts[:default_type]
+          @requested_type = type.nil? ? false : type
+          type
         end
 
         # Append the type routing extension back to the path if it was
@@ -204,9 +208,8 @@ class Roda
           mimes = roda_class.type_routing_opts[:mimes]
           response[RodaResponseHeaders::VARY] = (vary = response[RodaResponseHeaders::VARY]) ? "#{vary}, Accept" : 'Accept'
 
-          @env['HTTP_ACCEPT'].to_s.split(/\s*,\s*/).map do |part|
-            mime, _= part.split(/\s*;\s*/, 2)
-            if sym = mimes[mime]
+          @env['HTTP_ACCEPT'].to_s.strip.split(/\s*,\s*/).each do |part|
+            if (mime = part.split(/\s*;\s*/, 2)[0]) && (sym = mimes[mime.downcase])
               return sym
             end
           end
