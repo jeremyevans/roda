@@ -373,6 +373,7 @@ describe "type_routing plugin" do
   it "does not strip prefix before newline when matching file extensions" do
     app(:bare) do
       plugin :type_routing
+      plugin :unescape_path
 
       route do |r|
         r.is 'a' do
@@ -381,6 +382,6 @@ describe "type_routing plugin" do
       end
     end
 
-    status("/prefix\n/a.json").must_equal 404
+    status("/prefix%0a/a.json").must_equal 404
   end
 end

@@ -128,7 +128,14 @@ class Roda
 
           mapping.each do |k, v|
             if v
-              mimes[v.split(';', 2).first.strip.downcase] = k
+              if i = v.index(";")
+                v = v[0, i]
+                v.strip!
+              else
+                v = v.strip
+              end
+              v.downcase!
+              mimes[v] = k
             end
           end
         end
@@ -208,8 +215,14 @@ class Roda
           mimes = roda_class.type_routing_opts[:mimes]
           response[RodaResponseHeaders::VARY] = (vary = response[RodaResponseHeaders::VARY]) ? "#{vary}, Accept" : 'Accept'
 
-          @env['HTTP_ACCEPT'].to_s.strip.split(/\s*,\s*/).each do |part|
-            if (mime = part.split(/\s*;\s*/, 2)[0]) && (sym = mimes[mime.downcase])
+          @env['HTTP_ACCEPT'].to_s.split(',').each do |part|
+            part.strip!
+            if i = part.index(';')
+              part[i, 1000000] = ""
+              part.rstrip!
+            end
+            part.downcase!
+            if sym = mimes[part]
               return sym
             end
           end
