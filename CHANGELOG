@@ -1,5 +1,7 @@
 === master
 
+* Set vary header in accept header matcher (jeremyevans) (#444)
+
 * Fix vary header duplication and accept header parsing in type_routing plugin (Asimmirzac) (#443)
 
 * Add keyword arguments and deprecate positional hash for run_append_slash plugin (jeremyevans)

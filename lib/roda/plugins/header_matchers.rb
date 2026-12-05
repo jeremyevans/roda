@@ -45,8 +45,10 @@ class Roda
         # Match if the given +mimetype+ is one of the accepted mime types, and
         # set the response +Content-Type+ header to the +mimetype+ if so.
         def match_accept(mimetype)
-          if @env["HTTP_ACCEPT"].to_s.split(',').any?{|s| s.strip == mimetype}
+          if @env["HTTP_ACCEPT"].to_s.split(',').any?{|s| s.strip!; s == mimetype}
             response[RodaResponseHeaders::CONTENT_TYPE] = mimetype
+            vary = response[RodaResponseHeaders::VARY]
+            response[RodaResponseHeaders::VARY] = "#{vary}#{", " if vary}Accept"
           end
         end
 

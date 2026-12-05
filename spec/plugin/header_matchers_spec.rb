@@ -6,9 +6,18 @@ describe "accept matcher" do
       r.on :accept=>"application/xml" do
         response[RodaResponseHeaders::CONTENT_TYPE]
       end
+      r.on :accept=>"application/json" do
+        response[RodaResponseHeaders::VARY]
+      end
+      response[RodaResponseHeaders::VARY] = "Foo"
+      r.on :accept=>"text/html" do
+        response[RodaResponseHeaders::VARY]
+      end
     end
 
     body("HTTP_ACCEPT" => "application/xml").must_equal  "application/xml"
+    body("HTTP_ACCEPT" => "application/json").must_equal  "Accept"
+    body("HTTP_ACCEPT" => "text/html").must_equal  "Foo, Accept"
     status.must_equal 404
   end
 end
