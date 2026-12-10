@@ -19,7 +19,7 @@ class Roda
     # Rack's multipart parser, this does not offer protection, and the behavior is
     # undefined (it will depend on the Rack version in use).
     module DisallowMultipartParsing
-      unless Rack::Request.private_method_defined?(:multipart_parser)
+      unless Rack::Request.private_method_defined?(:multipart_parser) # simplecov:disable
         REQUEST_INSTANCE_VARIABLES = [:@_multipart_content_type_checked].freeze
       end
 
