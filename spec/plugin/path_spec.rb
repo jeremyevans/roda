@@ -1,25 +1,25 @@
 require_relative "../spec_helper"
 
 describe "path plugin" do 
-  def path_app(*args, &block)
+  def path_app(*args, **kw, &block)
     app(:bare) do
       plugin :path
-      path(*args, &block)
+      path(*args, **kw, &block)
       route{|r| send(r.path_info[1, 1000])}
     end
   end
 
-  def path_script_name_app(*args, &block)
+  def path_script_name_app(*args, **kw, &block)
     app(:bare) do
       opts[:add_script_name] = true
       plugin :path
-      path(*args, &block)
+      path(*args, **kw, &block)
       route{|r| send(r.path_info[1, 1000])}
     end
   end
 
-  def path_block_app(b, *args, &block)
-    path_app(*args, &block)
+  def path_block_app(b, *args, **kw, &block)
+    path_app(*args, **kw, &block)
     app.route{|r| send(r.path_info[1, 1000], &b)}
   end
 
@@ -52,9 +52,15 @@ describe "path plugin" do
     proc{app.path(:foo)}.must_raise(Roda::RodaError)
   end
 
-  it "raises if two options hashes are given" do
+  deprecated "raises if two options hashes are given" do
     app.plugin :path
-    proc{app.path(:foo, {:name=>'a'}, :add_script_name=>true)}.must_raise(Roda::RodaError)
+    proc{app.path(:foo, {:name=>'a'}, {:add_script_name=>true}, **{})}.must_raise(Roda::RodaError)
+    proc{app.path(:foo, {:name=>'a', :add_script_name=>true}, {:add_script_name=>true}, **{})}.must_raise(Roda::RodaError)
+  end
+
+  deprecated "supports :name option for naming the method using positional hash" do
+    path_app(:foo, {:name=>'foobar_route'}){"/bar/foo"}
+    body("/foobar_route").must_equal "/bar/foo"
   end
 
   it "supports :name option for naming the method" do
@@ -324,12 +330,28 @@ describe "path plugin" do
     app.opts[:path_class_by_name].must_equal false
   end
 
-  it "Roda.path_block returns the block used" do
+  deprecated "Roda.path_block returns the block used when using by_name option" do
+    c = Class.new
+    b = proc{|x| x.to_s}
+    @app.plugin :path, by_name: true
+    @app.path(c, &b)
+    # Work around minitest bug
+    app.path_block(c).must_equal b
+  end
+
+  deprecated "Roda.path_block returns the block used" do
     c = Class.new
     b = proc{|x| x.to_s}
     @app.path(c, &b)
     # Work around minitest bug
     app.path_block(c).must_equal b
+  end
+
+  deprecated "Roda.path_classes returns a hash with class keys and block values" do
+    c = Class.new
+    b = proc{|x| x.to_s}
+    @app.path(c, &b)
+    app.path_classes[c].must_equal b
   end
 
   it "Roda.path doesn't work with classes without blocks" do
@@ -338,7 +360,9 @@ describe "path plugin" do
 
   it "Roda.path doesn't work with classes with paths or options" do
     proc{app.path(Class.new, '/a'){}}.must_raise(Roda::RodaError)
-    proc{app.path(Class.new, nil, :a=>1){}}.must_raise(Roda::RodaError)
+    deprecated do
+      proc{app.path(Class.new, nil, {:a=>1}){}}.must_raise(Roda::RodaError)
+    end if RUBY_VERSION >= '3'
   end
 
   it "Roda.path doesn't work after freezing the app" do

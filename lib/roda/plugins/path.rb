@@ -54,86 +54,114 @@ class Roda
     #     end
     #   end
     #
-    # The path class method accepts the following options when not called with a class:
+    # The path class method accepts the following arguments when not called with a class:
     #
-    # :add_script_name :: Prefix the path generated with SCRIPT_NAME. This defaults to the app's
-    #                     :add_script_name option.
-    # :name :: Provide a different name for the method, instead of using <tt>*_path</tt>.
-    # :relative :: Generate paths relative to the current request instead of absolute paths by prepending
-    #              an appropriate prefix.  This implies :add_script_name.
-    # :url :: Create a url method in addition to the path method, which will prefix the string generated
-    #         with the appropriate scheme, host, and port.  If true, creates a <tt>*_url</tt>
-    #         method.  If a Symbol or String, uses the value as the url method name.
-    # :url_only :: Do not create a path method, just a url method.
+    # +add_script_name+ :: Prefix the path generated with +SCRIPT_NAME+. This defaults to the app's
+    #                      +:add_script_name+ option.
+    # +name+ :: Provide a different name for the method, instead of using <tt>*_path</tt>.
+    # +relative+ :: Generate paths relative to the current request instead of absolute paths by prepending
+    #               an appropriate prefix.  This implies :add_script_name.
+    # +url+ :: Create a url method in addition to the path method, which will prefix the string generated
+    #          with the appropriate scheme, host, and port.  If true, creates a <tt>*_url</tt>
+    #          method.  If a Symbol or String, uses the value as the url method name.
+    # +url_only+ :: Do not create a path method, just a url method.
     #
-    # Note that if :add_script_name, :relative, :url, or :url_only is used, the path method will also create a
-    # <tt>_*_path</tt> private method.
+    # Note that if +add_script_name+, +relative+, +url+, or +url_only+ is used,
+    # the path method will also create a <tt>_*_path</tt> private method.
     #
-    # If the path class method is passed a string or symbol as the first argument, and the second argument
-    # is a hash with the :class_name option passed, the symbol/string is treated as a class name.
+    # If the +path+ class method is passed a string or symbol as the first argument, and the
+    # +class_name+ argument is provided, the symbol/string is treated as a class name.
     # This enables the use of class-based paths without forcing autoloads for the related
     # classes.  If the plugin is not registering classes by name, this will use the symbol or
     # string to find the related class.
     module Path
       DEFAULT_PORTS = {'http' => 80, 'https' => 443}.freeze
+      RodaPlugins.deprecate_constant(self, :DEFAULT_PORTS)
 
-      # Regexp for valid constant names, to prevent code execution.
       VALID_CONSTANT_NAME_REGEXP = /\A(?:::)?([A-Z]\w*(?:::[A-Z]\w*)*)\z/.freeze
+      RodaPlugins.deprecate_constant(self, :VALID_CONSTANT_NAME_REGEXP)
 
       def self.load_dependencies(app, opts = OPTS)
         app.plugin :_add_script_name
       end
 
-      # Initialize the path classes when loading the plugin. Options:
-      # :by_name :: Register classes by name, which is friendlier when reloading code (defaults to
-      #             true in development mode)
-      def self.configure(app, opts=OPTS)
+      # Initialize the path classes when loading the plugin. Arguments:
+      # +by_name+ :: Register classes by name, which is friendlier when reloading code (defaults to
+      #              +true+ in development mode)
+      def self.configure(app, opts=(no_positional_opts = true; OPTS),
+          by_name: opts.fetch(:by_name, ENV['RACK_ENV'] == 'development'),
+          **kw)
+        RodaPlugins.check_keywords("the path plugin", no_positional_opts, opts, kw)
+
         app.instance_exec do
-          self.opts[:path_class_by_name] = opts.fetch(:by_name, ENV['RACK_ENV'] == 'development')
-          self.opts[:path_classes] ||= {}
+          self.opts[:path_class_by_name] = by_name
+          self.opts[:path_classes] ||= {} # RODA4: Remove
           self.opts[:path_class_methods] ||= {}
-          unless path_block(String)
+
+          unless path_class_methods[app.path_class_by_name? ? "String" : String]
             path(String){|str| str}
           end
         end
       end
 
       module ClassMethods
-        RodaPlugins.opt_attr_reader(self, :path_classes)
         RodaPlugins.opt_attr_reader(self, :path_class_by_name, name: :path_class_by_name?)
         RodaPlugins.opt_attr_reader(self, :path_class_methods)
 
+        # RODA4: Remove _path_classes and path_classes
+        RodaPlugins.opt_attr_reader(self, :path_classes, name: :_path_classes)
+        private :_path_classes
+        def path_classes # :nodoc:
+          RodaPlugins.warn("the path_classes method is deprecated", uplevel: 1)
+          _path_classes
+        end
+
         # Freeze the path classes when freezing the app.
         def freeze
-          path_classes.freeze
+          _path_classes.freeze # RODA4: Remove
           path_class_methods.freeze
           super
         end
 
         # Create a new instance method for the named path.  See plugin module documentation for options.
-        def path(name, path=nil, opts=OPTS, &block)
-          if name.is_a?(Class) || (path.is_a?(Hash) && (class_name = path[:class_name]))
+        def path(path_name, path=(no_positional_path= true; nil), opts=(no_positional_opts = true; OPTS),
+            class_name: path.is_a?(Hash) ? path[:class_name] : opts[:class_name],
+            name: path.is_a?(Hash) ? path[:name] : opts[:name],
+            url: path.is_a?(Hash) ? path[:url] : opts[:url],
+            url_only: path.is_a?(Hash) ? path[:url_only] : opts[:url_only],
+            relative: path.is_a?(Hash) ? path[:relative] : opts[:relative],
+            add_script_name: (path.is_a?(Hash) ? path : opts).fetch(:add_script_name){add_script_name?},
+            **kw, &block)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+          RodaPlugins.check_keywords(__callee__, no_positional_path, path, OPTS) if path.is_a?(Hash)
+
+          kw_name = name
+          name = path_name
+
+          if name.is_a?(Class) || class_name
             raise RodaError, "can't provide path when calling path with a class" if path && !class_name
             raise RodaError, "can't provide options when calling path with a class" unless opts.empty?
             raise RodaError, "must provide a block when calling path with a class" unless block
+
             if path_class_by_name?
-              if class_name
-                name = name.to_s
+              name = if class_name
+                name.to_s
               else
-                name = name.name
+                name.name
               end
             elsif class_name
               name = name.to_s
-              raise RodaError, "invalid class name passed when using class_name option" unless VALID_CONSTANT_NAME_REGEXP =~ name
+              raise RodaError, "invalid class name passed when using class_name option" unless /\A(?:::)?([A-Z]\w*(?:::[A-Z]\w*)*)\z/ =~ name
               name = Object.class_eval(name, __FILE__, __LINE__)
             end
-            path_classes[name] = block
+
+            _path_classes[name] = block # RODA4: Remove
             path_class_methods[name] = define_roda_method("path_#{name}", :any, &block)
             return
           end
 
           if path.is_a?(Hash)
-            raise RodaError,  "cannot provide two option hashses to Roda.path" unless opts.empty?
+            raise RodaError,  "cannot provide two option hashes to Roda.path" unless no_positional_opts
             opts = path
             path = nil
           end
@@ -146,11 +174,7 @@ class Roda
             block = lambda{path}
           end
 
-          meth = opts[:name] || "#{name}_path"
-          url = opts[:url]
-          url_only = opts[:url_only]
-          relative = opts[:relative]
-          add_script_name = opts.fetch(:add_script_name){add_script_name?}
+          meth = kw_name || "#{name}_path"
 
           if relative
             if (url || url_only)
@@ -211,11 +235,11 @@ class Roda
         
         # Return the block related to the given class, or nil if there is no block.
         def path_block(klass)
-          # RODA4: Remove
+          RodaPlugins.warn("the path_block method is deprecated", uplevel: 1)
           if path_class_by_name?
             klass = klass.name
           end
-          path_classes[klass]
+          _path_classes[klass]
         end
       end
 
@@ -247,7 +271,7 @@ class Roda
           r = @_request
           scheme = r.scheme
           port = r.port
-          "#{scheme}://#{r.host}#{":#{port}" unless DEFAULT_PORTS[scheme] == port}"
+          "#{scheme}://#{r.host}#{":#{port}" unless {'http' => 80, 'https' => 443}.freeze[scheme] == port}"
         end
       end
     end

@@ -1,5 +1,9 @@
 === master
 
+* Deprecate path_classes and path_block methods in path plugin (jeremyevans)
+
+* Add keyword arguments and deprecate positional hash for path plugin and method (jeremyevans)
+
 * Set vary header when serving gzipped compiled assets (jeremyevans) (#444)
 
 * Set vary header in accept header matcher (jeremyevans) (#444)
