@@ -6,7 +6,7 @@ class Roda
     # The path_matchers plugin adds hash matchers that operate
     # on the request's path.
     #
-    # It adds a :prefix matcher for matching on the path's prefix,
+    # It adds a +:prefix+ matcher for matching on the path's prefix,
     # yielding the rest of the matched segment:
     #
     #   r.on prefix: 'foo' do |suffix|
@@ -14,7 +14,7 @@ class Roda
     #     # Does not match bar-foo
     #   end
     #
-    # It adds a :suffix matcher for matching on the path's suffix,
+    # It adds a +:suffix+ matcher for matching on the path's suffix,
     # yielding the part of the segment before the suffix:
     #
     #   r.on suffix: 'bar' do |prefix|
@@ -22,7 +22,7 @@ class Roda
     #     # Does not match bar-foo
     #   end
     #
-    # It adds an :extension matcher for matching on the given file extension,
+    # It adds an +:extension+ matcher for matching on the given file extension,
     # yielding the part of the segment before the extension:
     #
     #   r.on extension: 'bar' do |reset|
