@@ -112,7 +112,7 @@ class Roda
         RodaPlugins.opt_attr_reader(self, :path_classes, name: :_path_classes)
         private :_path_classes
         def path_classes # :nodoc:
-          RodaPlugins.warn("the path_classes method is deprecated", uplevel: 1)
+          RodaPlugins.warn("The path_classes method is deprecated and will be removed in Roda 4", uplevel: 1)
           _path_classes
         end
 
@@ -235,7 +235,7 @@ class Roda
         
         # Return the block related to the given class, or nil if there is no block.
         def path_block(klass)
-          RodaPlugins.warn("the path_block method is deprecated", uplevel: 1)
+          RodaPlugins.warn("The path_block method is deprecated and will be removed in Roda 4.", uplevel: 1)
           if path_class_by_name?
             klass = klass.name
           end
