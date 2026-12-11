@@ -1,4 +1,4 @@
-=== master
+=== 3.111.0 (2026-12-11)
 
 * Deprecate path_classes and path_block methods in path plugin (jeremyevans)
 

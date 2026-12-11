@@ -1,0 +1,132 @@
+= New Features
+
+* A disallow_multipart_parsing plugin has been added, which disallows
+  parsing multipart request bodies. When this plugin is used, if there
+  is an attempt to parse a multipart request body (e.g. r.POST or
+  r.params), Roda::RodaPlugins::DisallowMultipartParsing::Error is
+  raised.
+
+  In general, you only need to support multipart requests if you are
+  handling uploaded files from browsers. Other browser-submitted
+  request bodies should use the application/x-www-form-urlencoded
+  content type. Historically, most security issues in Rack's request
+  handling have involved the multipart parser. Disallowing multipart
+  requests significantly reduces the attack surface. It is highly
+  recommended to use this plugin in every Roda application that is
+  not expected to receive uploaded files.
+
+  Note that this plugin only protects the Roda application from
+  multipart requests. It you are using middleware that will parse
+  a multipart request body, it does not protect against that usage.
+
+* A content_security_policy_nonce plugin has been added, which
+  builds on top of the content_security_policy and allows for
+  easier use of nonce values in script and style tags. This allows
+  you to do:
+
+    <script nonce=\"#{content_security_policy_nonce}\">
+      alert('inline')
+    </script>
+
+  and have the content-security-policy header allow the nonce
+  used.
+
+* The not_allowed plugin now supports the query method on Rack 3.3+.
+
+= Other Improvements
+
+* The default_mime argument to the public plugin is now respected
+  when serving compressed files.
+
+* The middleware_stack plugin before and after methods now work
+  correctly when there are changes to the middleware stack between
+  calling these methods and calling use on the result of the
+  methods.
+
+* The cookie_flags plugin now handles cases where there are
+  attributes present after the samesite attribute. This change fixes
+  potential issues if you are setting cookie headers by some method
+  other than Rack's cookie methods (Roda's cookie methods call
+  Rack's).
+
+* In the caching plugin, the If-Modified-Since header is now ignored
+  for methods other than GET and HEAD. Additionally, using If-Match
+  with a * value and a weak etag no longer results in a 412 response.
+
+* The run_append_slash plugin now includes the query string of the
+  current request when redirecting (which requires that the redirect
+  plugin argument). Also, the redirect uses the 307 response status
+  code, so the same request method will be used. Additionally, it
+  will not redirect for paths starting with /\, since browsers would
+  treat those as // (a protocol relative URL). This isn't a security
+  issue as browsers do not submit paths starting with /\.
+
+* The type_routing plugin no longer duplicates Accept entries in the
+  Vary header, and it now handles whitespace and case insensitive
+  mime types in Accept headers. It also handles cases where the
+  unescape_path plugin is used and there are newlines in the resulting
+  path.
+
+* The :accept hash matacher in the header_matchers plugin now sets
+  the Vary header.
+
+* The assets plugin now sets the Vary header when serving gzip-
+  compressed compiled assets.
+
+* Template name generation in the partials plugin has been optimized.
+
+= Deprecations
+
+* The following plugins now accept keyword arguments and have
+  deprecated support for a positional options hash:
+
+  * hash_public
+  * heartbeat
+  * hmac_paths
+  * host_authorization
+  * host_routing
+  * hsts
+  * json
+  * json_parser
+  * mailer
+  * middleware
+  * path
+  * public
+  * run_append_slash
+  * timestamp_public
+
+* The following plugin methods now accept keyword arguments and have
+  deprecated support for a positional options hash:
+
+  * hmac_path (hmac_paths plugin)
+  * path (path plugin)
+
+* The following plugins have deprecated public constants:
+
+  * multi_public
+  * path
+  * public
+
+* The following plugins are now deprecated:
+
+  * indifferent_params
+  * match_affix
+  * run_require_slash
+  * padrino_render
+  * params_capturing
+  * params_capturing_restore
+
+* The following plugin methods are now deprecated:
+
+  * hmac_paths plugin
+    * hmac_path_namespace
+  * json plugin
+    * json_result_classes
+  * mailer plugin
+    * mailer_opts
+  * path plugin
+    * path_classes
+    * path_block
+
+* The :until option in the hmac_path method has been deprecated,
+  and replaced with the valid_until keyword argument.
