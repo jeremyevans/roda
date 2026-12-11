@@ -98,6 +98,7 @@ Roda::RodaPlugins::ModuleInclude::ClassMethods
 <span class="ruby-constant">Roda</span>.<span class="ruby-identifier">response_module</span> <span class="ruby-keyword">do</span>
   <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">error!</span>
     <span class="ruby-keyword">self</span>.<span class="ruby-identifier">status</span> = <span class="ruby-value">500</span>
+    <span class="ruby-string">&quot;Internal Server Error&quot;</span>
   <span class="ruby-keyword">end</span>
 <span class="ruby-keyword">end</span>
 
@@ -112,9 +113,9 @@ Roda::RodaPlugins::ModuleInclude::ClassMethods
 [show source]
 </a>
 <pre id='method-i-response_module-source'>   <span class="ruby-comment"># File lib/roda/plugins/module_include.rb</span>
-<span class="line-num">58</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">response_module</span>(<span class="ruby-identifier">mod</span> = <span class="ruby-keyword">nil</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">59</span>   <span class="ruby-identifier">module_include</span>(<span class="ruby-value">:response</span>, <span class="ruby-identifier">mod</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">60</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">59</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">response_module</span>(<span class="ruby-identifier">mod</span> = <span class="ruby-keyword">nil</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">60</span>   <span class="ruby-identifier">module_include</span>(<span class="ruby-value">:response</span>, <span class="ruby-identifier">mod</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">61</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

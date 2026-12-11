@@ -89,7 +89,7 @@ Roda::RodaPlugins::MultiRoute::RequestClassMethods
 </a>
 <pre id='method-i-named_route_regexp-source'>    <span class="ruby-comment"># File lib/roda/plugins/multi_route.rb</span>
 <span class="line-num">131</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">named_route_regexp</span>(<span class="ruby-identifier">namespace</span>=<span class="ruby-keyword">nil</span>)
-<span class="line-num">132</span>   <span class="ruby-ivar">@namespaced_route_regexps</span>[<span class="ruby-identifier">namespace</span>] <span class="ruby-operator">||=</span> <span class="ruby-regexp">/(#{Regexp.union(roda_class.named_routes(namespace).select{|s| s.is_a?(String)}.sort.reverse)})/</span>
+<span class="line-num">132</span>   <span class="ruby-ivar">@namespaced_route_regexps</span>[<span class="ruby-identifier">namespace</span>] <span class="ruby-operator">||=</span> <span class="ruby-regexp">/(#{Regexp.union(roda_class.named_routes(namespace).select{|s| s.is_a?(String)}.sort!.reverse!)})/</span>
 <span class="line-num">133</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>

@@ -33,6 +33,85 @@ CHANGELOG
 <div id='content'>
 <div id='text'>
 <div id='description'>
+<h3 id="label-3.111.0+-282026-12-11-29"><a href="#label-3.111.0+-282026-12-11-29"><a href="doc/release_notes/3_111_0_txt.html">3.111.0</a> (2026-12-11)</a></h3>
+<ul><li>
+<p>Deprecate path_classes and path_block methods in path plugin (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for path plugin and method (jeremyevans)</p>
+</li><li>
+<p>Set vary header when serving gzipped compiled assets (jeremyevans) (#444)</p>
+</li><li>
+<p>Set vary header in accept header matcher (jeremyevans) (#444)</p>
+</li><li>
+<p>Fix vary header duplication and accept header parsing in <a href="lib/roda/plugins/type_routing_rb.html">type_routing</a> plugin (Asimmirzac) (#443)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for <a href="lib/roda/plugins/run_append_slash_rb.html">run_append_slash</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Do not redirect if path starts with /\ for <a href="lib/roda/plugins/run_append_slash_rb.html">run_append_slash</a> plugin with use_redirects argument (jeremyevans)</p>
+</li><li>
+<p>Use 307 status when redirecting for <a href="lib/roda/plugins/run_append_slash_rb.html">run_append_slash</a> plugin with use_redirects argument (jeremyevans)</p>
+</li><li>
+<p>Include query string when redirecting if using <a href="lib/roda/plugins/run_append_slash_rb.html">run_append_slash</a> plugin with use_redirects argument (Asimmimx) (#442)</p>
+</li><li>
+<p>Fix handling of * in If-Match header when using weak: true option to r.etag in the caching plugin (Asimmimx) (#441)</p>
+</li><li>
+<p>Fix r.last_modified in the caching plugin returning 304 for not GET/HEAD requests (Asimmimx) (#441)</p>
+</li><li>
+<p>Fix <a href="lib/roda/plugins/cookie_flags_rb.html">cookie_flags</a> plugin handling of samesite flag when other flags follow it (Asimmimx) (#440)</p>
+</li><li>
+<p>Deprecate the <a href="lib/roda/plugins/params_capturing_rb.html">params_capturing</a> and <a href="lib/roda/plugins/params_capturing_restore_rb.html">params_capturing_restore</a> plugins (jeremyevans)</p>
+</li><li>
+<p>Deprecate the <a href="lib/roda/plugins/padrino_render_rb.html">padrino_render</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Support nested r.is calls in <a href="lib/roda/plugins/not_allowed_rb.html">not_allowed</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Support query method in <a href="lib/roda/plugins/not_allowed_rb.html">not_allowed</a> plugin on Rack 3.3+ (jeremyevans)</p>
+</li><li>
+<p>Fix <a href="lib/roda/plugins/middleware_stack_rb.html">middleware_stack</a> before and after methods when use is called on the result more than once (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for middleware plugin (jeremyevans)</p>
+</li><li>
+<p>Deprecate the mailer_opts method in the mailer plugin (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for mailer plugin (jeremyevans)</p>
+</li><li>
+<p>Deprecate the <a href="lib/roda/plugins/match_affix_rb.html">match_affix</a> and <a href="lib/roda/plugins/run_require_slash_rb.html">run_require_slash</a> plugins (jeremyevans)</p>
+</li><li>
+<p>Deprecate the json_result_classes method in the json plugin, no longer needed (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for json plugin (jeremyevans)</p>
+</li><li>
+<p>Add <a href="lib/roda/plugins/disallow_multipart_parsing_rb.html">disallow_multipart_parsing</a> plugin for disallowing parsing of multipart request bodies (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for <a href="lib/roda/plugins/json_parser_rb.html">json_parser</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Deprecate the <a href="lib/roda/plugins/indifferent_params_rb.html">indifferent_params</a> plugin, switch to <a href="lib/roda/plugins/typecast_params_rb.html">typecast_params</a> instead (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for hsts plugin (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for <a href="lib/roda/plugins/host_routing_rb.html">host_routing</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for <a href="lib/roda/plugins/host_authorization_rb.html">host_authorization</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Add <a href="lib/roda/plugins/content_security_policy_nonce_rb.html">content_security_policy_nonce</a> plugin, for easier use of nonces with <a href="lib/roda/plugins/content_security_policy_rb.html">content_security_policy</a> plugin (jeremyevans, HoneyryderChuck) (#436, #438)</p>
+</li><li>
+<p>Add hmac_path valid_until keyword argument, to replace :until option (jeremyevans)</p>
+</li><li>
+<p>Deprecate hmac_path_namespace method in <a href="lib/roda/plugins/hmac_paths_rb.html">hmac_paths</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for hmac_path, hmac_path_hmac, and r.hmac_path methods in <a href="lib/roda/plugins/hmac_paths_rb.html">hmac_paths</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for <a href="lib/roda/plugins/hmac_paths_rb.html">hmac_paths</a> plugin (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for heartbeat plugin (jeremyevans)</p>
+</li><li>
+<p>Respect public plugin default_mime argument when serving compressed files (jeremyevans)</p>
+</li><li>
+<p>Deprecate public constants in public and <a href="lib/roda/plugins/multi_public_rb.html">multi_public</a> plugins (jeremyevans)</p>
+</li><li>
+<p>Add keyword arguments and deprecate positional hash for public, <a href="lib/roda/plugins/hash_public_rb.html">hash_public</a>, and <a href="lib/roda/plugins/timestamp_public_rb.html">timestamp_public</a> plugins (jeremyevans)</p>
+</li></ul>
+
 <h3 id="label-3.110.0+-282026-11-13-29"><a href="#label-3.110.0+-282026-11-13-29"><a href="doc/release_notes/3_110_0_txt.html">3.110.0</a> (2026-11-13)</a></h3>
 <ul><li>
 <p>Add keyword arguments and deprecate positional hash for <a href="lib/roda/plugins/exception_page_rb.html">exception_page</a> method in <a href="lib/roda/plugins/exception_page_rb.html">exception_page</a> plugin (jeremyevans)</p>

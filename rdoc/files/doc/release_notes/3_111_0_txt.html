@@ -1,0 +1,180 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html lang='en'>
+<head>
+<title>3.111.0.txt</title>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta content='text/html; charset=UTF-8' http-equiv='Content-Type'>
+<link href='../../../css/style.css' media='screen' rel='stylesheet' type='text/css'>
+<script type='text/javascript'>
+  function popupCode(url) {
+    window.open(url, "Code", "resizable=yes,scrollbars=yes,toolbar=no,status=no,height=150,width=400")
+  }
+  
+  function toggleCode(id) {
+    var code = document.getElementById(id)
+  
+    code.style.display = code.style.display != 'block' ? 'block' : 'none'
+    return true
+  }
+  
+  // Make codeblocks hidden by default
+  document.writeln('<' + 'style type="text/css">.method .source pre { display: none }<\/style>')
+</script>
+</head>
+<body class='page'>
+<div class='file' id='wrapper'>
+<div class='header'>
+<h1 class='name'>3.111.0.txt
+</h1>
+<div class='paths'>
+doc/release_notes/3.111.0.txt
+</div>
+</div>
+<div id='content'>
+<div id='text'>
+<div id='description'>
+<h1 id="label-New+Features"><a href="#label-New+Features">New Features</a></h1>
+<ul><li>
+<p>A <a href="../../lib/roda/plugins/disallow_multipart_parsing_rb.html">disallow_multipart_parsing</a> plugin has been added, which disallows parsing multipart request bodies. When this plugin is used, if there is an attempt to parse a multipart request body (e.g. r.POST or r.params), <a href="../../../classes/Roda/RodaPlugins/DisallowMultipartParsing/Error.html"><code>Roda::RodaPlugins::DisallowMultipartParsing::Error</code></a> is raised.</p>
+
+<p>In general, you only need to support multipart requests if you are handling uploaded files from browsers. Other browser-submitted request bodies should use the application/x-www-form-urlencoded content type. Historically, most security issues in Rack’s request handling have involved the multipart parser. Disallowing multipart requests significantly reduces the attack surface. It is highly recommended to use this plugin in every <a href="../../../classes/Roda.html"><code>Roda</code></a> application that is not expected to receive uploaded files.</p>
+
+<p>Note that this plugin only protects the <a href="../../../classes/Roda.html"><code>Roda</code></a> application from multipart requests. It you are using middleware that will parse a multipart request body, it does not protect against that usage.</p>
+</li><li>
+<p>A <a href="../../lib/roda/plugins/content_security_policy_nonce_rb.html">content_security_policy_nonce</a> plugin has been added, which builds on top of the <a href="../../lib/roda/plugins/content_security_policy_rb.html">content_security_policy</a> and allows for easier use of nonce values in script and style tags. This allows you to do:</p>
+
+<pre>&lt;script nonce=\&quot;#{content_security_policy_nonce}\&quot;&gt;
+  alert(&#39;inline&#39;)
+&lt;/script&gt;</pre>
+
+<p>and have the content-security-policy header allow the nonce used.</p>
+</li><li>
+<p>The <a href="../../lib/roda/plugins/not_allowed_rb.html">not_allowed</a> plugin now supports the query method on Rack 3.3+.</p>
+</li></ul>
+
+<h1 id="label-Other+Improvements"><a href="#label-Other+Improvements">Other Improvements</a></h1>
+<ul><li>
+<p>The default_mime argument to the public plugin is now respected when serving compressed files.</p>
+</li><li>
+<p>The <a href="../../lib/roda/plugins/middleware_stack_rb.html">middleware_stack</a> plugin before and after methods now work correctly when there are changes to the middleware stack between calling these methods and calling use on the result of the methods.</p>
+</li><li>
+<p>The <a href="../../lib/roda/plugins/cookie_flags_rb.html">cookie_flags</a> plugin now handles cases where there are attributes present after the samesite attribute. This change fixes potential issues if you are setting cookie headers by some method other than Rack’s cookie methods (Roda’s cookie methods call Rack’s).</p>
+</li><li>
+<p>In the caching plugin, the If-Modified-Since header is now ignored for methods other than GET and HEAD. Additionally, using If-Match with a * value and a weak etag no longer results in a 412 response.</p>
+</li><li>
+<p>The <a href="../../lib/roda/plugins/run_append_slash_rb.html">run_append_slash</a> plugin now includes the query string of the current request when redirecting (which requires that the redirect plugin argument). Also, the redirect uses the 307 response status code, so the same request method will be used. Additionally, it will not redirect for paths starting with /, since browsers would treat those as // (a protocol relative URL). This isn’t a security issue as browsers do not submit paths starting with /.</p>
+</li><li>
+<p>The <a href="../../lib/roda/plugins/type_routing_rb.html">type_routing</a> plugin no longer duplicates Accept entries in the Vary header, and it now handles whitespace and case insensitive mime types in Accept headers. It also handles cases where the <a href="../../lib/roda/plugins/unescape_path_rb.html">unescape_path</a> plugin is used and there are newlines in the resulting path.</p>
+</li><li>
+<p>The :accept hash matacher in the <a href="../../lib/roda/plugins/header_matchers_rb.html">header_matchers</a> plugin now sets the Vary header.</p>
+</li><li>
+<p>The assets plugin now sets the Vary header when serving gzip- compressed compiled assets.</p>
+</li><li>
+<p>Template name generation in the partials plugin has been optimized.</p>
+</li></ul>
+
+<h1 id="label-Deprecations"><a href="#label-Deprecations">Deprecations</a></h1>
+<ul><li>
+<p>The following plugins now accept keyword arguments and have deprecated support for a positional options hash:</p>
+<ul><li>
+<p><a href="../../lib/roda/plugins/hash_public_rb.html">hash_public</a></p>
+</li><li>
+<p>heartbeat</p>
+</li><li>
+<p><a href="../../lib/roda/plugins/hmac_paths_rb.html">hmac_paths</a></p>
+</li><li>
+<p><a href="../../lib/roda/plugins/host_authorization_rb.html">host_authorization</a></p>
+</li><li>
+<p><a href="../../lib/roda/plugins/host_routing_rb.html">host_routing</a></p>
+</li><li>
+<p>hsts</p>
+</li><li>
+<p>json</p>
+</li><li>
+<p><a href="../../lib/roda/plugins/json_parser_rb.html">json_parser</a></p>
+</li><li>
+<p>mailer</p>
+</li><li>
+<p>middleware</p>
+</li><li>
+<p>path</p>
+</li><li>
+<p>public</p>
+</li><li>
+<p><a href="../../lib/roda/plugins/run_append_slash_rb.html">run_append_slash</a></p>
+</li><li>
+<p><a href="../../lib/roda/plugins/timestamp_public_rb.html">timestamp_public</a></p>
+</li></ul>
+</li><li>
+<p>The following plugin methods now accept keyword arguments and have deprecated support for a positional options hash:</p>
+<ul><li>
+<p>hmac_path (<a href="../../lib/roda/plugins/hmac_paths_rb.html">hmac_paths</a> plugin)</p>
+</li><li>
+<p>path (path plugin)</p>
+</li></ul>
+</li><li>
+<p>The following plugins have deprecated public constants:</p>
+<ul><li>
+<p><a href="../../lib/roda/plugins/multi_public_rb.html">multi_public</a></p>
+</li><li>
+<p>path</p>
+</li><li>
+<p>public</p>
+</li></ul>
+</li><li>
+<p>The following plugins are now deprecated:</p>
+<ul><li>
+<p><a href="../../lib/roda/plugins/indifferent_params_rb.html">indifferent_params</a></p>
+</li><li>
+<p><a href="../../lib/roda/plugins/match_affix_rb.html">match_affix</a></p>
+</li><li>
+<p><a href="../../lib/roda/plugins/run_require_slash_rb.html">run_require_slash</a></p>
+</li><li>
+<p><a href="../../lib/roda/plugins/padrino_render_rb.html">padrino_render</a></p>
+</li><li>
+<p><a href="../../lib/roda/plugins/params_capturing_rb.html">params_capturing</a></p>
+</li><li>
+<p><a href="../../lib/roda/plugins/params_capturing_restore_rb.html">params_capturing_restore</a></p>
+</li></ul>
+</li><li>
+<p>The following plugin methods are now deprecated:</p>
+<ul><li>
+<p><a href="../../lib/roda/plugins/hmac_paths_rb.html">hmac_paths</a> plugin</p>
+<ul><li>
+<p>hmac_path_namespace</p>
+</li></ul>
+</li><li>
+<p>json plugin</p>
+<ul><li>
+<p>json_result_classes</p>
+</li></ul>
+</li><li>
+<p>mailer plugin</p>
+<ul><li>
+<p>mailer_opts</p>
+</li></ul>
+</li><li>
+<p>path plugin</p>
+<ul><li>
+<p>path_classes</p>
+</li><li>
+<p>path_block</p>
+</li></ul>
+</li></ul>
+</li><li>
+<p>The :until option in the hmac_path method has been deprecated, and replaced with the valid_until keyword argument.</p>
+</li></ul>
+</div>
+<div id='context'>
+</div>
+
+</div>
+</div>
+
+<div id='footer-push'></div>
+</div>
+<div id='footer'>
+<a href="https://github.com/jeremyevans/hanna"><strong>Hanna</strong> RDoc template</a>
+</div>
+</body>
+</html>

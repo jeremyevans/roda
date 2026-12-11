@@ -41,6 +41,7 @@ Roda::RodaPlugins::Mailer::ClassMethods
 <h3>Public Instance</h3>
 <ol>
 <li><a href="#method-i-mail">mail</a></li>
+<li><a href="#method-i-mailer_opts">mailer_opts</a></li>
 <li><a href="#method-i-sendmail">sendmail</a></li>
 </ol>
 </div>
@@ -57,11 +58,7 @@ Roda::RodaPlugins::Mailer::ClassMethods
 </div>
 <div class='description'>
 
-<pre>Return a Mail::Message instance for the email for the given request path
-and arguments.   Any arguments given are yielded to the appropriate +r.mail+
-block after any usual match block arguments. You can further manipulate the</pre>
-
-<p>returned mail object before calling <code>deliver</code> to send the mail.</p>
+<p>Return a Mail::Message instance for the email for the given request path and arguments. Any arguments given are yielded to the appropriate <code>r.mail</code> block after any usual match block arguments. You can further manipulate the returned mail object before calling <code>deliver</code> to send the mail.</p>
 
 </div>
 <div class='source'>
@@ -69,15 +66,37 @@ block after any usual match block arguments. You can further manipulate the</pre
 [show source]
 </a>
 <pre id='method-i-mail-source'>    <span class="ruby-comment"># File lib/roda/plugins/mailer.rb</span>
-<span class="line-num">149</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">mail</span>(<span class="ruby-identifier">path</span>, <span class="ruby-operator">*</span><span class="ruby-identifier">args</span>)
-<span class="line-num">150</span>   <span class="ruby-identifier">mail</span> = <span class="ruby-operator">::</span><span class="ruby-constant">Mail</span>.<span class="ruby-identifier">new</span>
-<span class="line-num">151</span>   <span class="ruby-identifier">catch</span>(<span class="ruby-value">:no_mail</span>) <span class="ruby-keyword">do</span>
-<span class="line-num">152</span>     <span class="ruby-keyword">unless</span> <span class="ruby-identifier">mail</span>.<span class="ruby-identifier">equal?</span>(<span class="ruby-identifier">new</span>(<span class="ruby-string">&quot;PATH_INFO&quot;</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">path</span>, <span class="ruby-string">&#39;SCRIPT_NAME&#39;</span><span class="ruby-operator">=&gt;</span><span class="ruby-string">&#39;&#39;</span>, <span class="ruby-string">&quot;REQUEST_METHOD&quot;</span><span class="ruby-operator">=&gt;</span><span class="ruby-string">&quot;MAIL&quot;</span>, <span class="ruby-string">&#39;rack.input&#39;</span><span class="ruby-operator">=&gt;</span><span class="ruby-constant">StringIO</span>.<span class="ruby-identifier">new</span>, <span class="ruby-string">&#39;roda.mail&#39;</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">mail</span>, <span class="ruby-string">&#39;roda.mail_args&#39;</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">args</span>).<span class="ruby-identifier">_roda_handle_main_route</span>)
-<span class="line-num">153</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;route did not return mail instance for #{path.inspect}, #{args.inspect}&quot;</span>
-<span class="line-num">154</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">155</span>     <span class="ruby-identifier">mail</span>
-<span class="line-num">156</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">157</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">168</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">mail</span>(<span class="ruby-identifier">path</span>, <span class="ruby-operator">*</span><span class="ruby-identifier">args</span>)
+<span class="line-num">169</span>   <span class="ruby-identifier">mail</span> = <span class="ruby-operator">::</span><span class="ruby-constant">Mail</span>.<span class="ruby-identifier">new</span>
+<span class="line-num">170</span>   <span class="ruby-identifier">catch</span>(<span class="ruby-value">:no_mail</span>) <span class="ruby-keyword">do</span>
+<span class="line-num">171</span>     <span class="ruby-keyword">unless</span> <span class="ruby-identifier">mail</span>.<span class="ruby-identifier">equal?</span>(<span class="ruby-identifier">new</span>(<span class="ruby-string">&quot;PATH_INFO&quot;</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">path</span>, <span class="ruby-string">&#39;SCRIPT_NAME&#39;</span><span class="ruby-operator">=&gt;</span><span class="ruby-string">&#39;&#39;</span>, <span class="ruby-string">&quot;REQUEST_METHOD&quot;</span><span class="ruby-operator">=&gt;</span><span class="ruby-string">&quot;MAIL&quot;</span>, <span class="ruby-string">&#39;rack.input&#39;</span><span class="ruby-operator">=&gt;</span><span class="ruby-constant">StringIO</span>.<span class="ruby-identifier">new</span>, <span class="ruby-string">&#39;roda.mail&#39;</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">mail</span>, <span class="ruby-string">&#39;roda.mail_args&#39;</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">args</span>).<span class="ruby-identifier">_roda_handle_main_route</span>)
+<span class="line-num">172</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">Error</span>, <span class="ruby-node">&quot;route did not return mail instance for #{path.inspect}, #{args.inspect}&quot;</span>
+<span class="line-num">173</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">174</span>     <span class="ruby-identifier">mail</span>
+<span class="line-num">175</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">176</span> <span class="ruby-keyword">end</span></pre>
+</div>
+</div>
+<div class='method public-instance' id='method-method-i-mailer_opts'>
+<a name='method-i-mailer_opts'></a>
+<div class='synopsis'>
+<span class='name'>mailer_opts</span><span class='arguments'>()</span>
+
+</div>
+<div class='description'>
+
+<p>simplecov:disable</p>
+
+</div>
+<div class='source'>
+<a class='source-toggle' href='#' onclick='toggleCode(&#39;method-i-mailer_opts-source&#39;); return false'>
+[show source]
+</a>
+<pre id='method-i-mailer_opts-source'>    <span class="ruby-comment"># File lib/roda/plugins/mailer.rb</span>
+<span class="line-num">158</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">mailer_opts</span>
+<span class="line-num">159</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">warn</span>(<span class="ruby-string">&quot;The mailer_opts method is deprecated and will be removed in Roda 4.&quot;</span>, <span class="ruby-value">uplevel:</span> <span class="ruby-value">1</span>)
+<span class="line-num">160</span>   <span class="ruby-ivar">@opt_mailer</span>
+<span class="line-num">161</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-sendmail'>
@@ -96,11 +115,11 @@ block after any usual match block arguments. You can further manipulate the</pre
 [show source]
 </a>
 <pre id='method-i-sendmail-source'>    <span class="ruby-comment"># File lib/roda/plugins/mailer.rb</span>
-<span class="line-num">163</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">sendmail</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">args</span>)
-<span class="line-num">164</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">m</span> = <span class="ruby-identifier">mail</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">args</span>)
-<span class="line-num">165</span>     <span class="ruby-identifier">m</span>.<span class="ruby-identifier">deliver</span>
-<span class="line-num">166</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">167</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">182</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">sendmail</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">args</span>)
+<span class="line-num">183</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">m</span> = <span class="ruby-identifier">mail</span>(<span class="ruby-operator">*</span><span class="ruby-identifier">args</span>)
+<span class="line-num">184</span>     <span class="ruby-identifier">m</span>.<span class="ruby-identifier">deliver</span>
+<span class="line-num">185</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">186</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

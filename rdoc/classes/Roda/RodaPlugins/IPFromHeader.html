@@ -36,7 +36,7 @@ Roda::RodaPlugins::IPFromHeader
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The <a href="../../../files/lib/roda/plugins/ip_from_header_rb.html">ip_from_header</a> plugin allows for overriding <code>request.ip</code> to return the value contained in a specific header. This is useful when the application is behind a proxy that sets a specific header, especially when the proxy does not use a fixed IP address range. Example showing usage with Cloudflare:</p>
+<p>The <a href="../../../files/lib/roda/plugins/ip_from_header_rb.html">ip_from_header</a> plugin overrides <code>request.ip</code> to return the value contained in a specific header (if the header is present). This is useful when the application is behind a proxy that sets a specific header, especially when the proxy does not use a fixed IP address range. Example showing usage with Cloudflare:</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:ip_from_header</span>, <span class="ruby-string">&quot;CF-Connecting-IP&quot;</span>
 </pre>

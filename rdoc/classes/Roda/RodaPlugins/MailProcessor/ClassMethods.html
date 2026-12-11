@@ -68,7 +68,7 @@ Roda::RodaPlugins::MailProcessor::ClassMethods
 </a>
 <pre id='method-i-freeze-source'>    <span class="ruby-comment"># File lib/roda/plugins/mail_processor.rb</span>
 <span class="line-num">292</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">freeze</span>
-<span class="line-num">293</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">string_routes</span> = <span class="ruby-identifier">mail_processor_string_routes</span>.<span class="ruby-identifier">freeze</span>
+<span class="line-num">293</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">string_routes</span> = <span class="ruby-identifier">mail_processor_string_routes</span>
 <span class="line-num">294</span>     <span class="ruby-identifier">string_routes</span>.<span class="ruby-identifier">freeze</span>
 <span class="line-num">295</span>     <span class="ruby-identifier">mail_processor_regexp_routes</span>.<span class="ruby-identifier">freeze</span>
 <span class="line-num">296</span>   <span class="ruby-keyword">end</span>

@@ -36,7 +36,7 @@ Roda::RodaPlugins::Hsts
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The hsts plugin allows for easily configuring an appropriate Strict-Transport-Security response header for the application:</p>
+<p>The hsts plugin configures a Strict-Transport-Security response header for the application:</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:hsts</span>
 <span class="ruby-comment"># Strict-Transport-Security: max-age=63072000; includeSubDomains</span>
@@ -64,18 +64,18 @@ Roda::RodaPlugins::Hsts
 <div class='method public-class' id='method-method-c-configure'>
 <a name='method-c-configure'></a>
 <div class='synopsis'>
-<span class='name'>configure</span><span class='arguments'>(app, opts=OPTS)</span>
+<span class='name'>configure</span><span class='arguments'>(app, opts=(no_positional_opts = true; OPTS), max_age: opts[:max_age]||63072000, subdomains: opts.fetch(:subdomains, true), preload: opts[:preload], **kw)</span>
 
 </div>
 <div class='description'>
 
-<p>Configure the Strict-Transport-Security header. Options:</p>
-<table class="rdoc-list note-list"><tbody><tr><td class='label'>:max_age </td><td>
+<p>Configure the Strict-Transport-Security header. Keyword arguments:</p>
+<table class="rdoc-list note-list"><tbody><tr><td class='label'><code>max_age</code> </td><td>
 <p>Set max-age in seconds (default is 63072000, two years)</p>
-</td></tr><tr><td class='label'>:preload </td><td>
+</td></tr><tr><td class='label'><code>preload</code> </td><td>
 <p>Set preload, so the domain can be included in HSTS preload lists</p>
-</td></tr><tr><td class='label'>:subdomains </td><td>
-<p>Set to false to not set includeSubDomains. By default, includeSubDomains is set to enforce HTTPS for subdomains.</p>
+</td></tr><tr><td class='label'><code>subdomains</code> </td><td>
+<p>Set to <code>false</code> to not set includeSubDomains. By default, includeSubDomains is set to enforce HTTPS for subdomains.</p>
 </td></tr></tbody></table>
 
 </div>
@@ -84,9 +84,14 @@ Roda::RodaPlugins::Hsts
 [show source]
 </a>
 <pre id='method-c-configure-source'>   <span class="ruby-comment"># File lib/roda/plugins/hsts.rb</span>
-<span class="line-num">28</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">29</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:default_headers</span>, <span class="ruby-constant">RodaResponseHeaders</span><span class="ruby-operator">::</span><span class="ruby-constant">STRICT_TRANSPORT_SECURITY</span> <span class="ruby-operator">=&gt;</span> <span class="ruby-node">&quot;max-age=#{opts[:max_age]||63072000}#{&#39;; includeSubDomains&#39; unless opts[:subdomains] == false}#{&#39;; preload&#39; if opts[:preload]}&quot;</span>.<span class="ruby-identifier">freeze</span>
-<span class="line-num">30</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">28</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=(<span class="ruby-identifier">no_positional_opts</span> = <span class="ruby-keyword">true</span>; <span class="ruby-constant">OPTS</span>),
+<span class="line-num">29</span>     <span class="ruby-value">max_age:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:max_age</span>]<span class="ruby-operator">||</span><span class="ruby-value">63072000</span>,
+<span class="line-num">30</span>     <span class="ruby-value">subdomains:</span> <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">fetch</span>(<span class="ruby-value">:subdomains</span>, <span class="ruby-keyword">true</span>),
+<span class="line-num">31</span>     <span class="ruby-value">preload:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:preload</span>],
+<span class="line-num">32</span>     <span class="ruby-operator">**</span><span class="ruby-identifier">kw</span>)
+<span class="line-num">33</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">check_keywords</span>(<span class="ruby-string">&quot;the hsts plugin&quot;</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-identifier">kw</span>)
+<span class="line-num">34</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:default_headers</span>, <span class="ruby-constant">RodaResponseHeaders</span><span class="ruby-operator">::</span><span class="ruby-constant">STRICT_TRANSPORT_SECURITY</span> <span class="ruby-operator">=&gt;</span> <span class="ruby-node">&quot;max-age=#{max_age}#{&#39;; includeSubDomains&#39; unless subdomains == false}#{&#39;; preload&#39; if preload}&quot;</span>.<span class="ruby-identifier">freeze</span>
+<span class="line-num">35</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-class' id='method-method-c-load_dependencies'>

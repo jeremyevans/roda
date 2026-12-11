@@ -81,9 +81,9 @@ Roda::RodaPlugins::HostAuthorization
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:host_authorization</span>, <span class="ruby-identifier">proc</span>{<span class="ruby-operator">|</span><span class="ruby-identifier">host</span><span class="ruby-operator">|</span> <span class="ruby-constant">ExternalService</span>.<span class="ruby-identifier">allowed_host?</span>(<span class="ruby-identifier">host</span>)}
 </pre>
 
-<p>If an array of values is passed as the host argument, the host is authorized if it matches any value in the array.  All host authorization checks use the <code>===</code> method, which is why it works for strings, regexps, and procs. It can also work with arbitrary objects that support <code>===</code>.</p>
+<p>If an array of values is passed as the host argument, the host is authorized if it matches any value in the array.  Otherwise, host authorization checks use the <code>===</code> method, which is why it works for strings, regexps, and procs. It can also work with arbitrary objects that support <code>===</code>.</p>
 
-<p>For security reasons, only the <code>Host</code> header is checked by default.  If you are sure that your application is being run behind a forwarding proxy that sets the <code>X-Forwarded-Host</code> header, you should enable support for checking that header using the <code>:check_forwarded</code> option:</p>
+<p>For security reasons, only the <code>Host</code> header is checked by default.  If you are sure that your application is being run behind a forwarding proxy that sets the <code>X-Forwarded-Host</code> header, you should enable support for checking that header using the <code>check_forwarded</code> keyword argument:</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:host_authorization</span>, <span class="ruby-string">&#39;www.example.com&#39;</span>, <span class="ruby-value">check_forwarded:</span> <span class="ruby-keyword">true</span>
 </pre>
@@ -97,7 +97,7 @@ Roda::RodaPlugins::HostAuthorization
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:render</span>
 <span class="ruby-identifier">plugin</span> <span class="ruby-value">:host_authorization</span>, <span class="ruby-string">&#39;www.example.com&#39;</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">r</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">response</span>.<span class="ruby-identifier">status</span> = <span class="ruby-value">403</span>
-  <span class="ruby-identifier">view</span>(<span class="ruby-value">:content</span><span class="ruby-operator">=&gt;</span><span class="ruby-string">&quot;&lt;h1&gt;Forbidden&lt;/h1&gt;&quot;</span>)
+  <span class="ruby-identifier">view</span>(<span class="ruby-value">content:</span> <span class="ruby-string">&quot;&lt;h1&gt;Forbidden&lt;/h1&gt;&quot;</span>)
 <span class="ruby-keyword">end</span>
 </pre>
 
@@ -125,7 +125,7 @@ Roda::RodaPlugins::HostAuthorization
 <div class='method public-class' id='method-method-c-configure'>
 <a name='method-c-configure'></a>
 <div class='synopsis'>
-<span class='name'>configure</span><span class='arguments'>(app, host, opts=OPTS, &block)</span>
+<span class='name'>configure</span><span class='arguments'>(app, host, opts=(no_positional_opts = true; OPTS), check_forwarded: opts[:check_forwarded], **kw, &block)</span>
 
 </div>
 <div class='description'>
@@ -136,14 +136,18 @@ Roda::RodaPlugins::HostAuthorization
 [show source]
 </a>
 <pre id='method-c-configure-source'>    <span class="ruby-comment"># File lib/roda/plugins/host_authorization.rb</span>
-<span class="line-num"> 95</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">host</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num"> 96</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:host_authorization_host</span>] = <span class="ruby-identifier">host</span>
-<span class="line-num"> 97</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:host_authorization_check_forwarded</span>] = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:check_forwarded</span>] <span class="ruby-keyword">if</span> <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">key?</span>(<span class="ruby-value">:check_forwarded</span>)
-<span class="line-num"> 98</span> 
-<span class="line-num"> 99</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">block</span>
-<span class="line-num">100</span>     <span class="ruby-identifier">app</span>.<span class="ruby-identifier">define_roda_method</span>(<span class="ruby-value">:host_authorization_unauthorized</span>, <span class="ruby-value">1</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">101</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">102</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num"> 95</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">host</span>, <span class="ruby-identifier">opts</span>=(<span class="ruby-identifier">no_positional_opts</span> = <span class="ruby-keyword">true</span>; <span class="ruby-constant">OPTS</span>),
+<span class="line-num"> 96</span>     <span class="ruby-value">check_forwarded:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:check_forwarded</span>],
+<span class="line-num"> 97</span>     <span class="ruby-operator">**</span><span class="ruby-identifier">kw</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num"> 98</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">check_keywords</span>(<span class="ruby-string">&quot;the host_authorization plugin&quot;</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-identifier">kw</span>)
+<span class="line-num"> 99</span> 
+<span class="line-num">100</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:host_authorization_host</span>] = <span class="ruby-identifier">host</span>
+<span class="line-num">101</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:host_authorization_check_forwarded</span>] = <span class="ruby-identifier">check_forwarded</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">check_forwarded</span>.<span class="ruby-identifier">nil?</span>
+<span class="line-num">102</span> 
+<span class="line-num">103</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">block</span>
+<span class="line-num">104</span>     <span class="ruby-identifier">app</span>.<span class="ruby-identifier">define_roda_method</span>(<span class="ruby-value">:host_authorization_unauthorized</span>, <span class="ruby-value">1</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">105</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">106</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

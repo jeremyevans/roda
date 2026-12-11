@@ -87,7 +87,7 @@ Roda::RodaPlugins::MultiRun::RequestClassMethods
 </a>
 <pre id='method-i-refresh_multi_run_regexp-21-source'>    <span class="ruby-comment"># File lib/roda/plugins/multi_run.rb</span>
 <span class="line-num">116</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">refresh_multi_run_regexp!</span>
-<span class="line-num">117</span>   <span class="ruby-ivar">@multi_run_regexp</span> = <span class="ruby-regexp">/(#{Regexp.union((roda_class.multi_run_apps.keys + roda_class.multi_run_app_blocks.keys).sort.reverse)})/</span>
+<span class="line-num">117</span>   <span class="ruby-ivar">@multi_run_regexp</span> = <span class="ruby-regexp">/(#{Regexp.union(roda_class.multi_run_apps.keys.concat(roda_class.multi_run_app_blocks.keys).sort!.reverse!)})/</span>
 <span class="line-num">118</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>

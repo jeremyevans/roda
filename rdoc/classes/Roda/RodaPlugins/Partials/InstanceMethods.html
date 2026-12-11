@@ -65,13 +65,13 @@ Roda::RodaPlugins::Partials::InstanceMethods
 [show source]
 </a>
 <pre id='method-i-each_partial-source'>   <span class="ruby-comment"># File lib/roda/plugins/partials.rb</span>
-<span class="line-num">42</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_partial</span>(<span class="ruby-identifier">enum</span>, <span class="ruby-identifier">template</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">43</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">has_key?</span>(<span class="ruby-value">:local</span>)
-<span class="line-num">44</span>     <span class="ruby-identifier">opts</span> = <span class="ruby-constant">Hash</span>[<span class="ruby-identifier">opts</span>]
-<span class="line-num">45</span>     <span class="ruby-identifier">opts</span>[<span class="ruby-value">:local</span>] = <span class="ruby-identifier">render_each_default_local</span>(<span class="ruby-identifier">template</span>)
-<span class="line-num">46</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">47</span>   <span class="ruby-identifier">render_each</span>(<span class="ruby-identifier">enum</span>, <span class="ruby-identifier">partial_template_name</span>(<span class="ruby-identifier">template</span>.<span class="ruby-identifier">to_s</span>), <span class="ruby-identifier">opts</span>)
-<span class="line-num">48</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">46</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each_partial</span>(<span class="ruby-identifier">enum</span>, <span class="ruby-identifier">template</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
+<span class="line-num">47</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">has_key?</span>(<span class="ruby-value">:local</span>)
+<span class="line-num">48</span>     <span class="ruby-identifier">opts</span> = <span class="ruby-constant">Hash</span>[<span class="ruby-identifier">opts</span>]
+<span class="line-num">49</span>     <span class="ruby-identifier">opts</span>[<span class="ruby-value">:local</span>] = <span class="ruby-identifier">render_each_default_local</span>(<span class="ruby-identifier">template</span>)
+<span class="line-num">50</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">51</span>   <span class="ruby-identifier">render_each</span>(<span class="ruby-identifier">enum</span>, <span class="ruby-identifier">partial_template_name</span>(<span class="ruby-identifier">template</span>.<span class="ruby-identifier">to_s</span>), <span class="ruby-identifier">opts</span>)
+<span class="line-num">52</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-partial'>
@@ -90,13 +90,13 @@ Roda::RodaPlugins::Partials::InstanceMethods
 [show source]
 </a>
 <pre id='method-i-partial-source'>   <span class="ruby-comment"># File lib/roda/plugins/partials.rb</span>
-<span class="line-num">53</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">partial</span>(<span class="ruby-identifier">template</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">54</span>   <span class="ruby-identifier">opts</span> = <span class="ruby-identifier">parse_template_opts</span>(<span class="ruby-identifier">template</span>, <span class="ruby-identifier">opts</span>)
-<span class="line-num">55</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:template</span>]
-<span class="line-num">56</span>     <span class="ruby-identifier">opts</span>[<span class="ruby-value">:template</span>] = <span class="ruby-identifier">partial_template_name</span>(<span class="ruby-identifier">opts</span>[<span class="ruby-value">:template</span>])
-<span class="line-num">57</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">58</span>   <span class="ruby-identifier">render_template</span>(<span class="ruby-identifier">opts</span>)
-<span class="line-num">59</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">57</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">partial</span>(<span class="ruby-identifier">template</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
+<span class="line-num">58</span>   <span class="ruby-identifier">opts</span> = <span class="ruby-identifier">parse_template_opts</span>(<span class="ruby-identifier">template</span>, <span class="ruby-identifier">opts</span>)
+<span class="line-num">59</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:template</span>]
+<span class="line-num">60</span>     <span class="ruby-identifier">opts</span>[<span class="ruby-value">:template</span>] = <span class="ruby-identifier">partial_template_name</span>(<span class="ruby-identifier">opts</span>[<span class="ruby-value">:template</span>])
+<span class="line-num">61</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">62</span>   <span class="ruby-identifier">render_template</span>(<span class="ruby-identifier">opts</span>)
+<span class="line-num">63</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

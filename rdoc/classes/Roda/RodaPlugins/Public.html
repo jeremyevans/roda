@@ -134,24 +134,24 @@ Roda::RodaPlugins::Public
 <div class='method public-class' id='method-method-c-configure'>
 <a name='method-c-configure'></a>
 <div class='synopsis'>
-<span class='name'>configure</span><span class='arguments'>(app, opts={})</span>
+<span class='name'>configure</span><span class='arguments'>(app, opts=(no_positional_opts = true; OPTS), root: opts[:root], headers: opts[:headers], default_mime: opts[:default_mime], encodings: opts[:encodings], gzip: opts[:gzip], brotli: opts[:brotli], zstd: opts[:zstd], **kw)</span>
 
 </div>
 <div class='description'>
 
-<p>Use options given to setup a Rack::File instance for serving files. Options:</p>
-<table class="rdoc-list note-list"><tbody><tr><td class='label'>:brotli </td><td>
+<p>Use arguments given to setup a Rack::File instance for serving files. Arguments:</p>
+<table class="rdoc-list note-list"><tbody><tr><td class='label'><code>brotli</code> </td><td>
 <p>Whether to serve already brotli-compressed files with a .br extension for clients supporting “br” transfer encoding.</p>
-</td></tr><tr><td class='label'>:default_mime </td><td>
+</td></tr><tr><td class='label'><code>default_mime</code> </td><td>
 <p>The default mime type to use if the mime type is not recognized.</p>
-</td></tr><tr><td class='label'>:encodings </td><td>
-<p>An enumerable of pairs to handle accepted encodings.  The first element of the pair is the accepted encoding name (e.g. ‘gzip’), and the second element of the pair is the file extension (e.g. ‘.gz’). This allows configuration of the order in which encodings are tried, to prefer brotli to zstd for example, or to support encodings other than zstd, brotli, and gzip. This takes precedence over the :brotli, :gzip, and :zstd options if given.</p>
+</td></tr><tr><td class='label'><code>encodings</code> </td><td>
+<p>An enumerable of pairs to handle accepted encodings.  The first element of the pair is the accepted encoding name (e.g. ‘gzip’), and the second element of the pair is the file extension (e.g. ‘.gz’). This allows configuration of the order in which encodings are tried, to prefer brotli to zstd for example, or to support encodings other than zstd, brotli, and gzip. This takes precedence over the <code>brotli</code>, <code>gzip</code>, and <code>zstd</code> arguments.</p>
 </td></tr><tr><td class='label'>:gzip </td><td>
 <p>Whether to serve already gzipped files with a .gz extension for clients supporting “gzip” transfer encoding.</p>
 </td></tr><tr><td class='label'>:headers </td><td>
 <p>A hash of headers to use for statically served files</p>
 </td></tr><tr><td class='label'>:root </td><td>
-<p>Use this option for the root of the public directory (default: “public”)</p>
+<p>Specifies the root directory in the file system to serve files from (default: “public”)</p>
 </td></tr><tr><td class='label'>:zstd </td><td>
 <p>Whether to serve already zstd-compressed files with a .zst extension for clients supporting “zstd” transfer encoding.</p>
 </td></tr></tbody></table>
@@ -161,23 +161,35 @@ Roda::RodaPlugins::Public
 <a class='source-toggle' href='#' onclick='toggleCode(&#39;method-c-configure-source&#39;); return false'>
 [show source]
 </a>
-<pre id='method-c-configure-source'>   <span class="ruby-comment"># File lib/roda/plugins/public.rb</span>
-<span class="line-num">71</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>={})
-<span class="line-num">72</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:public_root</span>] = <span class="ruby-identifier">app</span>.<span class="ruby-identifier">expand_path</span>(<span class="ruby-identifier">opts</span>[<span class="ruby-value">:root</span>] <span class="ruby-operator">||</span> <span class="ruby-identifier">app</span>.<span class="ruby-identifier">public_root</span> <span class="ruby-operator">||</span> <span class="ruby-string">&quot;public&quot;</span>)
-<span class="line-num">73</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:public_server</span>] = <span class="ruby-constant">RACK_FILES</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">app</span>.<span class="ruby-identifier">public_root</span>, <span class="ruby-identifier">opts</span>[<span class="ruby-value">:headers</span>]<span class="ruby-operator">||</span>{}, <span class="ruby-identifier">opts</span>[<span class="ruby-value">:default_mime</span>] <span class="ruby-operator">||</span> <span class="ruby-string">&#39;text/plain&#39;</span>)
-<span class="line-num">74</span> 
-<span class="line-num">75</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">encodings</span> = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:encodings</span>]
-<span class="line-num">76</span>     <span class="ruby-keyword">if</span> <span class="ruby-constant">ENCODING_MAP</span>.<span class="ruby-identifier">any?</span>{<span class="ruby-operator">|</span><span class="ruby-identifier">k</span>,<span class="ruby-operator">|</span> <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">has_key?</span>(<span class="ruby-identifier">k</span>)}
-<span class="line-num">77</span>       <span class="ruby-identifier">encodings</span> = <span class="ruby-constant">ENCODING_MAP</span>.<span class="ruby-identifier">map</span>{<span class="ruby-operator">|</span><span class="ruby-identifier">k</span>, <span class="ruby-identifier">v</span><span class="ruby-operator">|</span> [<span class="ruby-identifier">v</span>, <span class="ruby-constant">ENCODING_EXTENSIONS</span>[<span class="ruby-identifier">v</span>]] <span class="ruby-keyword">if</span> <span class="ruby-identifier">opts</span>[<span class="ruby-identifier">k</span>]}.<span class="ruby-identifier">compact</span>
-<span class="line-num">78</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">79</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">80</span>   <span class="ruby-identifier">encodings</span> = (<span class="ruby-identifier">encodings</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">app</span>.<span class="ruby-identifier">public_encodings</span> <span class="ruby-operator">||</span> <span class="ruby-constant">EMPTY_ARRAY</span>).<span class="ruby-identifier">map</span>(<span class="ruby-operator">&amp;</span><span class="ruby-value">:dup</span>).<span class="ruby-identifier">freeze</span>
-<span class="line-num">81</span>   <span class="ruby-identifier">encodings</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">a</span><span class="ruby-operator">|</span>
-<span class="line-num">82</span>     <span class="ruby-identifier">a</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-regexp">/\b#{a[0]}\b/</span>
-<span class="line-num">83</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">84</span>   <span class="ruby-identifier">encodings</span>.<span class="ruby-identifier">each</span>(<span class="ruby-operator">&amp;</span><span class="ruby-value">:freeze</span>)
-<span class="line-num">85</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:public_encodings</span>] = <span class="ruby-identifier">encodings</span>
-<span class="line-num">86</span> <span class="ruby-keyword">end</span></pre>
+<pre id='method-c-configure-source'>    <span class="ruby-comment"># File lib/roda/plugins/public.rb</span>
+<span class="line-num"> 93</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=(<span class="ruby-identifier">no_positional_opts</span> = <span class="ruby-keyword">true</span>; <span class="ruby-constant">OPTS</span>),
+<span class="line-num"> 94</span>     <span class="ruby-value">root:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:root</span>],
+<span class="line-num"> 95</span>     <span class="ruby-value">headers:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:headers</span>],
+<span class="line-num"> 96</span>     <span class="ruby-value">default_mime:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:default_mime</span>],
+<span class="line-num"> 97</span>     <span class="ruby-value">encodings:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:encodings</span>],
+<span class="line-num"> 98</span>     <span class="ruby-value">gzip:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:gzip</span>],
+<span class="line-num"> 99</span>     <span class="ruby-value">brotli:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:brotli</span>],
+<span class="line-num">100</span>     <span class="ruby-value">zstd:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:zstd</span>],
+<span class="line-num">101</span>     <span class="ruby-operator">**</span><span class="ruby-identifier">kw</span>)
+<span class="line-num">102</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">check_keywords</span>(<span class="ruby-string">&quot;the public plugin&quot;</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-identifier">kw</span>)
+<span class="line-num">103</span> 
+<span class="line-num">104</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:public_root</span>] = <span class="ruby-identifier">app</span>.<span class="ruby-identifier">expand_path</span>(<span class="ruby-identifier">root</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">app</span>.<span class="ruby-identifier">public_root</span> <span class="ruby-operator">||</span> <span class="ruby-string">&quot;public&quot;</span>)
+<span class="line-num">105</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:public_default_mime</span>] =  <span class="ruby-identifier">default_mime</span> <span class="ruby-operator">||</span> <span class="ruby-string">&#39;text/plain&#39;</span>
+<span class="line-num">106</span>   <span class="ruby-identifier">files</span> = <span class="ruby-keyword">defined?</span>(<span class="ruby-constant">Rack</span><span class="ruby-operator">::</span><span class="ruby-constant">Files</span>) <span class="ruby-operator">?</span> <span class="ruby-constant">Rack</span><span class="ruby-operator">::</span><span class="ruby-constant">Files</span> <span class="ruby-operator">:</span> <span class="ruby-constant">Rack</span><span class="ruby-operator">::</span><span class="ruby-constant">File</span>
+<span class="line-num">107</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:public_server</span>] = <span class="ruby-identifier">files</span>.<span class="ruby-identifier">new</span>(<span class="ruby-identifier">app</span>.<span class="ruby-identifier">public_root</span>, <span class="ruby-identifier">headers</span><span class="ruby-operator">||</span><span class="ruby-constant">OPTS</span>, <span class="ruby-identifier">app</span>.<span class="ruby-identifier">public_default_mime</span>)
+<span class="line-num">108</span> 
+<span class="line-num">109</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:public_encodings</span>] = <span class="ruby-keyword">if</span> <span class="ruby-identifier">encodings</span>
+<span class="line-num">110</span>     <span class="ruby-identifier">encodings</span>.<span class="ruby-identifier">map</span>{<span class="ruby-operator">|</span><span class="ruby-identifier">a</span><span class="ruby-operator">|</span> [<span class="ruby-operator">*</span><span class="ruby-identifier">a</span>, <span class="ruby-regexp">/\b#{a[0]}\b/</span>].<span class="ruby-identifier">freeze</span>}.<span class="ruby-identifier">freeze</span>
+<span class="line-num">111</span>   <span class="ruby-keyword">elsif</span> <span class="ruby-identifier">zstd</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">brotli</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">gzip</span>
+<span class="line-num">112</span>     <span class="ruby-identifier">encodings</span> = []
+<span class="line-num">113</span>     [[<span class="ruby-value">:zstd</span>, <span class="ruby-identifier">zstd</span>], [<span class="ruby-value">:brotli</span>, <span class="ruby-identifier">brotli</span>], [<span class="ruby-value">:gzip</span>, <span class="ruby-identifier">gzip</span>]].<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">sym</span>, <span class="ruby-identifier">value</span><span class="ruby-operator">|</span>
+<span class="line-num">114</span>       <span class="ruby-identifier">encodings</span> <span class="ruby-operator">&lt;&lt;</span> <span class="ruby-constant">ENCODING_MAP_</span>[<span class="ruby-identifier">sym</span>] <span class="ruby-keyword">if</span> <span class="ruby-identifier">value</span>
+<span class="line-num">115</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">116</span>     <span class="ruby-identifier">encodings</span>.<span class="ruby-identifier">freeze</span>
+<span class="line-num">117</span>   <span class="ruby-keyword">else</span>
+<span class="line-num">118</span>     <span class="ruby-identifier">app</span>.<span class="ruby-identifier">public_encodings</span> <span class="ruby-operator">||</span> <span class="ruby-constant">EMPTY_ARRAY</span>
+<span class="line-num">119</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">120</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

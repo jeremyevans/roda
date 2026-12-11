@@ -59,7 +59,7 @@ Roda::RodaPlugins::Head
 
 <p>This plugin also works with the <a href="../../../files/lib/roda/plugins/not_allowed_rb.html">not_allowed</a> plugin if it is loaded after the <a href="../../../files/lib/roda/plugins/not_allowed_rb.html">not_allowed</a> plugin.  In that case, if GET is one of Allow header options, then HEAD will be as well.</p>
 
-<p>NOTE: if you have a public facing website it is recommended that you enable this plugin, or manually handle HEAD anywhere you would handle GET. Search engines and other bots may send a HEAD request prior to crawling a page with a GET request. Without this plugin those HEAD requests will return a 404 status, which may prevent search engines from crawling your website.</p>
+<p>If you have a public facing website and would like it crawlable by search engines, it is recommended that you enable this plugin, or manually handle HEAD anywhere you would handle GET. Search engines and other bots may send a HEAD request prior to crawling a page with a GET request. Without special handling, HEAD requests will return a 404 status, which may prevent search engines from crawling.</p>
 </div>
 <div id='context'>
 </div>

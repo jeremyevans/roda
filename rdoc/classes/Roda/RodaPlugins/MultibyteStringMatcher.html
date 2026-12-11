@@ -40,19 +40,20 @@ Roda::RodaPlugins::MultibyteStringMatcher
 
 <p>As browsers send multibyte characters in request paths URL escaped, so this also loads the <a href="../../../files/lib/roda/plugins/unescape_path_rb.html">unescape_path</a> plugin to unescape the paths.</p>
 
-<pre>plugin :multibyte_string_matcher
+<pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:multibyte_string_matcher</span>
 
-path = &quot;\xD0\xB8&quot;.force_encoding(&#39;UTF-8&#39;)
-route do |r|
-  r.get path do
-    # GET /\xD0\xB8 (request.path in UTF-8 format)
-  end
+<span class="ruby-identifier">path</span> = <span class="ruby-string">&quot;\xD0\xB8&quot;</span>.<span class="ruby-identifier">force_encoding</span>(<span class="ruby-string">&#39;UTF-8&#39;</span>)
+<span class="ruby-identifier">route</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">r</span><span class="ruby-operator">|</span>
+  <span class="ruby-identifier">r</span>.<span class="ruby-identifier">get</span> <span class="ruby-identifier">path</span> <span class="ruby-keyword">do</span>
+    <span class="ruby-comment"># GET /%D0%B8</span>
+  <span class="ruby-keyword">end</span>
 
-  r.get /y-(#{path})/u do |x|
-    # GET /y-\xD0\xB8 (request.path in UTF-8 format)
-    x =&gt; &quot;\xD0\xB8&quot;.force_encoding(&#39;BINARY&#39;)
-  end
-end</pre>
+  <span class="ruby-identifier">r</span>.<span class="ruby-identifier">get</span> <span class="ruby-regexp">/y-(#{path})/u</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">x</span><span class="ruby-operator">|</span>
+    <span class="ruby-comment"># GET /y-%D0%B8</span>
+    <span class="ruby-identifier">x</span> <span class="ruby-comment"># =&gt; path</span>
+  <span class="ruby-keyword">end</span>
+<span class="ruby-keyword">end</span>
+</pre>
 </div>
 <div id='method-list'>
 <h2>Methods</h2>

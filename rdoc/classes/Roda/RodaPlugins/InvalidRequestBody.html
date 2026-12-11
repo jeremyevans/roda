@@ -36,19 +36,21 @@ Roda::RodaPlugins::InvalidRequestBody
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The <a href="../../../files/lib/roda/plugins/invalid_request_body_rb.html">invalid_request_body</a> plugin allows for custom handling of invalid request bodies.  <a href="../../Roda.html"><code>Roda</code></a> uses Rack for parsing request bodies, so by default, any invalid request bodies would result in Rack raising an exception, and the exception could change for different reasons the request body is invalid. This plugin overrides RodaRequest#POST (which parses parameters from request bodies), and if parsing raises an exception, it allows for custom behavior.</p>
+<p>The <a href="../../../files/lib/roda/plugins/invalid_request_body_rb.html">invalid_request_body</a> plugin allows for custom handling of invalid request bodies.  <a href="../../Roda.html"><code>Roda</code></a> uses Rack for parsing request bodies, so by default, any invalid request bodies would result in Rack raising an exception, and the exception could change for different reasons depending on Rack’s implementation details.</p>
 
-<p>If you want to treat an invalid request body as the submission of no parameters, you can use the :empty_hash argument when loading the plugin:</p>
+<p>This plugin overrides Roda::RodaRequest#POST (which parses parameters from request bodies), and if parsing raises an exception, it allows for custom behavior.</p>
+
+<p>If you want to treat an invalid request body as the submission of no parameters, you can use the <code>:empty_hash</code> argument when loading the plugin:</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:invalid_request_body</span>, <span class="ruby-value">:empty_hash</span>
 </pre>
 
-<p>If you want to return a empty 400 (Bad Request) response if an invalid request body is submitted, you can use the :empty_400 argument when loading the plugin:</p>
+<p>If you want to return a empty 400 (Bad Request) response if an invalid request body is submitted, you can use the <code>:empty_400</code> argument when loading the plugin:</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:invalid_request_body</span>, <span class="ruby-value">:empty_400</span>
 </pre>
 
-<p>If you want to raise a <a href="InvalidRequestBody.html#Error"><code>Roda::RodaPlugins::InvalidRequestBody::Error</code></a> exception if an invalid request body is submitted (which makes it easier to handle these exceptions when using the <a href="../../../files/lib/roda/plugins/error_handler_rb.html">error_handler</a> plugin), you can use the :raise argument when loading the plugin:</p>
+<p>If you want to raise a <a href="InvalidRequestBody.html#Error"><code>Roda::RodaPlugins::InvalidRequestBody::Error</code></a> exception if an invalid request body is submitted (which makes it easier to handle these exceptions when using the <a href="../../../files/lib/roda/plugins/error_handler_rb.html">error_handler</a> plugin), you can use the <code>:raise</code> argument when loading the plugin:</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:invalid_request_body</span>, <span class="ruby-value">:raise</span>
 </pre>
@@ -111,7 +113,7 @@ Roda::RodaPlugins::InvalidRequestBody
 </div>
 <div class='description'>
 
-<p>Set the action to use (:empty_400, :empty_hash, :raise) for invalid request bodies, or use a block for custom behavior. The rescue_classes argument is an exception class or array of exception classes to rescue.</p>
+<p>Set the action to use (<code>:empty_400</code>, <code>:empty_hash</code>, <code>:raise</code>) for invalid request bodies, or use a block for custom behavior. The <code>rescue_classes</code> argument is an exception class or array of exception classes to rescue.</p>
 
 </div>
 <div class='source'>
@@ -119,31 +121,31 @@ Roda::RodaPlugins::InvalidRequestBody
 [show source]
 </a>
 <pre id='method-c-configure-source'>   <span class="ruby-comment"># File lib/roda/plugins/invalid_request_body.rb</span>
-<span class="line-num">56</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">action</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-value">rescue_classes:</span> <span class="ruby-constant">StandardError</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">57</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:invalid_response_body_rescue_classes</span>] = <span class="ruby-constant">Array</span>(<span class="ruby-identifier">rescue_classes</span>).<span class="ruby-identifier">dup</span>.<span class="ruby-identifier">freeze</span>
-<span class="line-num">58</span> 
-<span class="line-num">59</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">action</span>
-<span class="line-num">60</span>     <span class="ruby-keyword">if</span> <span class="ruby-identifier">block</span>
-<span class="line-num">61</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">RodaError</span>, <span class="ruby-string">&quot;cannot provide both block and action when loading invalid_request_body plugin&quot;</span>
-<span class="line-num">62</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">63</span> 
-<span class="line-num">64</span>     <span class="ruby-identifier">method</span> = <span class="ruby-value">:&quot;handle_invalid_request_body_#{action}&quot;</span>
-<span class="line-num">65</span>     <span class="ruby-keyword">unless</span> <span class="ruby-constant">RequestMethods</span>.<span class="ruby-identifier">private_method_defined?</span>(<span class="ruby-identifier">method</span>)
-<span class="line-num">66</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">RodaError</span>, <span class="ruby-node">&quot;invalid invalid_request_body action provided: #{action}&quot;</span>
-<span class="line-num">67</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">68</span> 
-<span class="line-num">69</span>     <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:alias_method</span>, <span class="ruby-value">:handle_invalid_request_body</span>, <span class="ruby-identifier">method</span>)
-<span class="line-num">70</span>   <span class="ruby-keyword">elsif</span> <span class="ruby-identifier">block</span>
-<span class="line-num">71</span>     <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">class_exec</span> <span class="ruby-keyword">do</span>
-<span class="line-num">72</span>       <span class="ruby-identifier">define_method</span>(<span class="ruby-value">:handle_invalid_request_body</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">73</span>       <span class="ruby-keyword">alias</span> <span class="ruby-identifier">handle_invalid_request_body</span> <span class="ruby-identifier">handle_invalid_request_body</span>
-<span class="line-num">74</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">75</span>   <span class="ruby-keyword">else</span>
-<span class="line-num">76</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">RodaError</span>, <span class="ruby-string">&quot;must provide block or action when loading invalid_request_body plugin&quot;</span>
-<span class="line-num">77</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">78</span> 
-<span class="line-num">79</span>   <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:private</span>, <span class="ruby-value">:handle_invalid_request_body</span>)
-<span class="line-num">80</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">58</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">action</span>=<span class="ruby-keyword">nil</span>, <span class="ruby-value">rescue_classes:</span> <span class="ruby-constant">StandardError</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">59</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:invalid_response_body_rescue_classes</span>] = <span class="ruby-constant">Array</span>(<span class="ruby-identifier">rescue_classes</span>).<span class="ruby-identifier">dup</span>.<span class="ruby-identifier">freeze</span>
+<span class="line-num">60</span> 
+<span class="line-num">61</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">action</span>
+<span class="line-num">62</span>     <span class="ruby-keyword">if</span> <span class="ruby-identifier">block</span>
+<span class="line-num">63</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">RodaError</span>, <span class="ruby-string">&quot;cannot provide both block and action when loading invalid_request_body plugin&quot;</span>
+<span class="line-num">64</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">65</span> 
+<span class="line-num">66</span>     <span class="ruby-identifier">method</span> = <span class="ruby-value">:&quot;handle_invalid_request_body_#{action}&quot;</span>
+<span class="line-num">67</span>     <span class="ruby-keyword">unless</span> <span class="ruby-constant">RequestMethods</span>.<span class="ruby-identifier">private_method_defined?</span>(<span class="ruby-identifier">method</span>)
+<span class="line-num">68</span>       <span class="ruby-identifier">raise</span> <span class="ruby-constant">RodaError</span>, <span class="ruby-node">&quot;invalid invalid_request_body action provided: #{action}&quot;</span>
+<span class="line-num">69</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">70</span> 
+<span class="line-num">71</span>     <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:alias_method</span>, <span class="ruby-value">:handle_invalid_request_body</span>, <span class="ruby-identifier">method</span>)
+<span class="line-num">72</span>   <span class="ruby-keyword">elsif</span> <span class="ruby-identifier">block</span>
+<span class="line-num">73</span>     <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">class_exec</span> <span class="ruby-keyword">do</span>
+<span class="line-num">74</span>       <span class="ruby-identifier">define_method</span>(<span class="ruby-value">:handle_invalid_request_body</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">75</span>       <span class="ruby-keyword">alias</span> <span class="ruby-identifier">handle_invalid_request_body</span> <span class="ruby-identifier">handle_invalid_request_body</span>
+<span class="line-num">76</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">77</span>   <span class="ruby-keyword">else</span>
+<span class="line-num">78</span>     <span class="ruby-identifier">raise</span> <span class="ruby-constant">RodaError</span>, <span class="ruby-string">&quot;must provide block or action when loading invalid_request_body plugin&quot;</span>
+<span class="line-num">79</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">80</span> 
+<span class="line-num">81</span>   <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:private</span>, <span class="ruby-value">:handle_invalid_request_body</span>)
+<span class="line-num">82</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

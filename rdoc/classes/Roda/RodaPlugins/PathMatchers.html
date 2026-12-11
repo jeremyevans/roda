@@ -38,7 +38,7 @@ Roda::RodaPlugins::PathMatchers
 <div id='description'>
 <p>The <a href="../../../files/lib/roda/plugins/path_matchers_rb.html">path_matchers</a> plugin adds hash matchers that operate on the request’s path.</p>
 
-<p>It adds a :prefix matcher for matching on the path’s prefix, yielding the rest of the matched segment:</p>
+<p>It adds a <code>:prefix</code> matcher for matching on the path’s prefix, yielding the rest of the matched segment:</p>
 
 <pre class="ruby"><span class="ruby-identifier">r</span>.<span class="ruby-identifier">on</span> <span class="ruby-value">prefix:</span> <span class="ruby-string">&#39;foo&#39;</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">suffix</span><span class="ruby-operator">|</span>
   <span class="ruby-comment"># Matches &#39;/foo-bar&#39;, yielding &#39;-bar&#39;</span>
@@ -46,7 +46,7 @@ Roda::RodaPlugins::PathMatchers
 <span class="ruby-keyword">end</span>
 </pre>
 
-<p>It adds a :suffix matcher for matching on the path’s suffix, yielding the part of the segment before the suffix:</p>
+<p>It adds a <code>:suffix</code> matcher for matching on the path’s suffix, yielding the part of the segment before the suffix:</p>
 
 <pre class="ruby"><span class="ruby-identifier">r</span>.<span class="ruby-identifier">on</span> <span class="ruby-value">suffix:</span> <span class="ruby-string">&#39;bar&#39;</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">prefix</span><span class="ruby-operator">|</span>
   <span class="ruby-comment"># Matches &#39;/foo-bar&#39;, yielding &#39;foo-&#39;</span>
@@ -54,7 +54,7 @@ Roda::RodaPlugins::PathMatchers
 <span class="ruby-keyword">end</span>
 </pre>
 
-<p>It adds an :extension matcher for matching on the given file extension, yielding the part of the segment before the extension:</p>
+<p>It adds an <code>:extension</code> matcher for matching on the given file extension, yielding the part of the segment before the extension:</p>
 
 <pre class="ruby"><span class="ruby-identifier">r</span>.<span class="ruby-identifier">on</span> <span class="ruby-value">extension:</span> <span class="ruby-string">&#39;bar&#39;</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">reset</span><span class="ruby-operator">|</span>
   <span class="ruby-comment"># Matches &#39;/foo.bar&#39;, yielding &#39;foo&#39;</span>

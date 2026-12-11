@@ -68,7 +68,7 @@ Roda::RodaPlugins::HostRouting
 <span class="ruby-comment"># Other requests return &quot;false-true&quot;</span>
 </pre>
 
-<p>If the <code>:scope_predicates</code> plugin option is given, predicate methods are also created in route block scope:</p>
+<p>If the <code>scope_predicates</code> plugin keyword argument is given, predicate methods are also created in route block scope:</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:host_routing</span>, <span class="ruby-value">scope_predicates:</span> <span class="ruby-keyword">true</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">hosts</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">hosts</span>.<span class="ruby-identifier">to</span> <span class="ruby-value">:api</span>, <span class="ruby-string">&quot;api.example.com&quot;</span>
@@ -144,13 +144,13 @@ Roda::RodaPlugins::HostRouting
 <div class='method public-class' id='method-method-c-configure'>
 <a name='method-c-configure'></a>
 <div class='synopsis'>
-<span class='name'>configure</span><span class='arguments'>(app, opts=OPTS, &block)</span>
+<span class='name'>configure</span><span class='arguments'>(app, opts=(no_positional_opts = true; OPTS), scope_predicates: false, **kw, &block)</span>
 
 </div>
 <div class='description'>
 
-<p>Setup the host routing support.  The block yields an object used to configure the plugin.  Options:</p>
-<table class="rdoc-list note-list"><tbody><tr><td class='label'>:scope_predicates </td><td>
+<p>Setup the host routing support.  The block yields an object used to configure the plugin.  Keyword arguments:</p>
+<table class="rdoc-list note-list"><tbody><tr><td class='label'><code>scope_predicates</code> </td><td>
 <p>Setup predicate methods in route block scope in addition to request scope.</p>
 </td></tr></tbody></table>
 
@@ -160,35 +160,37 @@ Roda::RodaPlugins::HostRouting
 [show source]
 </a>
 <pre id='method-c-configure-source'>    <span class="ruby-comment"># File lib/roda/plugins/host_routing.rb</span>
-<span class="line-num">102</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">103</span>   <span class="ruby-identifier">hosts</span>, <span class="ruby-identifier">host_hash</span>, <span class="ruby-identifier">default_block</span>, <span class="ruby-identifier">default_host</span> = <span class="ruby-constant">DSL</span>.<span class="ruby-identifier">new</span>.<span class="ruby-identifier">process</span>(<span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">104</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:host_routing_hash</span>] = <span class="ruby-identifier">host_hash</span>
-<span class="line-num">105</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:host_routing_default_host</span>] = <span class="ruby-identifier">default_host</span>
-<span class="line-num">106</span> 
-<span class="line-num">107</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:define_method</span>, <span class="ruby-value">:_host_routing_default</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">default_block</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">default_block</span>
+<span class="line-num">102</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=(<span class="ruby-identifier">no_positional_opts</span> = <span class="ruby-keyword">true</span>; <span class="ruby-constant">OPTS</span>), <span class="ruby-value">scope_predicates:</span> <span class="ruby-keyword">false</span>, <span class="ruby-operator">**</span><span class="ruby-identifier">kw</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">103</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">check_keywords</span>(<span class="ruby-string">&quot;the host_routing plugin&quot;</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-identifier">kw</span>)
+<span class="line-num">104</span> 
+<span class="line-num">105</span>   <span class="ruby-identifier">hosts</span>, <span class="ruby-identifier">host_hash</span>, <span class="ruby-identifier">default_block</span>, <span class="ruby-identifier">default_host</span> = <span class="ruby-constant">DSL</span>.<span class="ruby-identifier">new</span>.<span class="ruby-identifier">process</span>(<span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">106</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:host_routing_hash</span>] = <span class="ruby-identifier">host_hash</span>
+<span class="line-num">107</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:host_routing_default_host</span>] = <span class="ruby-identifier">default_host</span>
 <span class="line-num">108</span> 
-<span class="line-num">109</span>   <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">class_exec</span> <span class="ruby-keyword">do</span>
-<span class="line-num">110</span>     <span class="ruby-identifier">hosts</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">host</span><span class="ruby-operator">|</span>
-<span class="line-num">111</span>       <span class="ruby-identifier">host_sym</span> = <span class="ruby-identifier">host</span>.<span class="ruby-identifier">to_sym</span>
-<span class="line-num">112</span>       <span class="ruby-identifier">define_method</span>(<span class="ruby-identifier">host_sym</span>){<span class="ruby-operator">|</span><span class="ruby-operator">&amp;</span><span class="ruby-identifier">blk</span><span class="ruby-operator">|</span> <span class="ruby-identifier">always</span>(<span class="ruby-operator">&amp;</span><span class="ruby-identifier">blk</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">_host_routing_host</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">host</span>}
-<span class="line-num">113</span>       <span class="ruby-identifier">alias_method</span> <span class="ruby-identifier">host_sym</span>, <span class="ruby-identifier">host_sym</span>
-<span class="line-num">114</span> 
-<span class="line-num">115</span>       <span class="ruby-identifier">meth</span> = <span class="ruby-value">:&quot;#{host}?&quot;</span>
-<span class="line-num">116</span>       <span class="ruby-identifier">define_method</span>(<span class="ruby-identifier">meth</span>){<span class="ruby-identifier">_host_routing_host</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">host</span>}
-<span class="line-num">117</span>       <span class="ruby-identifier">alias_method</span> <span class="ruby-identifier">meth</span>, <span class="ruby-identifier">meth</span>
-<span class="line-num">118</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">119</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">120</span> 
-<span class="line-num">121</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:scope_predicates</span>]
-<span class="line-num">122</span>     <span class="ruby-identifier">app</span>.<span class="ruby-identifier">class_exec</span> <span class="ruby-keyword">do</span>
-<span class="line-num">123</span>       <span class="ruby-identifier">hosts</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">host</span><span class="ruby-operator">|</span>
-<span class="line-num">124</span>         <span class="ruby-identifier">meth</span> = <span class="ruby-value">:&quot;#{host}?&quot;</span>
-<span class="line-num">125</span>         <span class="ruby-identifier">define_method</span>(<span class="ruby-identifier">meth</span>){<span class="ruby-ivar">@_request</span>.<span class="ruby-identifier">send</span>(<span class="ruby-identifier">meth</span>)}
-<span class="line-num">126</span>         <span class="ruby-identifier">alias_method</span> <span class="ruby-identifier">meth</span>, <span class="ruby-identifier">meth</span>
-<span class="line-num">127</span>       <span class="ruby-keyword">end</span>
-<span class="line-num">128</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">129</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">130</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">109</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:define_method</span>, <span class="ruby-value">:_host_routing_default</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">default_block</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">default_block</span>
+<span class="line-num">110</span> 
+<span class="line-num">111</span>   <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">class_exec</span> <span class="ruby-keyword">do</span>
+<span class="line-num">112</span>     <span class="ruby-identifier">hosts</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">host</span><span class="ruby-operator">|</span>
+<span class="line-num">113</span>       <span class="ruby-identifier">host_sym</span> = <span class="ruby-identifier">host</span>.<span class="ruby-identifier">to_sym</span>
+<span class="line-num">114</span>       <span class="ruby-identifier">define_method</span>(<span class="ruby-identifier">host_sym</span>){<span class="ruby-operator">|</span><span class="ruby-operator">&amp;</span><span class="ruby-identifier">blk</span><span class="ruby-operator">|</span> <span class="ruby-identifier">always</span>(<span class="ruby-operator">&amp;</span><span class="ruby-identifier">blk</span>) <span class="ruby-keyword">if</span> <span class="ruby-identifier">_host_routing_host</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">host</span>}
+<span class="line-num">115</span>       <span class="ruby-identifier">alias_method</span> <span class="ruby-identifier">host_sym</span>, <span class="ruby-identifier">host_sym</span>
+<span class="line-num">116</span> 
+<span class="line-num">117</span>       <span class="ruby-identifier">meth</span> = <span class="ruby-value">:&quot;#{host}?&quot;</span>
+<span class="line-num">118</span>       <span class="ruby-identifier">define_method</span>(<span class="ruby-identifier">meth</span>){<span class="ruby-identifier">_host_routing_host</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">host</span>}
+<span class="line-num">119</span>       <span class="ruby-identifier">alias_method</span> <span class="ruby-identifier">meth</span>, <span class="ruby-identifier">meth</span>
+<span class="line-num">120</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">121</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">122</span> 
+<span class="line-num">123</span>   <span class="ruby-keyword">if</span> <span class="ruby-identifier">scope_predicates</span>
+<span class="line-num">124</span>     <span class="ruby-identifier">app</span>.<span class="ruby-identifier">class_exec</span> <span class="ruby-keyword">do</span>
+<span class="line-num">125</span>       <span class="ruby-identifier">hosts</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">host</span><span class="ruby-operator">|</span>
+<span class="line-num">126</span>         <span class="ruby-identifier">meth</span> = <span class="ruby-value">:&quot;#{host}?&quot;</span>
+<span class="line-num">127</span>         <span class="ruby-identifier">define_method</span>(<span class="ruby-identifier">meth</span>){<span class="ruby-ivar">@_request</span>.<span class="ruby-identifier">send</span>(<span class="ruby-identifier">meth</span>)}
+<span class="line-num">128</span>         <span class="ruby-identifier">alias_method</span> <span class="ruby-identifier">meth</span>, <span class="ruby-identifier">meth</span>
+<span class="line-num">129</span>       <span class="ruby-keyword">end</span>
+<span class="line-num">130</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">131</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">132</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

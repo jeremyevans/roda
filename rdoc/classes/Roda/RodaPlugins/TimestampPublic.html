@@ -36,7 +36,7 @@ Roda::RodaPlugins::TimestampPublic
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The <a href="../../../files/lib/roda/plugins/timestamp_public_rb.html">timestamp_public</a> plugin adds a <code>timestamp_path</code> method for constructing timestamp paths, and a <code>r.timestamp_public</code> routing method to serve static files from a directory (using the public plugin).  This plugin is useful when you want to modify the path to static files when the modify timestamp on the file changes, ensuring that requests for the static file will not be cached.</p>
+<p>The <a href="../../../files/lib/roda/plugins/timestamp_public_rb.html">timestamp_public</a> plugin adds a <code>timestamp_path</code> method for constructing timestamp paths, and a <code>r.timestamp_public</code> routing method to serve static files from a directory (using the public plugin).  This plugin is useful when you want to modify the path to static files when the modify timestamp on the file changes, ensuring proper cache busting after modifications to static files.</p>
 
 <p>Note that while this plugin will not serve files outside of the public directory, for performance reasons it does not check the path of the file is inside the public directory when getting the modify timestamp.  If the <code>timestamp_path</code> method is called with untrusted input, it is possible for an attacker to get the modify timestamp for any file on the file system.</p>
 
@@ -85,17 +85,17 @@ Roda::RodaPlugins::TimestampPublic
 <div class='method public-class' id='method-method-c-configure'>
 <a name='method-c-configure'></a>
 <div class='synopsis'>
-<span class='name'>configure</span><span class='arguments'>(app, opts=OPTS)</span>
+<span class='name'>configure</span><span class='arguments'>(app, opts=(no_positional_opts = true; OPTS), prefix: opts[:prefix], **kw)</span>
 
 </div>
 <div class='description'>
 
-<p>Use options given to setup timestamped file serving.  The following option is recognized by the plugin:</p>
+<p>Use options given to setup timestamped file serving.  The following argument is recognized by the plugin:</p>
 <table class="rdoc-list note-list"><tbody><tr><td class='label'>:prefix </td><td>
 <p>The prefix for paths, before the timestamp segment</p>
 </td></tr></tbody></table>
 
-<p>The options given are also passed to the public plugin.</p>
+<p>The other arguments given are also passed to the public plugin.</p>
 
 </div>
 <div class='source'>
@@ -103,9 +103,14 @@ Roda::RodaPlugins::TimestampPublic
 [show source]
 </a>
 <pre id='method-c-configure-source'>   <span class="ruby-comment"># File lib/roda/plugins/timestamp_public.rb</span>
-<span class="line-num">48</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">49</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:timestamp_public_prefix</span>] = (<span class="ruby-identifier">opts</span>[<span class="ruby-value">:prefix</span>] <span class="ruby-operator">||</span> <span class="ruby-identifier">app</span>.<span class="ruby-identifier">timestamp_public_prefix</span> <span class="ruby-operator">||</span> <span class="ruby-string">&quot;static&quot;</span>).<span class="ruby-identifier">dup</span>.<span class="ruby-identifier">freeze</span>
-<span class="line-num">50</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">48</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=(<span class="ruby-identifier">no_positional_opts</span> = <span class="ruby-keyword">true</span>; <span class="ruby-constant">OPTS</span>),
+<span class="line-num">49</span>     <span class="ruby-value">prefix:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:prefix</span>],
+<span class="line-num">50</span>     <span class="ruby-operator">**</span><span class="ruby-identifier">kw</span>)
+<span class="line-num">51</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">check_keywords</span>(<span class="ruby-string">&quot;the timestamp_public plugin&quot;</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-constant">OPTS</span>)
+<span class="line-num">52</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:public</span>, <span class="ruby-operator">**</span><span class="ruby-identifier">opts</span>.<span class="ruby-identifier">merge</span>(<span class="ruby-identifier">kw</span>)
+<span class="line-num">53</span> 
+<span class="line-num">54</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:timestamp_public_prefix</span>] = (<span class="ruby-identifier">prefix</span> <span class="ruby-operator">||</span> <span class="ruby-identifier">app</span>.<span class="ruby-identifier">timestamp_public_prefix</span> <span class="ruby-operator">||</span> <span class="ruby-string">&quot;static&quot;</span>).<span class="ruby-identifier">dup</span>.<span class="ruby-identifier">freeze</span>
+<span class="line-num">55</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-class' id='method-method-c-load_dependencies'>
@@ -123,7 +128,7 @@ Roda::RodaPlugins::TimestampPublic
 </a>
 <pre id='method-c-load_dependencies-source'>   <span class="ruby-comment"># File lib/roda/plugins/timestamp_public.rb</span>
 <span class="line-num">38</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">39</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:public</span>, <span class="ruby-identifier">opts</span>
+<span class="line-num">39</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:public</span>
 <span class="line-num">40</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>

@@ -1,0 +1,91 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html lang='en'>
+<head>
+<title>Roda::RodaPlugins::ContentSecurityPolicyNonce::InstanceMethods</title>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<meta content='text/html; charset=UTF-8' http-equiv='Content-Type'>
+<link href='../../../../css/style.css' media='screen' rel='stylesheet' type='text/css'>
+<script type='text/javascript'>
+  function popupCode(url) {
+    window.open(url, "Code", "resizable=yes,scrollbars=yes,toolbar=no,status=no,height=150,width=400")
+  }
+  
+  function toggleCode(id) {
+    var code = document.getElementById(id)
+  
+    code.style.display = code.style.display != 'block' ? 'block' : 'none'
+    return true
+  }
+  
+  // Make codeblocks hidden by default
+  document.writeln('<' + 'style type="text/css">.method .source pre { display: none }<\/style>')
+</script>
+</head>
+<body class='page'>
+<div class='class' id='wrapper'>
+<div class='header'>
+<h1 class='name'><span class='type'>module</span>
+Roda::RodaPlugins::ContentSecurityPolicyNonce::InstanceMethods
+</h1>
+<ol class='paths'>
+<li>
+<a href="../../../../files/lib/roda/plugins/content_security_policy_nonce_rb.html">lib/roda/plugins/content_security_policy_nonce.rb</a>
+</li>
+</ol>
+</div>
+<div id='content'>
+<div id='text'>
+<div id='description'></div>
+<div id='method-list'>
+<h2>Methods</h2>
+<h3>Public Instance</h3>
+<ol>
+<li><a href="#method-i-content_security_policy_nonce">content_security_policy_nonce</a></li>
+</ol>
+</div>
+<div id='context'>
+</div>
+<div id='section'>
+<div id='methods'>
+<h2>Public Instance methods</h2>
+<div class='method public-instance' id='method-method-i-content_security_policy_nonce'>
+<a name='method-i-content_security_policy_nonce'></a>
+<div class='synopsis'>
+<span class='name'>content_security_policy_nonce</span><span class='arguments'>()</span>
+
+</div>
+<div class='description'>
+
+<p>Return the content security policy nonce value. If one hasn’t already been generated, this generates it, and adds to the script-src and style-src in the response’s Content-Security-Policy header.</p>
+
+</div>
+<div class='source'>
+<a class='source-toggle' href='#' onclick='toggleCode(&#39;method-i-content_security_policy_nonce-source&#39;); return false'>
+[show source]
+</a>
+<pre id='method-i-content_security_policy_nonce-source'>   <span class="ruby-comment"># File lib/roda/plugins/content_security_policy_nonce.rb</span>
+<span class="line-num">50</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">content_security_policy_nonce</span>
+<span class="line-num">51</span>   <span class="ruby-keyword">unless</span> <span class="ruby-identifier">nonce</span> = <span class="ruby-ivar">@content_security_policy_nonce</span> 
+<span class="line-num">52</span>     <span class="ruby-identifier">nonce</span> = <span class="ruby-ivar">@content_security_policy_nonce</span> = <span class="ruby-identifier">content_security_policy_nonce_generator</span>
+<span class="line-num">53</span>     <span class="ruby-identifier">a</span> = [<span class="ruby-value">:nonce</span>, <span class="ruby-identifier">nonce</span>]
+<span class="line-num">54</span>     <span class="ruby-identifier">content_security_policy</span>.<span class="ruby-identifier">add_script_src</span>(<span class="ruby-identifier">a</span>)
+<span class="line-num">55</span>     <span class="ruby-identifier">content_security_policy</span>.<span class="ruby-identifier">add_style_src</span>(<span class="ruby-identifier">a</span>)
+<span class="line-num">56</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">57</span> 
+<span class="line-num">58</span>   <span class="ruby-identifier">nonce</span>
+<span class="line-num">59</span> <span class="ruby-keyword">end</span></pre>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div id='footer-push'></div>
+</div>
+<div id='footer'>
+<a href="https://github.com/jeremyevans/hanna"><strong>Hanna</strong> RDoc template</a>
+</div>
+</body>
+</html>

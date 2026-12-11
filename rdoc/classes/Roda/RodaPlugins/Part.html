@@ -36,7 +36,7 @@ Roda::RodaPlugins::Part
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The part plugin adds a part method, which is a render-like method that treats all keywords as locals.</p>
+<p>The part plugin adds a part method, which is similar to <code>render</code> but treats all keywords as locals:</p>
 
 <pre class="ruby"><span class="ruby-comment"># Can replace this:</span>
 <span class="ruby-identifier">render</span>(<span class="ruby-value">:template</span>, <span class="ruby-value">locals:</span> {<span class="ruby-value">foo:</span> <span class="ruby-string">&#39;bar&#39;</span>})
@@ -45,9 +45,7 @@ Roda::RodaPlugins::Part
 <span class="ruby-identifier">part</span>(<span class="ruby-value">:template</span>, <span class="ruby-value">foo:</span> <span class="ruby-string">&#39;bar&#39;</span>)
 </pre>
 
-<p>On Ruby 2.7+, the part method takes a keyword splat, so you must pass keywords and not a positional hash for the locals.</p>
-
-<p>If you are using the :assume_fixed_locals render plugin option, template caching is enabled, you are using Ruby 3+, and you are freezing your <a href="../../Roda.html"><code>Roda</code></a> application, in addition to providing a simpler API, this also provides a significant performance improvement (more significant on Ruby 3.4+).</p>
+<p>If you are using the :assume_fixed_locals render plugin option, template caching is enabled, and you are freezing your <a href="../../Roda.html"><code>Roda</code></a> application, in addition to providing a simpler API, this also provides a performance improvement.</p>
 </div>
 <div id='method-list'>
 <h2>Methods</h2>
@@ -83,9 +81,9 @@ Roda::RodaPlugins::Part
 [show source]
 </a>
 <pre id='method-c-load_dependencies-source'>   <span class="ruby-comment"># File lib/roda/plugins/part.rb</span>
-<span class="line-num">24</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>)
-<span class="line-num">25</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:render</span>
-<span class="line-num">26</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">20</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>)
+<span class="line-num">21</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:render</span>
+<span class="line-num">22</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

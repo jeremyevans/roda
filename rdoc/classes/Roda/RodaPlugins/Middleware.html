@@ -38,7 +38,7 @@ Roda::RodaPlugins::Middleware
 <div id='description'>
 <p>The middleware plugin allows the <a href="../../Roda.html"><code>Roda</code></a> app to be used as rack middleware.</p>
 
-<p>In the example below, requests to /mid will return Mid by the Mid middleware, and requests to /app will not be matched by the Mid middleware, so they will be forwarded to App.</p>
+<p>In the example below, requests to <code>/mid</code> will return <code>Mid</code> by the <code>Mid</code> middleware, and requests to <code>/app</code> will not be matched by the <code>Mid</code> middleware, so they will be forwarded to <code>App</code>.</p>
 
 <pre class="ruby"><span class="ruby-keyword">class</span> <span class="ruby-constant">Mid</span> <span class="ruby-operator">&lt;</span> <span class="ruby-constant">Roda</span>
   <span class="ruby-identifier">plugin</span> <span class="ruby-value">:middleware</span>
@@ -92,7 +92,7 @@ Roda::RodaPlugins::Middleware
 <span class="ruby-identifier">run</span> <span class="ruby-constant">App</span>
 </pre>
 
-<p>Requests for +/foo/mid will+ return <code>Mid</code>, but requests for <code>/foo/app</code> will return an empty 404 response, because the middleware handles the <code>/foo/app</code> request in the <code>r.on &quot;foo&quot; do</code> block, but does not have the block return a result, which <a href="../../Roda.html"><code>Roda</code></a> treats as an empty 404 response. If you would like the middleware to forward <code>/foo/app</code> request to the application, you should use the <code>:next_if_not_found</code> plugin option.</p>
+<p>Requests for +/foo/mid will+ return <code>Mid</code>, but requests for <code>/foo/app</code> will return an empty 404 response, because the middleware handles the <code>/foo/app</code> request in the <code>r.on &quot;foo&quot; do</code> block, but does not have the block return a result, which <a href="../../Roda.html"><code>Roda</code></a> treats as an empty 404 response. If you would like the middleware to forward <code>/foo/app</code> request to the application, you should use the <code>next_if_not_found</code> plugin argument.</p>
 
 <p>It is possible to use the <a href="../../Roda.html"><code>Roda</code></a> app as a regular app even when using the middleware plugin.  Using an app as middleware automatically creates a subclass of the app for the middleware.  Because a subclass is automatically created when the app is used as middleware, any configuration of the app should be done before using it as middleware instead of after.</p>
 
@@ -145,19 +145,19 @@ Roda::RodaPlugins::Middleware
 <div class='method public-class' id='method-method-c-configure'>
 <a name='method-c-configure'></a>
 <div class='synopsis'>
-<span class='name'>configure</span><span class='arguments'>(app, opts={}, &block)</span>
+<span class='name'>configure</span><span class='arguments'>(app, opts=(no_positional_opts = true; OPTS), env_var: opts[:env_var], handle_result: opts[:handle_result], forward_response_headers: opts[:forward_response_headers], next_if_not_found: opts[:next_if_not_found], **kw, &block)</span>
 
 </div>
 <div class='description'>
 
-<p>Configure the middleware plugin.  Options:</p>
-<table class="rdoc-list note-list"><tbody><tr><td class='label'>:env_var </td><td>
-<p>Set the environment variable to use to indicate to the roda application that the current request is a middleware request. You should only need to override this if you are using multiple roda middleware in the same application.</p>
-</td></tr><tr><td class='label'>:handle_result </td><td>
+<p>Configure the middleware plugin.  Arguments:</p>
+<table class="rdoc-list note-list"><tbody><tr><td class='label'><code>env_var</code> </td><td>
+<p>Set the environment variable to use to indicate to the roda application that the current request is a middleware request. You should only need to override this if you are using multiple <a href="../../Roda.html"><code>Roda</code></a> middleware in the same application.</p>
+</td></tr><tr><td class='label'><code>handle_result</code> </td><td>
 <p>Callable object that will be called with request environment and rack response for all requests passing through the middleware, after either the middleware or next app handles the request and returns a response.</p>
-</td></tr><tr><td class='label'>:forward_response_headers </td><td>
+</td></tr><tr><td class='label'><code>forward_response_headers</code> </td><td>
 <p>Whether changes to the response headers made inside the middleware’s route block should be applied to the final response when the request is forwarded to the app. Defaults to false.</p>
-</td></tr><tr><td class='label'>:next_if_not_found </td><td>
+</td></tr><tr><td class='label'><code>next_if_not_found</code> </td><td>
 <p>If the middleware handles the request but returns a not found result (404 with no body), forward the result to the next middleware.</p>
 </td></tr></tbody></table>
 
@@ -167,15 +167,23 @@ Roda::RodaPlugins::Middleware
 [show source]
 </a>
 <pre id='method-c-configure-source'>    <span class="ruby-comment"># File lib/roda/plugins/middleware.rb</span>
-<span class="line-num">122</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>={}, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">123</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_env_var</span>] = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:env_var</span>] <span class="ruby-keyword">if</span> <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">has_key?</span>(<span class="ruby-value">:env_var</span>)
-<span class="line-num">124</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_env_var</span>] <span class="ruby-operator">||=</span> <span class="ruby-string">&#39;roda.forward_next&#39;</span>
-<span class="line-num">125</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_configure</span>] = <span class="ruby-identifier">block</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">block</span>
-<span class="line-num">126</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_handle_result</span>] = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:handle_result</span>]
-<span class="line-num">127</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_forward_response_headers</span>] = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:forward_response_headers</span>]
-<span class="line-num">128</span>   <span class="ruby-comment"># RODA4: Make next_if_not_found default to true</span>
-<span class="line-num">129</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_next_if_not_found</span>] = <span class="ruby-identifier">opts</span>[<span class="ruby-value">:next_if_not_found</span>]
-<span class="line-num">130</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">122</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=(<span class="ruby-identifier">no_positional_opts</span> = <span class="ruby-keyword">true</span>; <span class="ruby-constant">OPTS</span>),
+<span class="line-num">123</span>     <span class="ruby-value">env_var:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:env_var</span>],
+<span class="line-num">124</span>     <span class="ruby-value">handle_result:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:handle_result</span>],
+<span class="line-num">125</span>     <span class="ruby-value">forward_response_headers:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:forward_response_headers</span>],
+<span class="line-num">126</span>     <span class="ruby-value">next_if_not_found:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:next_if_not_found</span>],
+<span class="line-num">127</span>     <span class="ruby-operator">**</span><span class="ruby-identifier">kw</span>,
+<span class="line-num">128</span>     <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">129</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">check_keywords</span>(<span class="ruby-string">&quot;the middleware plugin&quot;</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-identifier">kw</span>)
+<span class="line-num">130</span> 
+<span class="line-num">131</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_env_var</span>] = <span class="ruby-identifier">env_var</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">env_var</span>.<span class="ruby-identifier">nil?</span>
+<span class="line-num">132</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_env_var</span>] <span class="ruby-operator">||=</span> <span class="ruby-string">&#39;roda.forward_next&#39;</span>
+<span class="line-num">133</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_configure</span>] = <span class="ruby-identifier">block</span> <span class="ruby-keyword">if</span> <span class="ruby-identifier">block</span>
+<span class="line-num">134</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_handle_result</span>] = <span class="ruby-identifier">handle_result</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">handle_result</span>.<span class="ruby-identifier">nil?</span>
+<span class="line-num">135</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_forward_response_headers</span>] = <span class="ruby-identifier">forward_response_headers</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">forward_response_headers</span>.<span class="ruby-identifier">nil?</span>
+<span class="line-num">136</span>   <span class="ruby-comment"># RODA4: Make next_if_not_found default to true</span>
+<span class="line-num">137</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:middleware_next_if_not_found</span>] = <span class="ruby-identifier">next_if_not_found</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">next_if_not_found</span>.<span class="ruby-identifier">nil?</span>
+<span class="line-num">138</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

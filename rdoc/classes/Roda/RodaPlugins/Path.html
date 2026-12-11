@@ -82,22 +82,22 @@ Roda::RodaPlugins::Path
 <span class="ruby-keyword">end</span>
 </pre>
 
-<p>The path class method accepts the following options when not called with a class:</p>
-<table class="rdoc-list note-list"><tbody><tr><td class='label'>:add_script_name </td><td>
-<p>Prefix the path generated with SCRIPT_NAME. This defaults to the app’s :add_script_name option.</p>
-</td></tr><tr><td class='label'>:name </td><td>
+<p>The path class method accepts the following arguments when not called with a class:</p>
+<table class="rdoc-list note-list"><tbody><tr><td class='label'><code>add_script_name</code> </td><td>
+<p>Prefix the path generated with <code>SCRIPT_NAME</code>. This defaults to the app’s <code>:add_script_name</code> option.</p>
+</td></tr><tr><td class='label'><code>name</code> </td><td>
 <p>Provide a different name for the method, instead of using <code>*_path</code>.</p>
-</td></tr><tr><td class='label'>:relative </td><td>
+</td></tr><tr><td class='label'><code>relative</code> </td><td>
 <p>Generate paths relative to the current request instead of absolute paths by prepending an appropriate prefix.  This implies :add_script_name.</p>
-</td></tr><tr><td class='label'>:url </td><td>
+</td></tr><tr><td class='label'><code>url</code> </td><td>
 <p>Create a url method in addition to the path method, which will prefix the string generated with the appropriate scheme, host, and port.  If true, creates a <code>*_url</code> method.  If a Symbol or String, uses the value as the url method name.</p>
-</td></tr><tr><td class='label'>:url_only </td><td>
+</td></tr><tr><td class='label'><code>url_only</code> </td><td>
 <p>Do not create a path method, just a url method.</p>
 </td></tr></tbody></table>
 
-<p>Note that if :add_script_name, :relative, :url, or :url_only is used, the path method will also create a <code>_*_path</code> private method.</p>
+<p>Note that if <code>add_script_name</code>, <code>relative</code>, <code>url</code>, or <code>url_only</code> is used, the path method will also create a <code>_*_path</code> private method.</p>
 
-<p>If the path class method is passed a string or symbol as the first argument, and the second argument is a hash with the :class_name option passed, the symbol/string is treated as a class name. This enables the use of class-based paths without forcing autoloads for the related classes.  If the plugin is not registering classes by name, this will use the symbol or string to find the related class.</p>
+<p>If the <code>path</code> class method is passed a string or symbol as the first argument, and the <code>class_name</code> argument is provided, the symbol/string is treated as a class name. This enables the use of class-based paths without forcing autoloads for the related classes.  If the plugin is not registering classes by name, this will use the symbol or string to find the related class.</p>
 </div>
 <div id='method-list'>
 <h2>Methods</h2>
@@ -133,9 +133,7 @@ Roda::RodaPlugins::Path
 <td>=</td>
 <td class='context-item-value'>/\A(?:::)?([A-Z]\w*(?:::[A-Z]\w*)*)\z/.freeze</td>
 <td>&nbsp;</td>
-<td class='context-item-desc'>
-<p>Regexp for valid constant names, to prevent code execution.</p>
-</td>
+<td class='context-item-desc'></td>
 </tr>
 </table>
 </div>
@@ -145,14 +143,14 @@ Roda::RodaPlugins::Path
 <div class='method public-class' id='method-method-c-configure'>
 <a name='method-c-configure'></a>
 <div class='synopsis'>
-<span class='name'>configure</span><span class='arguments'>(app, opts=OPTS)</span>
+<span class='name'>configure</span><span class='arguments'>(app, opts=(no_positional_opts = true; OPTS), by_name: opts.fetch(:by_name, ENV['RACK_ENV'] == 'development'), **kw)</span>
 
 </div>
 <div class='description'>
 
-<p>Initialize the path classes when loading the plugin. Options:</p>
-<table class="rdoc-list note-list"><tbody><tr><td class='label'>:by_name </td><td>
-<p>Register classes by name, which is friendlier when reloading code (defaults to true in development mode)</p>
+<p>Initialize the path classes when loading the plugin. Arguments:</p>
+<table class="rdoc-list note-list"><tbody><tr><td class='label'><code>by_name</code> </td><td>
+<p>Register classes by name, which is friendlier when reloading code (defaults to <code>true</code> in development mode)</p>
 </td></tr></tbody></table>
 
 </div>
@@ -160,17 +158,22 @@ Roda::RodaPlugins::Path
 <a class='source-toggle' href='#' onclick='toggleCode(&#39;method-c-configure-source&#39;); return false'>
 [show source]
 </a>
-<pre id='method-c-configure-source'>   <span class="ruby-comment"># File lib/roda/plugins/path.rb</span>
-<span class="line-num">90</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">91</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">instance_exec</span> <span class="ruby-keyword">do</span>
-<span class="line-num">92</span>     <span class="ruby-keyword">self</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:path_class_by_name</span>] = <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">fetch</span>(<span class="ruby-value">:by_name</span>, <span class="ruby-constant">ENV</span>[<span class="ruby-string">&#39;RACK_ENV&#39;</span>] <span class="ruby-operator">==</span> <span class="ruby-string">&#39;development&#39;</span>)
-<span class="line-num">93</span>     <span class="ruby-keyword">self</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:path_classes</span>] <span class="ruby-operator">||=</span> {}
-<span class="line-num">94</span>     <span class="ruby-keyword">self</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:path_class_methods</span>] <span class="ruby-operator">||=</span> {}
-<span class="line-num">95</span>     <span class="ruby-keyword">unless</span> <span class="ruby-identifier">path_block</span>(<span class="ruby-constant">String</span>)
-<span class="line-num">96</span>       <span class="ruby-identifier">path</span>(<span class="ruby-constant">String</span>){<span class="ruby-operator">|</span><span class="ruby-identifier">str</span><span class="ruby-operator">|</span> <span class="ruby-identifier">str</span>}
-<span class="line-num">97</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">98</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">99</span> <span class="ruby-keyword">end</span></pre>
+<pre id='method-c-configure-source'>    <span class="ruby-comment"># File lib/roda/plugins/path.rb</span>
+<span class="line-num"> 91</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=(<span class="ruby-identifier">no_positional_opts</span> = <span class="ruby-keyword">true</span>; <span class="ruby-constant">OPTS</span>),
+<span class="line-num"> 92</span>     <span class="ruby-value">by_name:</span> <span class="ruby-identifier">opts</span>.<span class="ruby-identifier">fetch</span>(<span class="ruby-value">:by_name</span>, <span class="ruby-constant">ENV</span>[<span class="ruby-string">&#39;RACK_ENV&#39;</span>] <span class="ruby-operator">==</span> <span class="ruby-string">&#39;development&#39;</span>),
+<span class="line-num"> 93</span>     <span class="ruby-operator">**</span><span class="ruby-identifier">kw</span>)
+<span class="line-num"> 94</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">check_keywords</span>(<span class="ruby-string">&quot;the path plugin&quot;</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-identifier">kw</span>)
+<span class="line-num"> 95</span> 
+<span class="line-num"> 96</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">instance_exec</span> <span class="ruby-keyword">do</span>
+<span class="line-num"> 97</span>     <span class="ruby-keyword">self</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:path_class_by_name</span>] = <span class="ruby-identifier">by_name</span>
+<span class="line-num"> 98</span>     <span class="ruby-keyword">self</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:path_classes</span>] <span class="ruby-operator">||=</span> {} <span class="ruby-comment"># RODA4: Remove</span>
+<span class="line-num"> 99</span>     <span class="ruby-keyword">self</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:path_class_methods</span>] <span class="ruby-operator">||=</span> {}
+<span class="line-num">100</span> 
+<span class="line-num">101</span>     <span class="ruby-keyword">unless</span> <span class="ruby-identifier">path_class_methods</span>[<span class="ruby-identifier">app</span>.<span class="ruby-identifier">path_class_by_name?</span> <span class="ruby-operator">?</span> <span class="ruby-string">&quot;String&quot;</span> <span class="ruby-operator">:</span> <span class="ruby-constant">String</span>]
+<span class="line-num">102</span>       <span class="ruby-identifier">path</span>(<span class="ruby-constant">String</span>){<span class="ruby-operator">|</span><span class="ruby-identifier">str</span><span class="ruby-operator">|</span> <span class="ruby-identifier">str</span>}
+<span class="line-num">103</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">104</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">105</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-class' id='method-method-c-load_dependencies'>
@@ -187,9 +190,9 @@ Roda::RodaPlugins::Path
 [show source]
 </a>
 <pre id='method-c-load_dependencies-source'>   <span class="ruby-comment"># File lib/roda/plugins/path.rb</span>
-<span class="line-num">83</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span> = <span class="ruby-constant">OPTS</span>)
-<span class="line-num">84</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:_add_script_name</span>
-<span class="line-num">85</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">84</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span> = <span class="ruby-constant">OPTS</span>)
+<span class="line-num">85</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:_add_script_name</span>
+<span class="line-num">86</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

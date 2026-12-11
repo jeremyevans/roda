@@ -51,7 +51,7 @@ Roda::RodaPlugins::Part::InstanceMethods
 <div class='method public-instance' id='method-method-i-part'>
 <a name='method-i-part'></a>
 <div class='synopsis'>
-<span class='name'>part</span><span class='arguments'>(template, locals=OPTS, &block)</span>
+<span class='name'>part</span><span class='arguments'>(template, **locals, &block)</span>
 
 </div>
 <div class='description'>
@@ -62,9 +62,9 @@ Roda::RodaPlugins::Part::InstanceMethods
 [show source]
 </a>
 <pre id='method-i-part-source'>   <span class="ruby-comment"># File lib/roda/plugins/part.rb</span>
-<span class="line-num">49</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">part</span>(<span class="ruby-identifier">template</span>, <span class="ruby-identifier">locals</span>=<span class="ruby-constant">OPTS</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">50</span>   <span class="ruby-identifier">render</span>(<span class="ruby-identifier">template</span>, <span class="ruby-value">:locals</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">locals</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">51</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">38</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">part</span>(<span class="ruby-identifier">template</span>, <span class="ruby-operator">**</span><span class="ruby-identifier">locals</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">39</span>   <span class="ruby-identifier">render</span>(<span class="ruby-identifier">template</span>, <span class="ruby-value">:locals</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">locals</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">40</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

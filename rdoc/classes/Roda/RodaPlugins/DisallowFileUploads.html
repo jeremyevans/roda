@@ -42,6 +42,8 @@ Roda::RodaPlugins::DisallowFileUploads
 </pre>
 
 <p>This plugin is supported on Rack 1.6+.  This plugin does not technically block users from uploading files, it only blocks the parsing of request bodies containing multipart file uploads.  So if you do not call <code>r.POST</code> (or something that calls it such as <code>r.params</code>), then <a href="../../Roda.html"><code>Roda</code></a> will not attempt to parse the request body, and an exception will not be raised.</p>
+
+<p>It is recommended to use the <a href="../../../files/lib/roda/plugins/disallow_multipart_parsing_rb.html">disallow_multipart_parsing</a> plugin instead of this plugin, unless you for some reason need to support multipart parsing but do not want to support file uploads (in general, multipart parsing is only required to support file uploads).</p>
 </div>
 <div id='context'>
 </div>

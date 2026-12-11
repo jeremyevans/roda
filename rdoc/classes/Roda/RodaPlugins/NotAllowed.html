@@ -36,7 +36,7 @@ Roda::RodaPlugins::NotAllowed
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The <a href="../../../files/lib/roda/plugins/not_allowed_rb.html">not_allowed</a> plugin makes <a href="../../Roda.html"><code>Roda</code></a> attempt to automatically support the 405 Method Not Allowed response status. The plugin changes the <code>r.get</code> and <code>r.post</code> verb methods to automatically return a 405 status if they are called with any arguments, and the arguments match but the request method does not match. So this code:</p>
+<p>The <a href="../../../files/lib/roda/plugins/not_allowed_rb.html">not_allowed</a> plugin makes <a href="../../Roda.html"><code>Roda</code></a> attempt to automatically support the 405 Method Not Allowed response status. The plugin changes the verb methods (e.g. <code>r.get</code>, <code>r.post</code>) to automatically return a 405 status if they are called with any arguments, and the arguments match but the request method does not match. So this code:</p>
 
 <pre class="ruby"><span class="ruby-identifier">r</span>.<span class="ruby-identifier">get</span> <span class="ruby-string">&#39;&#39;</span> <span class="ruby-keyword">do</span>
   <span class="ruby-string">&quot;a&quot;</span>
@@ -62,7 +62,7 @@ Roda::RodaPlugins::NotAllowed
 
 <p>will return a 200 response for <code>GET /</code> and <code>POST /</code>, but a 405 response for <code>PUT /</code>.</p>
 
-<p>Note that this plugin will probably not do what you want for code such as:</p>
+<p>Note that this plugin will not do what you want for code such as:</p>
 
 <pre class="ruby"><span class="ruby-identifier">r</span>.<span class="ruby-identifier">get</span> <span class="ruby-string">&#39;&#39;</span> <span class="ruby-keyword">do</span>
   <span class="ruby-string">&quot;a&quot;</span>

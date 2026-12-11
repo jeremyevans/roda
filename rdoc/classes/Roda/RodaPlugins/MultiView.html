@@ -36,9 +36,22 @@ Roda::RodaPlugins::MultiView
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The <a href="../../../files/lib/roda/plugins/multi_view_rb.html">multi_view</a> plugin makes it easy to render multiple views, where the view template is the same as the matched element.  It adds an <code>r.multi_view</code> method, which takes an argument that is passed to <code>r.get</code>, and should capture a single argument, which is treated as the template name to pass to <code>view</code>.  This makes it possible to pass in an array of strings, or a regexp with a single capture.</p>
+<p>The <a href="../../../files/lib/roda/plugins/multi_view_rb.html">multi_view</a> plugin makes it easy to render multiple views, where the view template is the same as the matched element.  It adds an <code>r.multi_view</code> method, which takes an argument that is passed to <code>r.get</code>, and should capture a single argument, which is treated as the template name to pass to <code>view</code>.  This makes it possible to pass in:</p>
+<ul><li>
+<p>An array of strings</p>
+</li><li>
+<p>A set of strings</p>
+</li><li>
+<p>A string-keyed hash</p>
+</li><li>
+<p>A regexp with a single capture</p>
+</li><li>
+<p>Other matcher that yields a single string</p>
+</li></ul>
 
-<p>The advantage of using a regexp over an array of strings is that the regexp is generally faster and uses less memory.  However, constructing the regexps is more cumbersome.  To make it easier, the <a href="../../../files/lib/roda/plugins/multi_view_rb.html">multi_view</a> plugin also offers a <code>multi_view_compile</code> class method that will take an array of view template names and construct a regexp that can be passed to <code>r.multi_view</code>.</p>
+<p>For static strings, it’s recommended to use a set of strings instead of an array of strings, as that is better for performance.</p>
+
+<p>The <a href="../../../files/lib/roda/plugins/multi_view_rb.html">multi_view</a> plugin also offers a <code>multi_view_compile</code> class method that will take an array of view template names and construct a regexp that can be passed to <code>r.multi_view</code>. However, the only reason to use this instead of a set of strings is it supports cases where one of the array elements contains a slash.</p>
 
 <p>Example:</p>
 
@@ -113,9 +126,9 @@ Roda::RodaPlugins::MultiView
 [show source]
 </a>
 <pre id='method-c-load_dependencies-source'>   <span class="ruby-comment"># File lib/roda/plugins/multi_view.rb</span>
-<span class="line-num">58</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>)
-<span class="line-num">59</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:render</span>
-<span class="line-num">60</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">66</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>)
+<span class="line-num">67</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:render</span>
+<span class="line-num">68</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

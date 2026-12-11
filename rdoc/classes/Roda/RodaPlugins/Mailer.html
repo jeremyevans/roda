@@ -138,12 +138,12 @@ Roda::RodaPlugins::Mailer
 <span class="ruby-keyword">end</span>
 </pre>
 
-<p>By default, the mailer uses text/plain as the Content-Type for emails. You can override the default by specifying a :content_type option when loading the plugin:</p>
+<p>By default, the mailer uses text/plain as the Content-Type for emails. You can override the default by specifying a <code>content_type</code> argument when loading the plugin:</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:mailer</span>, <span class="ruby-value">content_type:</span> <span class="ruby-string">&#39;text/html&#39;</span>
 </pre>
 
-<p>For backwards compatibility reasons, the <code>r.mail</code> method does not do a terminal match by default if provided arguments (unlike <code>r.get</code> and <code>r.post</code>).  You can pass the :terminal option to make <code>r.mail</code> enforce a terminal match if provided arguments.</p>
+<p>For backwards compatibility reasons, the <code>r.mail</code> method does not do a terminal match by default if provided arguments (unlike <code>r.get</code> and <code>r.post</code>).  You can pass the <code>terminal</code> argument to make <code>r.mail</code> enforce a terminal match if provided arguments (this will be the default behavior in <a href="../../Roda.html"><code>Roda</code></a> 4).</p>
 
 <p>The mailer plugin does support being used inside a <a href="../../Roda.html"><code>Roda</code></a> application that is handling web requests, where the routing block for mails and web requests is shared.  However, it’s recommended that you create a separate <a href="../../Roda.html"><code>Roda</code></a> application for emails. This can be a subclass of your main <a href="../../Roda.html"><code>Roda</code></a> application if you want your helper methods to automatically be available in your email views.</p>
 </div>
@@ -186,7 +186,7 @@ Roda::RodaPlugins::Mailer
 <div class='method public-class' id='method-method-c-configure'>
 <a name='method-c-configure'></a>
 <div class='synopsis'>
-<span class='name'>configure</span><span class='arguments'>(app, opts=OPTS)</span>
+<span class='name'>configure</span><span class='arguments'>(app, opts=(no_positional_opts = true; OPTS), content_type: opts[:content_type], terminal: opts[:terminal], **kw)</span>
 
 </div>
 <div class='description'>
@@ -202,9 +202,19 @@ Roda::RodaPlugins::Mailer
 [show source]
 </a>
 <pre id='method-c-configure-source'>    <span class="ruby-comment"># File lib/roda/plugins/mailer.rb</span>
-<span class="line-num">138</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">139</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:mailer</span>] = (<span class="ruby-identifier">app</span>.<span class="ruby-identifier">mailer_opts</span><span class="ruby-operator">||</span><span class="ruby-constant">OPTS</span>).<span class="ruby-identifier">merge</span>(<span class="ruby-identifier">opts</span>).<span class="ruby-identifier">freeze</span>
-<span class="line-num">140</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">139</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=(<span class="ruby-identifier">no_positional_opts</span> = <span class="ruby-keyword">true</span>; <span class="ruby-constant">OPTS</span>),
+<span class="line-num">140</span>     <span class="ruby-value">content_type:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:content_type</span>],
+<span class="line-num">141</span>     <span class="ruby-value">terminal:</span> <span class="ruby-identifier">opts</span>[<span class="ruby-value">:terminal</span>],
+<span class="line-num">142</span>     <span class="ruby-operator">**</span><span class="ruby-identifier">kw</span>)
+<span class="line-num">143</span>   <span class="ruby-constant">RodaPlugins</span>.<span class="ruby-identifier">check_keywords</span>(<span class="ruby-string">&quot;the mailer plugin&quot;</span>, <span class="ruby-identifier">no_positional_opts</span>, <span class="ruby-identifier">opts</span>, <span class="ruby-identifier">kw</span>)
+<span class="line-num">144</span> 
+<span class="line-num">145</span>   <span class="ruby-comment"># RODA4: Remove</span>
+<span class="line-num">146</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:mailer</span>] = (<span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:mailer</span>]<span class="ruby-operator">||</span><span class="ruby-constant">OPTS</span>).<span class="ruby-identifier">merge</span>(<span class="ruby-identifier">opts</span>).<span class="ruby-identifier">merge!</span>(<span class="ruby-identifier">kw</span>).<span class="ruby-identifier">freeze</span>
+<span class="line-num">147</span> 
+<span class="line-num">148</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:mailer_content_type</span>] = <span class="ruby-identifier">content_type</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">content_type</span>.<span class="ruby-identifier">nil?</span>
+<span class="line-num">149</span>   <span class="ruby-comment"># RODA4: Make terminal match the default</span>
+<span class="line-num">150</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:mailer_terminal_match</span>] = <span class="ruby-identifier">terminal</span> <span class="ruby-keyword">unless</span> <span class="ruby-identifier">terminal</span>.<span class="ruby-identifier">nil?</span>
+<span class="line-num">151</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

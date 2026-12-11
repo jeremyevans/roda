@@ -53,7 +53,7 @@ Roda::RodaPlugins::Partials
 <span class="ruby-identifier">render</span>(<span class="ruby-string">&#39;dir/_test&#39;</span>)
 </pre>
 
-<p>To render the same template once for each object in an enumerable, you can use the <code>render_partials</code> method:</p>
+<p>To render the same template once for each object in an enumerable, you can use the <code>each_partial</code> method:</p>
 
 <pre class="ruby"><span class="ruby-identifier">each_partial</span>([<span class="ruby-value">1</span>,<span class="ruby-value">2</span>,<span class="ruby-value">3</span>], <span class="ruby-value">:foo</span>) <span class="ruby-comment"># uses _foo.erb</span>
 </pre>
@@ -64,6 +64,8 @@ Roda::RodaPlugins::Partials
 </pre>
 
 <p>This plugin depends on the render and <a href="../../../files/lib/roda/plugins/render_each_rb.html">render_each</a> plugins.</p>
+
+<p>While this plugin is supported, it is recommended to call <code>render</code> directly instead of using <code>partial</code>, and to call <a href="../../../files/lib/roda/plugins/render_each_rb.html">render_each</a> instead of <code>each_partial</code>.</p>
 </div>
 <div id='method-list'>
 <h2>Methods</h2>
@@ -99,10 +101,10 @@ Roda::RodaPlugins::Partials
 [show source]
 </a>
 <pre id='method-c-load_dependencies-source'>   <span class="ruby-comment"># File lib/roda/plugins/partials.rb</span>
-<span class="line-num">34</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
-<span class="line-num">35</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:render</span>, <span class="ruby-identifier">opts</span>
-<span class="line-num">36</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:render_each</span>
-<span class="line-num">37</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">38</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>, <span class="ruby-identifier">opts</span>=<span class="ruby-constant">OPTS</span>)
+<span class="line-num">39</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:render</span>, <span class="ruby-identifier">opts</span>
+<span class="line-num">40</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:render_each</span>
+<span class="line-num">41</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

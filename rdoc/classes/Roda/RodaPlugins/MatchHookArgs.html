@@ -47,7 +47,7 @@ Roda::RodaPlugins::MatchHookArgs
 <span class="ruby-comment"># Term is an implicit matcher used for terminating matches, and</span>
 <span class="ruby-comment"># will be included in the array of matchers yielded to the match hook</span>
 <span class="ruby-comment"># if a terminating match is used.</span>
-<span class="ruby-identifier">term</span> = <span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span><span class="ruby-operator">::</span><span class="ruby-constant">TERM</span>
+<span class="ruby-identifier">term</span> = <span class="ruby-constant">Roda</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span><span class="ruby-operator">::</span><span class="ruby-constant">TERM</span>
 
 <span class="ruby-identifier">route</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">r</span><span class="ruby-operator">|</span>
   <span class="ruby-identifier">r</span>.<span class="ruby-identifier">root</span> <span class="ruby-keyword">do</span>

@@ -36,7 +36,7 @@ Roda::RodaPlugins::MailProcessor
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The <a href="../../../files/lib/roda/plugins/mail_processor_rb.html">mail_processor</a> plugin allows your <a href="../../Roda.html"><code>Roda</code></a> application to process mail using a routing tree. Quick example:</p>
+<p>The <a href="../../../files/lib/roda/plugins/mail_processor_rb.html">mail_processor</a> plugin allows your <a href="../../Roda.html"><code>Roda</code></a> application to process received mail using a routing tree. Quick example:</p>
 
 <pre class="ruby"><span class="ruby-keyword">class</span> <span class="ruby-constant">MailProcessor</span> <span class="ruby-operator">&lt;</span> <span class="ruby-constant">Roda</span>
   <span class="ruby-identifier">plugin</span> <span class="ruby-value">:mail_processor</span>
@@ -116,9 +116,9 @@ Roda::RodaPlugins::MailProcessor
 <pre class="ruby"><span class="ruby-constant">MailProcessor</span>.<span class="ruby-identifier">process_mailbox</span>
 </pre>
 
-<p>You can also use a <code>:retreiver</code> option to provide a specific retriever:</p>
+<p>You can use the <code>:retriever</code> option provide a specific retriever:</p>
 
-<pre class="ruby"><span class="ruby-constant">MailProcessor</span>.<span class="ruby-identifier">process_mailbox</span>(<span class="ruby-value">retreiver:</span> <span class="ruby-constant">Mail</span><span class="ruby-operator">::</span><span class="ruby-constant">POP3</span>.<span class="ruby-identifier">new</span>)
+<pre class="ruby"><span class="ruby-constant">MailProcessor</span>.<span class="ruby-identifier">process_mailbox</span>(<span class="ruby-value">retriever:</span> <span class="ruby-constant">Mail</span><span class="ruby-operator">::</span><span class="ruby-constant">POP3</span>.<span class="ruby-identifier">new</span>)
 </pre>
 
 <h1 id="module-Roda::RodaPlugins::MailProcessor-label-Routing+Mail"><a href="#module-Roda::RodaPlugins::MailProcessor-label-Routing+Mail">Routing Mail</a></h1>
@@ -164,7 +164,10 @@ Roda::RodaPlugins::MailProcessor
   <span class="ruby-identifier">r</span>.<span class="ruby-identifier">text</span> <span class="ruby-regexp">/Post: (\d+)-(\h+)/</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">post_id</span>, <span class="ruby-identifier">hmac</span><span class="ruby-operator">|</span>
     <span class="ruby-keyword">next</span> <span class="ruby-keyword">unless</span> <span class="ruby-constant">Post</span>[<span class="ruby-identifier">post_id</span>.<span class="ruby-identifier">to_i</span>]
     <span class="ruby-identifier">unhandled_mail</span>(<span class="ruby-string">&quot;no matching Post&quot;</span>) <span class="ruby-keyword">unless</span> <span class="ruby-identifier">post</span> = <span class="ruby-constant">Post</span>[<span class="ruby-identifier">post_id</span>.<span class="ruby-identifier">to_i</span>]
-    <span class="ruby-identifier">unhandled_mail</span>(<span class="ruby-string">&quot;HMAC for doesn&#39;t match for post&quot;</span>) <span class="ruby-keyword">unless</span> <span class="ruby-identifier">hmac</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">post</span>.<span class="ruby-identifier">hmac_for_address</span>(<span class="ruby-identifier">from</span>.<span class="ruby-identifier">first</span>)
+
+    <span class="ruby-keyword">unless</span> <span class="ruby-identifier">hmac</span> <span class="ruby-operator">==</span> <span class="ruby-identifier">post</span>.<span class="ruby-identifier">hmac_for_address</span>(<span class="ruby-identifier">from</span>.<span class="ruby-identifier">first</span>)
+      <span class="ruby-identifier">unhandled_mail</span>(<span class="ruby-string">&quot;HMAC for doesn&#39;t match for post&quot;</span>)
+    <span class="ruby-keyword">end</span>
 
     <span class="ruby-identifier">r</span>.<span class="ruby-identifier">handle_text</span> <span class="ruby-string">&#39;APPROVE&#39;</span> <span class="ruby-keyword">do</span>
       <span class="ruby-identifier">post</span>.<span class="ruby-identifier">approved_by</span>(<span class="ruby-identifier">from</span>)
@@ -187,7 +190,7 @@ Roda::RodaPlugins::MailProcessor
 
 <p>The <a href="../../../files/lib/roda/plugins/mail_processor_rb.html">mail_processor</a> plugin offers hooks for processing mail.</p>
 
-<p>For mail that is handled successfully, you can use the handled_mail hook:</p>
+<p>For mail that is handled successfully, you can use the <code>handled_mail</code> hook:</p>
 
 <pre class="ruby"><span class="ruby-constant">MailProcessor</span>.<span class="ruby-identifier">handled_mail</span> <span class="ruby-keyword">do</span>
   <span class="ruby-comment"># nothing by default</span>
@@ -196,7 +199,7 @@ Roda::RodaPlugins::MailProcessor
 
 <p>For mail that is not handled successfully, either because <code>r.handle</code> was not called during routing or because the <code>unhandled_mail</code> method was called explicitly, you can use the unhandled_mail hook.</p>
 
-<p>The default is to reraise the <a href="MailProcessor/UnhandledMail.html"><code>UnhandledMail</code></a> exception that was raised during routing, so that calling code will not be able to ignore errors when processing mail.  However, you may want to save such mails to a special location or forward them as attachments for manual review, and the unhandled_mail hook allows you to do that:</p>
+<p>The default is to reraise the <a href="MailProcessor/UnhandledMail.html"><code>UnhandledMail</code></a> exception that was raised during routing, so that calling code will not be able to ignore errors when processing mail.  However, you may want to save such mails to a special location or forward them as attachments for manual review, and the <code>unhandled_mail</code> hook allows you to do that:</p>
 
 <pre class="ruby"><span class="ruby-constant">MailProcessor</span>.<span class="ruby-identifier">unhandled_mail</span> <span class="ruby-keyword">do</span>
   <span class="ruby-comment"># raise by default</span>
@@ -210,17 +213,17 @@ Roda::RodaPlugins::MailProcessor
 <span class="ruby-keyword">end</span>
 </pre>
 
-<p>Finally, for all processed mail, regardless of whether it was handled or not, there is an after_mail hook, which can be used to archive all processed mail:</p>
+<p>Finally, for all processed mail, regardless of whether it was handled or not, there is an <code>after_mail</code> hook, which can be used to archive all processed mail:</p>
 
 <pre class="ruby"><span class="ruby-constant">MailProcessor</span>.<span class="ruby-identifier">after_mail</span> <span class="ruby-keyword">do</span>
   <span class="ruby-comment"># nothing by default</span>
 
   <span class="ruby-comment"># Add it to a received_mail table using Sequel</span>
-  <span class="ruby-constant">DB</span>[<span class="ruby-value">:received_mail</span>].<span class="ruby-identifier">insert</span>(<span class="ruby-value">:message</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">mail</span>.<span class="ruby-identifier">encoded</span>)
+  <span class="ruby-constant">DB</span>[<span class="ruby-value">:received_mail</span>].<span class="ruby-identifier">insert</span>(<span class="ruby-value">message:</span> <span class="ruby-identifier">mail</span>.<span class="ruby-identifier">encoded</span>)
 <span class="ruby-keyword">end</span>
 </pre>
 
-<p>The after_mail hook is called after the handled_mail or unhandled_mail hook is called, even if routing, the handled_mail hook, or the unhandled_mail hook raises an exception.  The handled_mail and unhandled_mail hooks are not called if an exception is raised during routing (other than for <a href="MailProcessor/UnhandledMail.html"><code>UnhandledMail</code></a> exceptions).</p>
+<p>The <code>after_mail</code> hook is called after the <code>handled_mail</code> or <code>unhandled_mail</code> hook is called, even if routing, the <code>handled_mail</code> hook, or the <code>unhandled_mail</code> hook raises an exception.  The <code>handled_mail</code> and <code>unhandled_mail</code> hooks are not called if an exception is raised during routing (other than for <a href="MailProcessor/UnhandledMail.html"><code>UnhandledMail</code></a> exceptions).</p>
 
 <h1 id="module-Roda::RodaPlugins::MailProcessor-label-Extracting+Text+from+Mail"><a href="#module-Roda::RodaPlugins::MailProcessor-label-Extracting+Text+from+Mail">Extracting Text from Mail</a></h1>
 
@@ -233,9 +236,6 @@ Roda::RodaPlugins::MailProcessor
 
   <span class="ruby-comment"># https://github.com/github/email_reply_parser</span>
   <span class="ruby-constant">EmailReplyParser</span>.<span class="ruby-identifier">parse_reply</span>(<span class="ruby-identifier">mail</span>.<span class="ruby-identifier">body</span>.<span class="ruby-identifier">decoded</span>)
-
-  <span class="ruby-comment"># https://github.com/fiedl/extended_email_reply_parser</span>
-  <span class="ruby-identifier">mail</span>.<span class="ruby-identifier">parse</span>
 <span class="ruby-keyword">end</span>
 </pre>
 

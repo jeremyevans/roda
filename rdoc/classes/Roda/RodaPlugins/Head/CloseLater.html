@@ -40,7 +40,7 @@ Superclass:
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>used to ensure proper resource release on HEAD requests we do not respond to a to_path method, here.</p>
+<p>Closes the body after the response has been generated.</p>
 </div>
 <div id='method-list'>
 <h2>Methods</h2>
@@ -73,9 +73,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-c-new-source'>   <span class="ruby-comment"># File lib/roda/plugins/head.rb</span>
-<span class="line-num">43</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">initialize</span>(<span class="ruby-identifier">body</span>)
-<span class="line-num">44</span>   <span class="ruby-ivar">@body</span> = <span class="ruby-identifier">body</span>
-<span class="line-num">45</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">42</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">initialize</span>(<span class="ruby-identifier">body</span>)
+<span class="line-num">43</span>   <span class="ruby-ivar">@body</span> = <span class="ruby-identifier">body</span>
+<span class="line-num">44</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <h2>Public Instance methods</h2>
@@ -87,7 +87,7 @@ Superclass:
 </div>
 <div class='description'>
 
-<p>this should be called by the Rack server</p>
+<p>Close the body (this is called by the Rack server).</p>
 
 </div>
 <div class='source'>
@@ -95,9 +95,9 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-close-source'>   <span class="ruby-comment"># File lib/roda/plugins/head.rb</span>
-<span class="line-num">52</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">close</span>
-<span class="line-num">53</span>   <span class="ruby-ivar">@body</span>.<span class="ruby-identifier">close</span>
-<span class="line-num">54</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">51</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">close</span>
+<span class="line-num">52</span>   <span class="ruby-ivar">@body</span>.<span class="ruby-identifier">close</span>
+<span class="line-num">53</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-each'>
@@ -108,7 +108,7 @@ Superclass:
 </div>
 <div class='description'>
 
-<p>yield nothing</p>
+<p>Empty to avoid iterating over the body.</p>
 
 </div>
 <div class='source'>
@@ -116,8 +116,8 @@ Superclass:
 [show source]
 </a>
 <pre id='method-i-each-source'>   <span class="ruby-comment"># File lib/roda/plugins/head.rb</span>
-<span class="line-num">48</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each</span>(<span class="ruby-operator">&amp;</span><span class="ruby-identifier">_</span>)
-<span class="line-num">49</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">47</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">each</span>(<span class="ruby-operator">&amp;</span><span class="ruby-identifier">_</span>)
+<span class="line-num">48</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

@@ -36,7 +36,7 @@ Roda::RodaPlugins::Pass
 <div id='content'>
 <div id='text'>
 <div id='description'>
-<p>The pass plugin adds a request <code>pass</code> method to skip the current match block as if it did not match.</p>
+<p>The pass plugin adds a <code>r.pass</code> method to skip the current match block as if it did not match.</p>
 
 <pre class="ruby"><span class="ruby-identifier">plugin</span> <span class="ruby-value">:pass</span>
 
@@ -51,6 +51,8 @@ Roda::RodaPlugins::Pass
   <span class="ruby-keyword">end</span>
 <span class="ruby-keyword">end</span>
 </pre>
+
+<p>In most cases, it is better to structure your routing tree so that you do not need to use this plugin.</p>
 </div>
 <div id='context'>
 </div>

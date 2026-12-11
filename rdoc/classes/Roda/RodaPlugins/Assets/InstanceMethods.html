@@ -185,17 +185,17 @@ Roda::RodaPlugins::Assets::InstanceMethods
 [show source]
 </a>
 <pre id='method-i-read_asset_file-source'>    <span class="ruby-comment"># File lib/roda/plugins/assets.rb</span>
-<span class="line-num">838</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">read_asset_file</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>)
-<span class="line-num">839</span>   <span class="ruby-identifier">o</span> = <span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">assets_config</span>
-<span class="line-num">840</span> 
-<span class="line-num">841</span>   <span class="ruby-identifier">content</span> = <span class="ruby-keyword">if</span> <span class="ruby-identifier">file</span>.<span class="ruby-identifier">end_with?</span>(<span class="ruby-node">&quot;.#{type}&quot;</span>)
-<span class="line-num">842</span>     <span class="ruby-operator">::</span><span class="ruby-constant">File</span>.<span class="ruby-identifier">read</span>(<span class="ruby-identifier">file</span>)
-<span class="line-num">843</span>   <span class="ruby-keyword">else</span>
-<span class="line-num">844</span>     <span class="ruby-identifier">render_asset_file</span>(<span class="ruby-identifier">file</span>, <span class="ruby-value">:template_opts</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">o</span>[<span class="ruby-value">:&quot;#{type}_opts&quot;</span>], <span class="ruby-value">:dependencies</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">o</span>.<span class="ruby-identifier">expanded_dependencies</span>[<span class="ruby-identifier">file</span>])
-<span class="line-num">845</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">846</span> 
-<span class="line-num">847</span>   <span class="ruby-identifier">o</span>.<span class="ruby-identifier">postprocessor</span> <span class="ruby-operator">?</span> <span class="ruby-identifier">o</span>.<span class="ruby-identifier">postprocessor</span>.<span class="ruby-identifier">call</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>, <span class="ruby-identifier">content</span>) <span class="ruby-operator">:</span> <span class="ruby-identifier">content</span>
-<span class="line-num">848</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">840</span> <span class="ruby-keyword">def</span> <span class="ruby-identifier ruby-title">read_asset_file</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>)
+<span class="line-num">841</span>   <span class="ruby-identifier">o</span> = <span class="ruby-keyword">self</span>.<span class="ruby-identifier">class</span>.<span class="ruby-identifier">assets_config</span>
+<span class="line-num">842</span> 
+<span class="line-num">843</span>   <span class="ruby-identifier">content</span> = <span class="ruby-keyword">if</span> <span class="ruby-identifier">file</span>.<span class="ruby-identifier">end_with?</span>(<span class="ruby-node">&quot;.#{type}&quot;</span>)
+<span class="line-num">844</span>     <span class="ruby-operator">::</span><span class="ruby-constant">File</span>.<span class="ruby-identifier">read</span>(<span class="ruby-identifier">file</span>)
+<span class="line-num">845</span>   <span class="ruby-keyword">else</span>
+<span class="line-num">846</span>     <span class="ruby-identifier">render_asset_file</span>(<span class="ruby-identifier">file</span>, <span class="ruby-value">:template_opts</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">o</span>[<span class="ruby-value">:&quot;#{type}_opts&quot;</span>], <span class="ruby-value">:dependencies</span><span class="ruby-operator">=&gt;</span><span class="ruby-identifier">o</span>.<span class="ruby-identifier">expanded_dependencies</span>[<span class="ruby-identifier">file</span>])
+<span class="line-num">847</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">848</span> 
+<span class="line-num">849</span>   <span class="ruby-identifier">o</span>.<span class="ruby-identifier">postprocessor</span> <span class="ruby-operator">?</span> <span class="ruby-identifier">o</span>.<span class="ruby-identifier">postprocessor</span>.<span class="ruby-identifier">call</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>, <span class="ruby-identifier">content</span>) <span class="ruby-operator">:</span> <span class="ruby-identifier">content</span>
+<span class="line-num">850</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-instance' id='method-method-i-render_asset'>
@@ -221,17 +221,19 @@ Roda::RodaPlugins::Assets::InstanceMethods
 <span class="line-num">820</span> 
 <span class="line-num">821</span>     <span class="ruby-keyword">if</span> <span class="ruby-identifier">o</span>.<span class="ruby-identifier">gzip</span> <span class="ruby-operator">&amp;&amp;</span> <span class="ruby-identifier">env</span>[<span class="ruby-string">&#39;HTTP_ACCEPT_ENCODING&#39;</span>] <span class="ruby-operator">=~</span> <span class="ruby-regexp">/\bgzip\b/</span>
 <span class="line-num">822</span>       <span class="ruby-ivar">@_response</span>[<span class="ruby-constant">RodaResponseHeaders</span><span class="ruby-operator">::</span><span class="ruby-constant">CONTENT_ENCODING</span>] = <span class="ruby-string">&#39;gzip&#39;</span>
-<span class="line-num">823</span>       <span class="ruby-identifier">file</span> <span class="ruby-operator">+=</span> <span class="ruby-string">&#39;.gz&#39;</span>
-<span class="line-num">824</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">825</span> 
-<span class="line-num">826</span>     <span class="ruby-identifier">check_asset_request</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>, <span class="ruby-operator">::</span><span class="ruby-constant">File</span>.<span class="ruby-identifier">stat</span>(<span class="ruby-identifier">file</span>).<span class="ruby-identifier">mtime</span>)
-<span class="line-num">827</span>     <span class="ruby-operator">::</span><span class="ruby-constant">File</span>.<span class="ruby-identifier">read</span>(<span class="ruby-identifier">file</span>)
-<span class="line-num">828</span>   <span class="ruby-keyword">else</span>
-<span class="line-num">829</span>     <span class="ruby-identifier">file</span> = <span class="ruby-node">&quot;#{o[:&quot;#{type}_path&quot;]}#{file}&quot;</span>
-<span class="line-num">830</span>     <span class="ruby-identifier">check_asset_request</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>, <span class="ruby-identifier">asset_last_modified</span>(<span class="ruby-identifier">file</span>))
-<span class="line-num">831</span>     <span class="ruby-identifier">read_asset_file</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>)
-<span class="line-num">832</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">833</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">823</span>       <span class="ruby-identifier">vary</span> = <span class="ruby-ivar">@_response</span>[<span class="ruby-constant">RodaResponseHeaders</span><span class="ruby-operator">::</span><span class="ruby-constant">VARY</span>]
+<span class="line-num">824</span>       <span class="ruby-ivar">@_response</span>[<span class="ruby-constant">RodaResponseHeaders</span><span class="ruby-operator">::</span><span class="ruby-constant">VARY</span>] = <span class="ruby-node">&quot;#{vary}#{&quot;, &quot; if vary}Accept-Encoding&quot;</span>
+<span class="line-num">825</span>       <span class="ruby-identifier">file</span> <span class="ruby-operator">+=</span> <span class="ruby-string">&#39;.gz&#39;</span>
+<span class="line-num">826</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">827</span> 
+<span class="line-num">828</span>     <span class="ruby-identifier">check_asset_request</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>, <span class="ruby-operator">::</span><span class="ruby-constant">File</span>.<span class="ruby-identifier">stat</span>(<span class="ruby-identifier">file</span>).<span class="ruby-identifier">mtime</span>)
+<span class="line-num">829</span>     <span class="ruby-operator">::</span><span class="ruby-constant">File</span>.<span class="ruby-identifier">read</span>(<span class="ruby-identifier">file</span>)
+<span class="line-num">830</span>   <span class="ruby-keyword">else</span>
+<span class="line-num">831</span>     <span class="ruby-identifier">file</span> = <span class="ruby-node">&quot;#{o[:&quot;#{type}_path&quot;]}#{file}&quot;</span>
+<span class="line-num">832</span>     <span class="ruby-identifier">check_asset_request</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>, <span class="ruby-identifier">asset_last_modified</span>(<span class="ruby-identifier">file</span>))
+<span class="line-num">833</span>     <span class="ruby-identifier">read_asset_file</span>(<span class="ruby-identifier">file</span>, <span class="ruby-identifier">type</span>)
+<span class="line-num">834</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">835</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

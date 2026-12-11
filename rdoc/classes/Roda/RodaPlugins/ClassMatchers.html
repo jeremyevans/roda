@@ -99,8 +99,6 @@ Roda::RodaPlugins::ClassMatchers
 </pre>
 
 <p>Use of <code>segment: true</code> requires that the regexp not match more than one segment (i.e. it cannot match <code>/</code>). Additionally, the entire segment will be captured, so any capture groups in the regexp will be ignored.</p>
-
-<p>This plugin does not work with the <a href="../../../files/lib/roda/plugins/params_capturing_rb.html">params_capturing</a> plugin, as it does not offer the ability to associate block arguments with named keys.</p>
 </div>
 <div id='method-list'>
 <h2>Methods</h2>
@@ -136,12 +134,12 @@ Roda::RodaPlugins::ClassMatchers
 [show source]
 </a>
 <pre id='method-c-configure-source'>   <span class="ruby-comment"># File lib/roda/plugins/class_matchers.rb</span>
-<span class="line-num">88</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>)
-<span class="line-num">89</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:class_matchers</span>] <span class="ruby-operator">||=</span> {
-<span class="line-num">90</span>     <span class="ruby-constant">Integer</span><span class="ruby-operator">=&gt;</span>[<span class="ruby-regexp">/(\d{1,100})/</span>, <span class="ruby-regexp">/\A\/(\d{1,100})(?=\/|\z)/</span>, <span class="ruby-value">:_convert_class_Integer</span>].<span class="ruby-identifier">freeze</span>,
-<span class="line-num">91</span>     <span class="ruby-constant">String</span><span class="ruby-operator">=&gt;</span>[<span class="ruby-regexp">/([^\/]+)/</span>, <span class="ruby-keyword">nil</span>, <span class="ruby-keyword">nil</span>].<span class="ruby-identifier">freeze</span>
-<span class="line-num">92</span>   }
-<span class="line-num">93</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">85</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">configure</span>(<span class="ruby-identifier">app</span>)
+<span class="line-num">86</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:class_matchers</span>] <span class="ruby-operator">||=</span> {
+<span class="line-num">87</span>     <span class="ruby-constant">Integer</span><span class="ruby-operator">=&gt;</span>[<span class="ruby-regexp">/(\d{1,100})/</span>, <span class="ruby-regexp">/\A\/(\d{1,100})(?=\/|\z)/</span>, <span class="ruby-value">:_convert_class_Integer</span>].<span class="ruby-identifier">freeze</span>,
+<span class="line-num">88</span>     <span class="ruby-constant">String</span><span class="ruby-operator">=&gt;</span>[<span class="ruby-regexp">/([^\/]+)/</span>, <span class="ruby-keyword">nil</span>, <span class="ruby-keyword">nil</span>].<span class="ruby-identifier">freeze</span>
+<span class="line-num">89</span>   }
+<span class="line-num">90</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 <div class='method public-class' id='method-method-c-load_dependencies'>
@@ -158,9 +156,9 @@ Roda::RodaPlugins::ClassMatchers
 [show source]
 </a>
 <pre id='method-c-load_dependencies-source'>   <span class="ruby-comment"># File lib/roda/plugins/class_matchers.rb</span>
-<span class="line-num">84</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>)
-<span class="line-num">85</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:_symbol_class_matchers</span>
-<span class="line-num">86</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">81</span> <span class="ruby-keyword">def</span> <span class="ruby-keyword">self</span>.<span class="ruby-identifier ruby-title">load_dependencies</span>(<span class="ruby-identifier">app</span>)
+<span class="line-num">82</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">plugin</span> <span class="ruby-value">:_symbol_class_matchers</span>
+<span class="line-num">83</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>

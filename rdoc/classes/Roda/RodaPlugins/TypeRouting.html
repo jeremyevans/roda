@@ -203,26 +203,33 @@ Roda::RodaPlugins::TypeRouting
 <span class="line-num">128</span> 
 <span class="line-num">129</span>     <span class="ruby-identifier">mapping</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">k</span>, <span class="ruby-identifier">v</span><span class="ruby-operator">|</span>
 <span class="line-num">130</span>       <span class="ruby-keyword">if</span> <span class="ruby-identifier">v</span>
-<span class="line-num">131</span>         <span class="ruby-identifier">mimes</span>[<span class="ruby-identifier">v</span>.<span class="ruby-identifier">split</span>(<span class="ruby-string">&#39;;&#39;</span>, <span class="ruby-value">2</span>).<span class="ruby-identifier">first</span>] = <span class="ruby-identifier">k</span>
-<span class="line-num">132</span>       <span class="ruby-keyword">end</span>
-<span class="line-num">133</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">134</span>   <span class="ruby-keyword">end</span>
-<span class="line-num">135</span> 
-<span class="line-num">136</span>   <span class="ruby-identifier">types</span>.<span class="ruby-identifier">freeze</span>
-<span class="line-num">137</span>   <span class="ruby-identifier">mimes</span>.<span class="ruby-identifier">freeze</span>
-<span class="line-num">138</span> 
-<span class="line-num">139</span>   <span class="ruby-identifier">type_keys</span> = <span class="ruby-identifier">config</span>[<span class="ruby-value">:types</span>].<span class="ruby-identifier">keys</span>
-<span class="line-num">140</span>   <span class="ruby-identifier">config</span>[<span class="ruby-value">:extension_regexp</span>] = <span class="ruby-regexp">/(.*?)\.(#{Regexp.union(type_keys.map(&amp;:to_s))})\z/</span>
-<span class="line-num">141</span> 
-<span class="line-num">142</span>   <span class="ruby-identifier">type_keys</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">type</span><span class="ruby-operator">|</span>
-<span class="line-num">143</span>     <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:define_method</span>, <span class="ruby-identifier">type</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span><span class="ruby-operator">|</span>
-<span class="line-num">144</span>       <span class="ruby-identifier">on_type</span>(<span class="ruby-identifier">type</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
-<span class="line-num">145</span>     <span class="ruby-keyword">end</span>
-<span class="line-num">146</span>     <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:alias_method</span>, <span class="ruby-identifier">type</span>, <span class="ruby-identifier">type</span>)
-<span class="line-num">147</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">131</span>         <span class="ruby-keyword">if</span> <span class="ruby-identifier">i</span> = <span class="ruby-identifier">v</span>.<span class="ruby-identifier">index</span>(<span class="ruby-string">&quot;;&quot;</span>)
+<span class="line-num">132</span>           <span class="ruby-identifier">v</span> = <span class="ruby-identifier">v</span>[<span class="ruby-value">0</span>, <span class="ruby-identifier">i</span>]
+<span class="line-num">133</span>           <span class="ruby-identifier">v</span>.<span class="ruby-identifier">strip!</span>
+<span class="line-num">134</span>         <span class="ruby-keyword">else</span>
+<span class="line-num">135</span>           <span class="ruby-identifier">v</span> = <span class="ruby-identifier">v</span>.<span class="ruby-identifier">strip</span>
+<span class="line-num">136</span>         <span class="ruby-keyword">end</span>
+<span class="line-num">137</span>         <span class="ruby-identifier">v</span>.<span class="ruby-identifier">downcase!</span>
+<span class="line-num">138</span>         <span class="ruby-identifier">mimes</span>[<span class="ruby-identifier">v</span>] = <span class="ruby-identifier">k</span>
+<span class="line-num">139</span>       <span class="ruby-keyword">end</span>
+<span class="line-num">140</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">141</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">142</span> 
+<span class="line-num">143</span>   <span class="ruby-identifier">types</span>.<span class="ruby-identifier">freeze</span>
+<span class="line-num">144</span>   <span class="ruby-identifier">mimes</span>.<span class="ruby-identifier">freeze</span>
+<span class="line-num">145</span> 
+<span class="line-num">146</span>   <span class="ruby-identifier">type_keys</span> = <span class="ruby-identifier">config</span>[<span class="ruby-value">:types</span>].<span class="ruby-identifier">keys</span>
+<span class="line-num">147</span>   <span class="ruby-identifier">config</span>[<span class="ruby-value">:extension_regexp</span>] = <span class="ruby-regexp">/\A(.*?)\.(#{Regexp.union(type_keys.map(&amp;:to_s))})\z/m</span>
 <span class="line-num">148</span> 
-<span class="line-num">149</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:type_routing</span>] = <span class="ruby-identifier">config</span>.<span class="ruby-identifier">freeze</span>
-<span class="line-num">150</span> <span class="ruby-keyword">end</span></pre>
+<span class="line-num">149</span>   <span class="ruby-identifier">type_keys</span>.<span class="ruby-identifier">each</span> <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-identifier">type</span><span class="ruby-operator">|</span>
+<span class="line-num">150</span>     <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:define_method</span>, <span class="ruby-identifier">type</span>) <span class="ruby-keyword">do</span> <span class="ruby-operator">|</span><span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span><span class="ruby-operator">|</span>
+<span class="line-num">151</span>       <span class="ruby-identifier">on_type</span>(<span class="ruby-identifier">type</span>, <span class="ruby-operator">&amp;</span><span class="ruby-identifier">block</span>)
+<span class="line-num">152</span>     <span class="ruby-keyword">end</span>
+<span class="line-num">153</span>     <span class="ruby-identifier">app</span><span class="ruby-operator">::</span><span class="ruby-constant">RodaRequest</span>.<span class="ruby-identifier">send</span>(<span class="ruby-value">:alias_method</span>, <span class="ruby-identifier">type</span>, <span class="ruby-identifier">type</span>)
+<span class="line-num">154</span>   <span class="ruby-keyword">end</span>
+<span class="line-num">155</span> 
+<span class="line-num">156</span>   <span class="ruby-identifier">app</span>.<span class="ruby-identifier">opts</span>[<span class="ruby-value">:type_routing</span>] = <span class="ruby-identifier">config</span>.<span class="ruby-identifier">freeze</span>
+<span class="line-num">157</span> <span class="ruby-keyword">end</span></pre>
 </div>
 </div>
 </div>
