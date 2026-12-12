@@ -3,8 +3,11 @@ require_relative "../spec_helper"
 describe "request_aref plugin" do 
   def request_aref_app(value)
     warning = @warning = String.new('')
+    spec = self
     app(:bare) do
-      plugin :request_aref, value
+      spec.deprecated do
+        plugin :request_aref, value
+      end
       self::RodaRequest.class_exec do
         define_method(:warn){|s| warning.replace(s)}
         private :warn

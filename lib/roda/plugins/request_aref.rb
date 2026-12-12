@@ -1,13 +1,16 @@
 # frozen-string-literal: true
 
+Roda::RodaPlugins.warn("The request_aref plugin is deprecated and will be removed in Roda 4.", uplevel: 5)
+
 #
 class Roda
   module RodaPlugins
-    # The request_aref plugin allows for custom handling of the r[] and r[]=
-    # methods (where r is the Request instance).  In the current version of
-    # rack, these methods are deprecated, but the deprecation message is only
-    # printed in verbose mode.  This plugin can allow for handling calls to
-    # these methods in one of three ways:
+    # The request_aref plugin supports the Request <tt>[]</tt> and <tt>[]=</tt> methods for
+    # accessing +params+. Rack removed these methods in Rack 3.1, and usage in Roda
+    # is discouraged. Users should use the typecast_params plugin instead of this
+    # plugin. This plugin was mostly designed to warn or raise if the <tt>[]</tt> or
+    # <tt>[]=</tt> methods were called, before Rack removed them.
+    # This plugin can allow for handling calls to these methods in one of three ways:
     #
     # :allow :: Allow the method calls without a deprecation, which is the
     #           historical behavior

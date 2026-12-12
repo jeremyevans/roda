@@ -1,5 +1,7 @@
 === master
 
+* Deprecate the request_aref plugin (jeremyevans)
+
 * Add keyword arguments and deprecate positional hash for render_locals plugin (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for render_coverage plugin (jeremyevans)
