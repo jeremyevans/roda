@@ -3,7 +3,7 @@
 #
 class Roda
   module RodaPlugins
-    # The relative_path plugin adds a relative_path method that accepts
+    # The relative_path plugin adds a +relative_path+ method that accepts
     # an absolute path and returns a path relative to the current request
     # by adding an appropriate prefix:
     #
@@ -24,7 +24,7 @@ class Roda
     #   # GET /bar/baz/quux
     #   "../../foo"
     #
-    # It also offers a relative_prefix method that returns a string that can
+    # It also offers a +relative_prefix+ method that returns a string that can
     # be prepended to an absolute path.  This can be more efficient if you
     # need to convert multiple paths.
     #
