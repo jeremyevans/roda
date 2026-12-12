@@ -21,21 +21,26 @@ class Roda
     #     view "default" # locals: {:heading=>'Hello'}
     #   end
     #
-    # The render_locals plugin accepts the following options:
+    # The render_locals plugin accepts the following keyword arguments:
     #
-    # render :: The default locals to use for template rendering
-    # layout :: The default locals to use for layout rendering
-    # merge :: Whether to merge template locals into layout locals
+    # +render+ :: The default locals to use for template rendering
+    # +layout+ :: The default locals to use for layout rendering
+    # +merge+ :: Whether to merge template locals into layout locals
     module RenderLocals
       def self.load_dependencies(app, opts=OPTS)
         app.plugin :render
       end
 
-      def self.configure(app, opts=OPTS)
-        app.opts[:render_locals] = (app.render_locals || {}).merge(opts[:render]||{}).freeze
-        app.opts[:layout_locals] = (app.layout_locals || {}).merge(opts[:layout]||{}).freeze
-        if opts.has_key?(:merge)
-          app.opts[:merge_locals] = opts[:merge]
+      def self.configure(app, opts=(no_positional_opts = true; OPTS),
+          render: opts[:render],
+          layout: opts[:layout],
+          merge: opts[:merge],
+          **kw)
+        RodaPlugins.check_keywords("the render_locals plugin", no_positional_opts, opts, kw)
+        app.opts[:render_locals] = (app.render_locals || {}).merge(render||{}).freeze
+        app.opts[:layout_locals] = (app.layout_locals || {}).merge(layout||{}).freeze
+        unless merge.nil?
+          app.opts[:merge_locals] = merge
           app.opts[:layout_locals] = app.render_locals.merge(app.layout_locals).freeze
         end
       end
