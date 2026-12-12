@@ -1,5 +1,7 @@
 === master
 
+* Add rack_response_headers plugin for forward compatibility for using Rack::Headers for response headers in Roda 4 (jeremyevans)
+
 * Add keyword arguments and deprecate positional hash for rewrite_path method in path_rewriter plugin (jeremyevans)
 
 === 3.111.0 (2026-12-11)
