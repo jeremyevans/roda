@@ -53,7 +53,7 @@ class Roda
     #                   is given as an allowed path and +:check_paths+ is true.
     # :assume_fixed_locals :: Set if you are sure all templates in your application use fixed locals
     #                         to allow for additional optimization. This is ignored unless both
-    #                         compiled methods and fixed locals are not supported.
+    #                         compiled methods and fixed locals are supported.
     # :cache :: nil/false to explicitly disable permanent template caching.  By default, permanent
     #           template caching is disabled by default if RACK_ENV is development.  When permanent
     #           template caching is disabled, for templates with paths in the file system, the
