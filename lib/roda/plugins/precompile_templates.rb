@@ -31,15 +31,12 @@ class Roda
     #   plugin :precompile_templates
     #   precompile_views :view3, [:local_var1, :local_var2]
     #
-    # After all templates are precompiled, you can optionally use freeze_template_caches!,
+    # After all templates are precompiled, you can optionally use +freeze_template_caches!+,
     # which will freeze the template caches so that any template compilation at runtime
     # will result in an error.  This also speeds up template cache access, since the
     # template caches no longer need a mutex.
     #
     #   freeze_template_caches!
-    #
-    # Note that you should use Tilt 2.0.1+ if you are using this plugin, so
-    # that locals are handled in the same order.
     module PrecompileTemplates
       # Load the render plugin as precompile_templates depends on it.
       def self.load_dependencies(app, opts=OPTS)
@@ -66,7 +63,7 @@ class Roda
 
         # Precompile the templates using the given options.  Note that this doesn't
         # handle optimized template methods supported in newer versions of Roda, but
-        # there are still cases where makes sense to use it.
+        # there are still cases where it makes sense to use it.
         #
         # You can call +precompile_templates+ with the pattern of templates you would
         # like to precompile:
@@ -115,7 +112,7 @@ class Roda
             rescue NotImplementedError
               # When freezing template caches, you may want to precompile a template for a
               # template type that doesn't support template precompilation, just to populate
-              # the cache.  Tilt rescues NotImplementedError in this case, which we can ignore.
+              # the cache.  Tilt raises NotImplementedError in this case, which we can ignore.
               nil
             end
           end
@@ -128,7 +125,7 @@ class Roda
           instance = allocate
           views = Array(views)
 
-          if locals.empty?
+          if locals.empty? || render_opts[:assume_fixed_locals]
             opts = OPTS
           else
             locals_hash = {}

@@ -93,33 +93,42 @@ describe "precompile_templates plugin - precompile_views method" do
     end
   end
 
-  it "adds support for template precompilation with :locals" do
-    app(:bare) do
-      plugin :render, :views=>'spec/views', :layout=>false
-      plugin :precompile_templates
-      route do |r|
-        render('about', :locals=>{:title=>'1'})
+  [true, false].each do |assume_fixed_locals|
+    it "adds support for template precompilation with :locals#{" and render plugin :assume_fixed_locals option" if assume_fixed_locals}" do
+      app(:bare) do
+        plugin :render, :views=>'spec/views', :layout=>false
+        if assume_fixed_locals
+          plugin :render, assume_fixed_locals: true, template_opts: {extract_fixed_locals: true, scope_class: self}
+        end
+        plugin :precompile_templates
+        route do |r|
+          render('about-locals', :locals=>{:title=>'1'})
+        end
       end
-    end
 
-    app.render_opts[:cache][File.expand_path('spec/views/about.erb')].must_be_nil
-    if Roda::RodaPlugins::Render::COMPILED_METHOD_SUPPORT
-      app.render_opts[:template_method_cache]['about'].must_be_nil
-    end
+      app.render_opts[:cache][File.expand_path('spec/views/about-locals.erb')].must_be_nil
+      if Roda::RodaPlugins::Render::COMPILED_METHOD_SUPPORT
+        app.render_opts[:template_method_cache]['about-locals'].must_be_nil
+      end
 
-    app.precompile_views ['about'], [:title]
-    app.freeze_template_caches!
-    app.render_opts[:cache][File.expand_path('spec/views/about.erb')].wont_be_nil
-    app.render_opts[:cache].size.must_equal 1
-    if Roda::RodaPlugins::Render::COMPILED_METHOD_SUPPORT
-      app.render_opts[:template_method_cache][[:_render_locals, "about", [:title]]].wont_be_nil
-      app.render_opts[:template_method_cache].size.must_equal 1
-    end
+      app.precompile_views ['about-locals'], [:title]
+      app.freeze_template_caches!
+      app.render_opts[:cache][File.expand_path('spec/views/about-locals.erb')].wont_be_nil
+      app.render_opts[:cache].size.must_equal 1
+      if Roda::RodaPlugins::Render::COMPILED_METHOD_SUPPORT
+        if Roda::RodaPlugins::Render::FIXED_LOCALS_COMPILED_METHOD_SUPPORT && assume_fixed_locals
+          app.render_opts[:template_method_cache]["about-locals"].wont_be_nil
+        else
+          app.render_opts[:template_method_cache][[:_render_locals, "about-locals", [:title]]].wont_be_nil
+        end
+        app.render_opts[:template_method_cache].size.must_equal 1
+      end
 
-    body.strip.must_equal '<h1>1</h1>'
-    app.render_opts[:cache].size.must_equal 1
-    if Roda::RodaPlugins::Render::COMPILED_METHOD_SUPPORT
-      app.render_opts[:template_method_cache].size.must_equal 1
+      body.strip.must_equal '<h1>1</h1>'
+      app.render_opts[:cache].size.must_equal 1
+      if Roda::RodaPlugins::Render::COMPILED_METHOD_SUPPORT
+        app.render_opts[:template_method_cache].size.must_equal 1
+      end
     end
   end
 end
