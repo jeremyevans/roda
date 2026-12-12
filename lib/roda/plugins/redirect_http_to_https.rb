@@ -39,6 +39,12 @@ class Roda
       DEFAULTS = {:status_map => status_map}.freeze
       private_constant :DEFAULTS
 
+      PLUGIN_ARGUMENTS = %i[body headers host port status_map].freeze
+      private_constant :PLUGIN_ARGUMENTS
+
+      Config = Struct.new(*PLUGIN_ARGUMENTS, :port_string, :prefix)
+      private_constant :Config
+
       # Configures redirection from HTTP to HTTPS.  Available options:
       #
       # :body :: The body used in the redirect.  If not set, uses an empty body.
@@ -53,14 +59,17 @@ class Roda
       #                uses a hash that redirects GET and HEAD requests with a 301 status,
       #                and other request methods with a 307 status.
       def self.configure(app, opts=OPTS)
+        RodaPlugins.check_supported_opts("the redirect_http_to_https plugin", opts, PLUGIN_ARGUMENTS)
         opts = app.opts[:redirect_http_to_https] = (app.redirect_http_to_https_opts || DEFAULTS).merge(opts)
         opts[:port_string] = opts[:port] ? ":#{opts[:port]}".freeze : "".freeze
         opts[:prefix] = opts[:host] ? "https://#{opts[:host]}#{opts[:port_string]}".freeze : nil
         opts.freeze
+        app.opts[:redirect_http_to_https_config] = Config.new(*opts.values_at(*Config.members)).freeze
       end
 
       module ClassMethods
         RodaPlugins.opt_attr_reader(self, :redirect_http_to_https, name: :redirect_http_to_https_opts)
+        RodaPlugins.opt_attr_reader(self, :redirect_http_to_https_config)
       end
 
       module RequestMethods
@@ -70,25 +79,24 @@ class Roda
         def redirect_http_to_https
           return if ssl?
 
-          opts = roda_class.redirect_http_to_https_opts
-
+          config = roda_class.redirect_http_to_https_config
           res = response
 
-          if body = opts[:body]
+          if body = config.body
             res.write(body)
           end
 
-          if headers = opts[:headers]
+          if headers = config.headers
             res.headers.merge!(headers)
           end
 
-          path = if prefix = opts[:prefix]
+          path = if prefix = config.prefix
             prefix + fullpath
           else
-            "https://#{host}#{opts[:port_string]}#{fullpath}"
+            "https://#{host}#{config.port_string}#{fullpath}"
           end
 
-          unless status = opts[:status_map][@env['REQUEST_METHOD']]
+          unless status = config.status_map[@env['REQUEST_METHOD']]
             raise RodaError, "redirect_http_to_https :status_map provided does not support #{@env['REQUEST_METHOD']}"
           end
 

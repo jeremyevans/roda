@@ -1,5 +1,9 @@
 === master
 
+* Check supported options passed to redirect_http_to_https plugin (jeremyevans)
+
+* Improve redirect_http_to_https plugin performance by storing configuration in struct instead of hash (jeremyevans)
+
 * Make precompile_views in precompiled_templates plugin work with render plugin :assume_fixed_locals option (jeremyevans)
 
 * Add rack_response_headers plugin for forward compatibility for using Rack::Headers for response headers in Roda 4 (jeremyevans)
