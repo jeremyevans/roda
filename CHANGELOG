@@ -1,5 +1,7 @@
 === master
 
+* Add keyword arguments and deprecate positional hash for render_coverage plugin (jeremyevans)
+
 * Check supported options passed to redirect_http_to_https plugin (jeremyevans)
 
 * Improve redirect_http_to_https plugin performance by storing configuration in struct instead of hash (jeremyevans)

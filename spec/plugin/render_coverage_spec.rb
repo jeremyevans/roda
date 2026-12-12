@@ -20,7 +20,7 @@ describe "render_coverage plugin" do
       end
 
       plugin :render, {:views=>"./spec/views/about", :check_paths=>true, :layout=>false}.merge!(render_opts)
-      plugin :render_coverage, {:dir=>coverage_dir}.merge!(render_coverage_opts)
+      plugin :render_coverage, **{:dir=>coverage_dir}.merge!(render_coverage_opts)
       plugin :render_coverage
 
       route do |r|
