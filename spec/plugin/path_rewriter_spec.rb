@@ -2,6 +2,7 @@ require_relative "../spec_helper"
 
 describe "path_rewriter plugin" do 
   it "allows rewriting remaining path or PATH_INFO" do
+    spec = self
     app(:bare) do
       plugin :path_rewriter
       rewrite_path '/1', '/a'
@@ -14,8 +15,12 @@ describe "path_rewriter plugin" do
       rewrite_path(/\A\/(dynamic1)/){|match| "/#{match[1].capitalize}"}
       rewrite_path(/\A\/(dynamic2)/, :path_info=>true){|match| "/#{match[1].capitalize}"}
       proc{rewrite_path('/a', '/z'){|match| "/x"}}.must_raise(Roda::RodaError)
-      proc{rewrite_path('/a', {:path_info=>true}, :path_info=>true)}.must_raise(Roda::RodaError)
-      proc{rewrite_path('/a', {:path_info=>true}, :path_info=>true){|match| "/x"}}.must_raise(Roda::RodaError)
+      if RUBY_VERSION >= '3'
+        spec.deprecated do
+          proc{rewrite_path('/a', {:path_info=>true}, {:path_info=>true}, **{})}.must_raise(Roda::RodaError)
+          proc{rewrite_path('/a', {:path_info=>true}, {:path_info=>true}, **{}){|match| "/x"}}.must_raise(Roda::RodaError)
+        end
+      end
 
       route do |r|
         "#{r.path_info}:#{r.remaining_path}"

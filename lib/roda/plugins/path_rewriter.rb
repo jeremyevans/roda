@@ -9,16 +9,16 @@ class Roda
     #
     # By default, +rewrite_path+ will rewrite just the remaining path.  So
     # only routing in the current Roda app will be affected.  This is useful
-    # if you have other code in your app that uses PATH_INFO and needs to
-    # see the original PATH_INFO (for example, when using relative links).
+    # if you have other code in your app that uses +PATH_INFO+ and needs to
+    # see the original +PATH_INFO+ (for example, when using relative links).
     #
     #   rewrite_path '/a', '/b'
     #   # PATH_INFO '/a' => remaining_path '/b'
     #   # PATH_INFO '/a/c' => remaining_path '/b/c'
     #
-    # In some cases, you may want to override PATH_INFO for the rewritten
+    # In some cases, you may want to override +PATH_INFO+ for the rewritten
     # paths, such as when you are passing the request to another Rack app.
-    # For those cases, you can use the <tt>path_info: true</tt> option to
+    # For those cases, you can use the <tt>path_info: true</tt> argument to
     # +rewrite_path+.
     #
     #   rewrite_path '/a', '/b', path_info: true
@@ -34,7 +34,7 @@ class Roda
     #   # PATH_INFO '/a/c' => remaining_path '/a/c', no change
     #
     # Patterns can be rewritten dynamically by providing a block accepting a MatchData
-    # object and evaluating to the replacement.
+    # object and returning the replacement.
     #
     #   rewrite_path(/\A\/a\/(\w+)/){|match| "/a/#{match[1].capitalize}"}
     #   # PATH_INFO '/a/moo' => remaining_path '/a/Moo'
@@ -42,7 +42,7 @@ class Roda
     #   # PATH_INFO '/a/moo' => PATH_INFO '/a/Moo'
     #
     # All path rewrites are applied in order, so if a path is rewritten by one rewrite,
-    # it can be rewritten again by a later rewrite.  Note that PATH_INFO rewrites are
+    # it can be rewritten again by a later rewrite.  Note that +PATH_INFO+ rewrites are
     # processed before remaining_path rewrites.
     module PathRewriter
       def self.configure(app)
@@ -63,10 +63,15 @@ class Roda
           super
         end
 
-        # Record a path rewrite from path +was+ to path +is+.  Options:
-        # :path_info :: Modify PATH_INFO, not just remaining path.
-        def rewrite_path(was, is = nil, opts=OPTS, &block)
+        # Record a path rewrite from path +was+ to path +is+.  Keyword arguments:
+        # +path_info+ :: Modify +PATH_INFO+, not just +remaining_path+.
+        def rewrite_path(was, is=(no_positional_is= true; nil), opts=(no_positional_opts = true; OPTS),
+            path_info: is.is_a?(Hash) ? is[:path_info] : opts[:path_info],
+            **kw, &block)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
           if is.is_a? Hash
+            RodaPlugins.check_keywords(__callee__, no_positional_is, is, OPTS)
             raise RodaError, "cannot provide two hashes to rewrite_path" unless opts.empty?
             opts = is
             is = nil
@@ -78,20 +83,20 @@ class Roda
           end
 
           was = /\A#{Regexp.escape(was)}/ unless was.is_a?(Regexp)
-          array = opts[:path_info] ? path_info_rewrites : remaining_path_rewrites
+          array = path_info ? path_info_rewrites : remaining_path_rewrites
           array << [was, is.dup.freeze].freeze
         end
       end
 
       module RequestMethods
-        # Rewrite remaining_path and/or PATH_INFO based on the path rewrites.
+        # Rewrite +remaining_path+ and/or +PATH_INFO+ based on the path rewrites.
         def initialize(scope, env)
           path_info = env['PATH_INFO']
 
-          rewrite_path(scope.class.path_info_rewrites, path_info)
+          scope_class = scope.class
+          rewrite_path(scope_class.path_info_rewrites, path_info)
           super
-          remaining_path = @remaining_path = @remaining_path.dup
-          rewrite_path(scope.class.remaining_path_rewrites, remaining_path)
+          rewrite_path(scope_class.remaining_path_rewrites, (@remaining_path = @remaining_path.dup))
         end
 
         private
