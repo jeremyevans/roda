@@ -1,5 +1,7 @@
 === master
 
+* Improve render plugin performance by storing configuration in struct instead of hash (jeremyevans)
+
 * Deprecate the :cache, :cache_class, and :explicit_cache render plugin options (jeremyevans)
 
 * Check supported options passed to the render plugin (jeremyevans)

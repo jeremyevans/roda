@@ -23,7 +23,7 @@ class Roda
         # Inject into the template output for the template currently being
         # rendered.
         def inject_erb(value)
-          instance_variable_get(render_opts[:template_opts][:outvar]) << value.to_s
+          instance_variable_get(self.class.render_config.template_opts[:outvar]) << value.to_s
         end
       end
     end

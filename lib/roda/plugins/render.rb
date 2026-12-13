@@ -320,7 +320,8 @@ class Roda
       # simplecov:enable
       end
 
-      PLUGIN_ARGUMENTS = %i[
+      deprecated_plugin_args = %i[explicit_cache cache cache_class]
+      PLUGIN_ARGUMENTS = (%i[
         allowed_paths
         assume_fixed_locals
         check_paths
@@ -332,11 +333,11 @@ class Roda
         layout_opts
         template_opts
         views
-        explicit_cache
-        cache
-        cache_class
-      ].freeze
+      ] + deprecated_plugin_args).freeze
       private_constant :PLUGIN_ARGUMENTS
+
+      Config = Struct.new(*(PLUGIN_ARGUMENTS - %i[escape template_method_cache] - deprecated_plugin_args), :cache, :template_method_cache, :optimize_layout)
+      private_constant :Config
 
       # Setup default rendering options.  See Render for details.
       def self.configure(app, opts=OPTS)
@@ -355,9 +356,9 @@ class Roda
         end
 
         if app.render_opts
-          orig_cache = app.render_opts[:cache]
-          orig_method_cache = app.render_opts[:template_method_cache]
-          opts = app.render_opts[:orig_opts].merge(opts)
+          orig_cache = app.render_config.cache
+          orig_method_cache = app.render_config.template_method_cache
+          opts = app.render_opts[:orig_opts].merge(opts).freeze
         end
         app.opts[:render] = opts.dup
         app.render_opts[:orig_opts] = opts
@@ -367,11 +368,12 @@ class Roda
         opts[:views] = app.expand_path(opts[:views]||"views").freeze
         opts[:check_paths] = true unless opts.has_key?(:check_paths)
         opts[:allowed_paths] ||= [opts[:views]]
+        check_paths = opts[:check_paths]
         opts[:allowed_paths] = opts[:allowed_paths].map do |f|
           path = app.expand_path(f, nil)
           if File.directory?(path) || f == opts[:views]
             path << "/"
-          elsif opts[:check_paths]
+          elsif check_paths
             # RODA4: raise
             RodaPlugins.warn("allowed path #{f.inspect} is not a directory in the file system. For backwards compatibility, will allow prefix matches, but this could result in security issues. Roda 4 will raise if an allowed path is not a directory.")
           end
@@ -391,9 +393,7 @@ class Roda
         begin
           app.const_get(:RodaCompiledTemplates, false)
         rescue NameError
-          compiled_templates_module = Module.new
-          app.send(:include, compiled_templates_module)
-          app.const_set(:RodaCompiledTemplates, compiled_templates_module)
+          app.send(:_setup_compiled_templates_module)
         end
         opts[:template_method_cache] = orig_method_cache || (opts[:cache_class] || RodaCache).new
         opts[:template_method_cache][:_roda_layout] = nil if opts[:template_method_cache][:_roda_layout]
@@ -448,6 +448,7 @@ class Roda
         template_opts.freeze
         engine_opts.freeze
         opts.freeze
+        app.send(:_setup_render_config)
       end
 
       # Wrapper object for the Tilt template, that checks the modified
@@ -588,7 +589,7 @@ class Roda
 
             # Optimize _call_optimized_template_method if you know all templates
             # are going to be using fixed locals.
-            if render_opts[:assume_fixed_locals] && !render_opts[:check_template_mtime]
+            if render_config.assume_fixed_locals && !render_config.check_template_mtime
               include AssumeFixedLocalsInstanceMethods
             end
 
@@ -615,33 +616,43 @@ class Roda
           opts = subclass.opts[:render] = subclass.render_opts.dup
           if COMPILED_METHOD_SUPPORT
             opts[:template_method_cache] = (opts[:cache_class] || RodaCache).new
-            compiled_templates_module = Module.new
-            subclass.send(:include, compiled_templates_module)
-            subclass.const_set(:RodaCompiledTemplates, compiled_templates_module)
+            subclass.send(:_setup_compiled_templates_module)
           end
           opts[:cache] = opts[:cache].dup
           opts.freeze
+          subclass.opts[:render_config] = Config.new(*opts.values_at(*Config.members)).freeze
         end
 
         RodaPlugins.opt_attr_reader(self, :render, name: :render_opts)
+        RodaPlugins.opt_attr_reader(self, :render_config)
 
         private
 
+        def _setup_render_config
+          opts[:render_config] = Config.new(*render_opts.values_at(*Config.members)).freeze
+        end
+
+        def _setup_compiled_templates_module
+          compiled_templates_module = Module.new
+          include(compiled_templates_module)
+          const_set(:RodaCompiledTemplates, compiled_templates_module)
+        end
+
         # Precompile the layout method, to reduce method calls to look it up at runtime.
         def _freeze_layout_method
-          if render_opts[:layout]
+          if render_config.layout
             instance = allocate
             # This needs to be called even if COMPILED_METHOD_SUPPORT is not set,
             # in order for the precompile_templates plugin to work correctly.
             instance.send(:retrieve_template, instance.send(:view_layout_opts, OPTS))
 
-            if COMPILED_METHOD_SUPPORT && (layout_template = render_opts[:optimize_layout]) && !render_opts[:optimized_layout_method_created]
-                instance.send(:retrieve_template, :template=>layout_template, :cache_key=>nil, :template_method_cache_key => :_roda_layout)
-                layout_method = render_opts[:template_method_cache][:_roda_layout]
-                define_method(:_layout_method){layout_method}
-                private :_layout_method
-                alias_method(:_layout_method, :_layout_method)
-                opts[:render] = render_opts.merge(:optimized_layout_method_created=>true)
+            if COMPILED_METHOD_SUPPORT && (layout_template = render_config.optimize_layout) && !render_opts[:optimized_layout_method_created]
+              instance.send(:retrieve_template, :template=>layout_template, :cache_key=>nil, :template_method_cache_key => :_roda_layout)
+              layout_method = render_config.template_method_cache[:_roda_layout]
+              define_method(:_layout_method){layout_method}
+              private :_layout_method
+              alias_method(:_layout_method, :_layout_method)
+              opts[:render] = render_opts.merge(:optimized_layout_method_created=>true)
             end
           end
         end
@@ -682,7 +693,7 @@ class Roda
             # If we have an optimized template method but no optimized layout method, create the
             # optimized layout method if possible and use it.  If you can't create the optimized
             # layout method, fall through to the slower approach.
-            if layout_template = self.class.render_opts[:optimize_layout]
+            if layout_template = self.class.render_config.optimize_layout
               retrieve_template(:template=>layout_template, :cache_key=>nil, :template_method_cache_key => :_roda_layout)
               if layout_method = _layout_method
                 return _call_optimized_template_method(layout_method, OPTS){content}
@@ -709,7 +720,7 @@ class Roda
           def _cached_template_method(template)
             case template
             when String, Symbol
-              if (method_cache = render_opts[:template_method_cache])
+              if (method_cache = self.class.render_config.template_method_cache)
                 _cached_template_method_lookup(method_cache, template)
               end
             end
@@ -727,19 +738,19 @@ class Roda
 
           # Return a symbol containing the optimized layout method
           def _layout_method
-            self.class.render_opts[:template_method_cache][:_roda_layout]
+            self.class.render_config.template_method_cache[:_roda_layout]
           end
 
           # Use an optimized render path for templates with a hash of locals.  Returns the result
           # of the template render if the optimized path is used, or nil if the optimized
           # path is not used and the long method needs to be used.
           def _optimized_render_method_for_locals(template, locals)
-            render_opts = self.render_opts
-            return unless method_cache = render_opts[:template_method_cache]
+            render_config = self.class.render_config
+            return unless method_cache = render_config.template_method_cache
 
             case template
             when String, Symbol
-              if fixed_locals = render_opts[:assume_fixed_locals]
+              if fixed_locals = render_config.assume_fixed_locals
                 key = template
                 if optimized_template = _cached_template_method_lookup(method_cache, key)
                   return optimized_template
@@ -851,7 +862,7 @@ class Roda
         # to get the template.
         def cached_template(opts, &block)
           if key = opts[:cache_key]
-            cache = render_opts[:cache]
+            cache = self.class.render_config.cache
             unless template = cache[key]
               template = cache[key] = yield
             end
@@ -864,15 +875,15 @@ class Roda
         # Given the template name and options, set the template class, template path/content,
         # template block, and locals to use for the render in the passed options.
         def find_template(opts)
-          render_opts = self.class.render_opts
+          render_config = self.class.render_config
           engine_override = opts[:engine]
-          engine = opts[:engine] ||= render_opts[:engine]
+          engine = opts[:engine] ||= render_config.engine
           if content = opts[:inline]
             path = opts[:path] = content
             template_class = opts[:template_class] ||= ::Tilt[engine]
             opts[:template_block] = self.class.inline_template_block(content)
           else
-            opts[:views] ||= render_opts[:views]
+            opts[:views] ||= render_config.views
             path = opts[:path] ||= template_path(opts)
             template_class = opts[:template_class]
             opts[:template_class] ||= ::Tilt
@@ -917,7 +928,7 @@ class Roda
         # The default render options to use.  These set defaults that can be overridden by
         # providing a :layout_opts option to the view/render method.
         def render_layout_opts
-          Hash[render_opts[:layout_opts]]
+          Hash[self.class.render_config.layout_opts]
         end
 
         # Retrieve the Tilt::Template object for the given template and opts.
@@ -928,9 +939,9 @@ class Roda
           end
           cached_template(opts) do
             opts = found_template_opts || find_template(opts)
-            render_opts = self.class.render_opts
-            template_opts = render_opts[:template_opts]
-            if engine_opts = render_opts[:engine_opts][opts[:engine]]
+            render_config = self.class.render_config
+            template_opts = render_config.template_opts
+            if engine_opts = render_config.engine_opts[opts[:engine]]
               template_opts = template_opts.merge(engine_opts)
             end
             if current_template_opts = opts[:template_opts]
@@ -939,11 +950,11 @@ class Roda
 
             define_compiled_method = COMPILED_METHOD_SUPPORT &&
                (method_cache_key = opts[:template_method_cache_key]) &&
-               (method_cache = render_opts[:template_method_cache]) &&
+               (method_cache = render_config.template_method_cache) &&
                (method_cache[method_cache_key] != false) &&
                !opts[:inline]
 
-            if render_opts[:check_template_mtime] && !opts[:template_block] && !cache
+            if render_config.check_template_mtime && !opts[:template_block] && !cache
               template = TemplateMtimeWrapper.new(self.class, opts, template_opts)
 
               if define_compiled_method
@@ -979,10 +990,11 @@ class Roda
         # The template path for the given options.
         def template_path(opts)
           path = "#{opts[:views]}/#{template_name(opts)}.#{opts[:engine]}"
-          if opts.fetch(:check_paths){render_opts[:check_paths]}
+          render_config = self.class.render_config
+          if opts.fetch(:check_paths){render_config.check_paths}
             full_path = self.class.expand_path(path)
-            unless render_opts[:allowed_paths].any?{|f| full_path.start_with?(f)}
-              raise RodaError, "attempt to render path not in allowed_paths: #{full_path} (allowed: #{render_opts[:allowed_paths].join(', ')})"
+            unless render_config.allowed_paths.any?{|f| full_path.start_with?(f)}
+              raise RodaError, "attempt to render path not in allowed_paths: #{full_path} (allowed: #{render_config.allowed_paths.join(', ')})"
             end
           end
           path
@@ -992,7 +1004,7 @@ class Roda
         # rendering the layout template.  If a layout should not be
         # used, return nil.
         def view_layout_opts(opts)
-          if layout = opts.fetch(:layout, render_opts[:layout])
+          if layout = opts.fetch(:layout, self.class.render_config.layout)
             layout_opts = render_layout_opts
 
             method_layout_opts = opts[:layout_opts]

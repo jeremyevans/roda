@@ -72,7 +72,7 @@ class Roda
         def capture_erb(opts=(no_positional_opts = true; OPTS), returns: (opts.has_key?(:returns) ? opts[:returns] : (returns_not_set = true; nil)), **kw, &block)
           RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
 
-          outvar = render_opts[:template_opts][:outvar]
+          outvar = self.class.render_config.template_opts[:outvar]
           buf_was = instance_variable_get(outvar)
 
           if buf_was.respond_to?(:capture) && !buf_was.instance_of?(String)

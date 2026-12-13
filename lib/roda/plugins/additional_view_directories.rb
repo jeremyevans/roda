@@ -36,7 +36,7 @@ class Roda
       # is also added as an allowed path.
       def self.configure(app, view_dirs)
         view_dirs = app.opts[:additional_view_directories] = view_dirs.map{|f| app.expand_path(f, nil)}.freeze
-        app.plugin :render, :allowed_paths=>(app.render_opts[:allowed_paths] + view_dirs).uniq.freeze
+        app.plugin :render, :allowed_paths=>(app.render_config.allowed_paths + view_dirs).uniq.freeze
       end
 
       module ClassMethods

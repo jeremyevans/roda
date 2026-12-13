@@ -57,7 +57,7 @@ class Roda
 
           path = File.expand_path(opts[:path])
           compiled_path = nil
-          (render_coverage_strip_paths || render_opts[:allowed_paths]).each do |dir|
+          (render_coverage_strip_paths || render_config.allowed_paths).each do |dir|
             dir += "/" unless dir.end_with?("/")
             if path.start_with?(dir)
               compiled_path = File.join(render_coverage_dir, path[dir.length, 10000000].tr('/', '-'))

@@ -453,6 +453,9 @@ describe "render plugin" do
 
           app.opts[:render] = app.opts[:render].dup
           app.opts[:render].delete(:template_method_cache)
+          render_config = app.render_config.dup
+          render_config.template_method_cache = nil
+          app.opts[:render_config] = render_config.freeze
           3.times do
             body.strip.must_equal "ct"
           end
@@ -469,6 +472,9 @@ describe "render plugin" do
 
           app.opts[:render] = app.opts[:render].dup
           app.opts[:render].delete(:template_method_cache)
+          render_config = app.render_config.dup
+          render_config.template_method_cache = nil
+          app.opts[:render_config] = render_config.freeze
           3.times do
             body.strip.must_equal "ct"
           end

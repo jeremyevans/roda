@@ -56,6 +56,7 @@ class Roda
             :cache=>render_opts[:cache].freeze,
             :template_method_cache=>render_opts[:template_method_cache].freeze,
           ).freeze
+          _setup_render_config
           self::RodaCompiledTemplates.freeze
 
           nil

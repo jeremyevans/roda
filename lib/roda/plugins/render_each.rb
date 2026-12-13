@@ -75,7 +75,7 @@ class Roda
           # If using compiled methods and assuming fixed locals, optimize
           # _cached_render_each_template_method.
           def freeze
-            if render_opts[:assume_fixed_locals] && !render_opts[:check_template_mtime]
+            if render_config.assume_fixed_locals && !render_config.check_template_mtime
               include AssumeFixedLocalsInstanceMethods
             end
 
@@ -91,7 +91,7 @@ class Roda
           def _cached_render_each_template_method(template)
             case template
             when String, Symbol
-              _cached_template_method_lookup(render_opts[:template_method_cache], template)
+              _cached_template_method_lookup(self.class.render_config.template_method_cache, template)
             else
               false
             end
@@ -187,8 +187,9 @@ class Roda
           def _cached_render_each_template_method(template)
             case template
             when String, Symbol
-              if (method_cache = render_opts[:template_method_cache])
-                key = render_opts[:assume_fixed_locals] ? template : [:_render_locals, template, [template.to_sym]]
+              render_config = self.class.render_config
+              if (method_cache = render_config.template_method_cache)
+                key = render_config.assume_fixed_locals ? template : [:_render_locals, template, [template.to_sym]]
                 _cached_template_method_lookup(method_cache, key)
               end
             else
