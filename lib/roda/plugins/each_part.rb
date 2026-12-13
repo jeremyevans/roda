@@ -28,10 +28,7 @@ class Roda
         # When freezing, optimize the part method if assuming fixed locals
         # and caching templates.
         def freeze
-          if render_config.assume_fixed_locals && !render_config.check_template_mtime
-            include AssumeFixedLocalsInstanceMethods
-          end
-
+          include AssumeFixedLocalsInstanceMethods if assume_permanent_fixed_locals?
           super
         end
       end

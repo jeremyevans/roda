@@ -577,7 +577,7 @@ class Roda
 
             # Optimize _call_optimized_template_method if you know all templates
             # are going to be using fixed locals.
-            if render_config.assume_fixed_locals && !render_config.check_template_mtime
+            if assume_permanent_fixed_locals?
               include AssumeFixedLocalsInstanceMethods
             end
 
@@ -643,6 +643,11 @@ class Roda
               opts[:render] = render_opts.merge(:optimized_layout_method_created=>true)
             end
           end
+        end
+
+        # Whether all templates used fixed locals and do not check mtime.
+        def assume_permanent_fixed_locals?
+          render_config.assume_fixed_locals && !render_config.check_template_mtime
         end
       end
 

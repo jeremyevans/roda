@@ -75,10 +75,7 @@ class Roda
           # If using compiled methods and assuming fixed locals, optimize
           # _cached_render_each_template_method.
           def freeze
-            if render_config.assume_fixed_locals && !render_config.check_template_mtime
-              include AssumeFixedLocalsInstanceMethods
-            end
-
+            include AssumeFixedLocalsInstanceMethods if assume_permanent_fixed_locals?
             super
           end
         end
