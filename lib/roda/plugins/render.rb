@@ -38,86 +38,75 @@ class Roda
     #     end
     #   end
     #
-    # You can provide options to the plugin method:
-    #
-    #   plugin :render, engine: 'haml', views: 'admin_views'
-    #
     # = Plugin Options
     #
     # The following plugin options are supported:
     #
-    # :allowed_paths :: Set the template directories to allow.  Attempts to render paths outside
-    #                   of these directories will raise an error.  Defaults to the +:views+ option,
-    #                   if it is a directory.  For backwards compatibility, if a non-directory is
-    #                   given, it will be used as a prefix match. Roda 4 will raise if a non-directory
-    #                   is given as an allowed path and +:check_paths+ is true.
-    # :assume_fixed_locals :: Set if you are sure all templates in your application use fixed locals
-    #                         to allow for additional optimization. This is ignored unless both
-    #                         compiled methods and fixed locals are supported.
-    # :check_paths :: Can be set to false to turn off template path checking.
-    # :check_template_mtime :: Set to true to disable permanent template caching.  By default, permanent
-    #                          template caching is disabled by default if RACK_ENV is development.  When permanent
-    #                          template caching is disabled, for templates with paths in the file system, the
-    #                          modification time of the template file will be checked on every render, and if it
-    #                          has changed, a new template object will be created for the current content of the file.
-    # :engine :: The tilt engine to use for rendering, also the default file extension for
-    #            templates, defaults to 'erb'.
-    # :engine_opts :: The tilt options to use per template engine.  Keys are
-    #                 engine strings, values are hashes of template options.
-    # :escape :: Use Erubi as the ERB template engine, and enable escaping by default,
-    #            which makes <tt><%= %></tt> escape output and  <tt><%== %></tt> not escape output.
-    #            If given, sets the <tt>escape: true</tt> option for all template engines, which
-    #            can break some non-ERB template engines.  You can use a string or array of strings
-    #            as the value for this option to only set the <tt>escape: true</tt> option for those
-    #            specific template engines.
-    # :layout :: The base name of the layout file, defaults to 'layout'.  This can be provided as a hash
-    #            with the :template or :inline options.
-    # :layout_opts :: The options to use when rendering the layout, if different from the default options.
-    # :template_opts :: The tilt options used when rendering all templates. defaults to:
-    #                   <tt>{outvar: '@_out_buf', default_encoding: Encoding.default_external}</tt>.
-    # :views :: The directory holding the view files, defaults to the 'views' subdirectory of the
-    #           application's :root option (the process's working directory by default).
+    # +:allowed_paths+ :: Set the template directories to allow.  Attempts to render paths outside
+    #                     of these directories will raise an error.  Defaults to the +:views+ option,
+    #                     if it is a directory.  For backwards compatibility, if a non-directory is
+    #                     given, it will be used as a prefix match. Roda 4 will raise if a non-directory
+    #                     is given as an allowed path and +:check_paths+ is true.
+    # +:assume_fixed_locals+ :: Set if you are sure all templates in your application use fixed locals
+    #                           to allow for additional optimization. This is ignored unless both
+    #                           compiled methods and fixed locals are supported.
+    # +:check_paths+ :: Can be set to false to turn off template path checking.
+    # +:check_template_mtime+ :: Set to true to disable permanent template caching.  By default, permanent
+    #                            template caching is disabled by default if +RACK_ENV+ is +development+.
+    #                            When permanent template caching is disabled, for templates with paths in
+    #                            the file system, the modification time of the template file will be checked
+    #                            on every render, and if it has changed, a new template object will be
+    #                            created with the current content of the file.
+    # +:engine+ :: The tilt engine to use for rendering, also the default file extension for
+    #              templates, defaults to <tt>'erb'</tt>.
+    # +:engine_opts+ :: The tilt options to use per template engine.  Keys are
+    #                   engine strings, values are hashes of template options.
+    # +:escape+ :: Use Erubi as the ERB template engine, and enable escaping by default,
+    #              which makes <tt><%= %></tt> escape output and  <tt><%== %></tt> not escape output.
+    #              If given, sets the <tt>escape: true</tt> option for all template engines, which
+    #              can break some non-ERB template engines.  You can use a string or array of strings
+    #              as the value for this option to only set the <tt>escape: true</tt> option for those
+    #              specific template engines.
+    # +:layout+ :: The base name of the layout file, defaults to <tt>'layout'</tt>. This can be provided
+    #              as a hash with the +:template+ or +:inline+ options.
+    # +:layout_opts+ :: The options to use when rendering the layout, if different from the default options.
+    # +:template_opts+ :: The tilt options used when rendering all templates. defaults to:
+    #                     <tt>{outvar: '@_out_buf', default_encoding: Encoding.default_external}</tt>.
+    # +:views+ :: The directory holding the view files, defaults to the +views+ subdirectory of the
+    #             application's +:root+ option (the process's working directory by default).
     #
-    # = Render/View Method Options
+    # = +render+/+view+ Method Options
     #
-    # Most of these options can be overridden at runtime by passing options
-    # to the +view+ or +render+ methods:
-    #
-    #   view('foo', engine: 'html.erb')
-    #   render('foo', views: 'admin_views')
-    #
-    # There are additional options to +view+ and +render+ that are
-    # available at runtime:
-    #
-    # :cache :: Set to false to not cache this template, even when
-    #           caching is on by default.  Set to true to force caching for
-    #           this template, even when the default is to not permantently cache (e.g.
-    #           when using the :template_block option).
-    # :cache_key :: Explicitly set the hash key to use when caching.
-    # :content :: Only respected by +view+, provides the content to render
-    #             inside the layout, instead of rendering a template to get
-    #             the content.
-    # :inline :: Use the value given as the template code, instead of looking
-    #            for template code in a file.
-    # :locals :: Hash of local variables to make available inside the template.
-    # :path :: Use the value given as the full pathname for the file, instead
-    #          of using the :views and :engine option in combination with the
-    #          template name.
-    # :scope :: The object in which context to evaluate the template.  By
-    #           default, this is the Roda instance.
-    # :template :: Provides the name of the template to use.  This allows you
-    #              pass a single options hash to the render/view method, while
-    #              still allowing you to specify the template name.
-    # :template_block :: Pass this block when creating the underlying template,
-    #                    ignored when using :inline.  Disables caching of the
-    #                    template by default.
-    # :template_class :: Provides the template class to use, instead of using
-    #                    Tilt or <tt>Tilt[:engine]</tt>.
+    # +:cache+ :: Set to +false+ to not cache this template. Set to +true+ to force permanent caching
+    #             for this template, even when the default is to not permantently cache (e.g.
+    #             when using the +:template_block+ option).
+    # +:cache_key+ :: Explicitly set the hash key to use when caching.
+    # +:content+ :: Only respected by +view+, provides the content to render
+    #              inside the layout, instead of rendering a template to get
+    #              the content.
+    # +:inline+ :: Use the value given as the template code, instead of looking for template code in
+    #              a file. In general, it is best to avoid this option as it cannot be optimized in
+    #              the same manner as template code in a file.
+    # +:locals+ :: Hash of local variables to make available inside the template.
+    # +:path+ :: Use the value given as the full pathname for the file, instead
+    #            of using the +:views+ and +:engine+ option in combination with the
+    #            template name. When this is provided, Roda does not check the path is inside the
+    #            allowed paths, so only use this option if the path is trusted.
+    # +:scope+ :: The object in which context to evaluate the template.  By
+    #            default, this is the Roda instance.
+    # +:template+ :: Provides the name of the template to use.  This allows you
+    #                pass a single options hash to the render/view method, while
+    #                still allowing you to specify the template name.
+    # +:template_block+ :: Pass this block when creating the underlying template.
+    #                      This is ignored when using the +:inline+ option, and it
+    #                      disables caching of the template by default.
+    # +:template_class+ :: Provides the template class to use, instead of using
+    #                      Tilt or <tt>Tilt[:engine]</tt>.
     #
     # Here's an example of using these options:
     #
     #   view(inline: '<%= @foo %>')
-    #   render(path: '/path/to/template.erb')
+    #   render('foo', locals: {bar: 1})
     #
     # If you pass a hash as the first argument to +view+ or +render+, it should
     # have either +:template+, +:inline+, +:path+, or +:content+ (for +view+) as
@@ -125,7 +114,7 @@ class Roda
     #
     # = Fixed Locals in Templates
     #
-    # By default, you can pass any local variables to any templates.  A separate
+    # By default, you can pass any local variables to any template.  A separate
     # template method is compiled for each combination of locals.  This causes
     # multiple issues:
     # 
@@ -138,7 +127,7 @@ class Roda
     # * It does not support named blocks
     #
     # If you are using Tilt 2.6+, you can used fixed locals in templates, by
-    # passing the appropriate options in :template_opts.  For example, if you
+    # passing the appropriate options in +:template_opts+.  For example, if you
     # are using ERB templates, the recommended way to use the render plugin is to
     # use the +:extract_fixed_locals+ and +:default_fixed_locals+ template options:
     #
@@ -161,7 +150,7 @@ class Roda
     # or that no keywords are accepted (if you pass <tt>(**nil)</tt>).
     #
     # If you are sure your application works with all templates using fixed locals,
-    # set the :assume_fixed_locals render plugin option, which will allow the plugin
+    # set the +:assume_fixed_locals+ render plugin option, which will allow the plugin
     # to optimize cache lookup for renders with locals, and avoid duplicate compiled
     # methods for templates rendered both with and without locals.
     #
@@ -169,20 +158,19 @@ class Roda
     #
     # = Speeding Up Template Rendering
     #
-    # The render/view method calls are optimized for usage with a single symbol/string
+    # The +render+/+view+ method calls are optimized for usage with a single symbol/string
     # argument specifying the template name.  So for fastest rendering, pass only a
-    # symbol/string to render/view.  Next best optimized are template calls with a
-    # single :locals option.  Use of other options disables the compiled template
-    # method optimizations and can be significantly slower.
+    # symbol/string to +render+/+view+.  Next best optimized are template calls with a
+    # symbol/string for the template name and a single +:locals+ option.  Use of other
+    # options disables the compiled template method optimizations and can be significantly slower.
     #
-    # If you must pass a hash to render/view, either as a second argument or as the
+    # If you must pass a hash to +render+/+view+, either as a second argument or as the
     # only argument, you can speed things up by specifying a +:cache_key+ option in
-    # the hash, making sure the +:cache_key+ is unique to the template you are
-    # rendering.
+    # the hash, making sure the +:cache_key+ is unique to the template you are rendering.
     #
     # = Recommended +template_opts+
     #
-    # Here are the recommended values of :template_opts for new applications (a couple
+    # Here are the recommended values of +:template_opts+ for new applications (a couple
     # are Erubi-specific and can be ignored if you are using other templates engines):
     #
     #   plugin :render, 
@@ -192,8 +180,8 @@ class Roda
     #       freeze: true,               # Freeze string literals in templates
     #       extract_fixed_locals: true, # Support fixed locals in templates
     #       default_fixed_locals: '()', # Default to templates not supporting local variables
-    #       escape: true,               # For Erubi templates, escapes <%= by default (use <%== for unescaped
-    #       chain_appends: true,        # For Erubi templates, improves performance
+    #       escape: true,               # Erubi-specific: escapes <%= by default (use <%== for unescaped)
+    #       chain_appends: true,        # Erubi-specific: improves performance
     #       skip_compiled_encoding_detection: true, # Unless you need encodings explicitly specified
     #     }
     #
@@ -208,7 +196,7 @@ class Roda
     #
     # The reason this doesn't work is that this is not valid ERB syntax, it is Rails syntax,
     # and requires attempting to parse the <tt>some_method do</tt> Ruby code with a regular
-    # expression.  Since Roda uses ERB syntax, it does not support this.
+    # expression.  Since Roda uses standard ERB syntax, it does not support this.
     #
     # In general, these methods are used to wrap the content of the block and
     # inject the content into the output. To get similar behavior with Roda, you have
@@ -216,7 +204,7 @@ class Roda
     #
     # == Use Erubi::CaptureBlockEngine
     #
-    # Roda defaults to using Erubi for erb template rendering.  Erubi 1.13.0+ includes
+    # Tilt defaults to using Erubi for erb template rendering.  Erubi 1.13.0+ includes
     # support for an erb variant that supports blocks in <tt><%=</tt> and <tt><%==</tt>
     # tags.  To use it:
     #
@@ -236,7 +224,7 @@ class Roda
     #   <% end %>
     #
     # While this would output <tt>Some HTML</tt> into the template, it would not be able
-    # to inject content before or after the block.  However, you can use the inject_erb_plugin
+    # to inject content before or after the block.  However, you can use the inject_erb plugin
     # to handle the injection:
     #
     #   def some_method
@@ -249,9 +237,9 @@ class Roda
     # capture_erb plugin to capture content from the template block, and modify that content,
     # then use inject_erb to inject it into the template output:
     #
-    #   def some_method(&block)
+    #   def some_method(&)
     #     inject_erb "content before block"
-    #     inject_erb capture_erb(&block).upcase
+    #     inject_erb capture_erb(&).upcase
     #     inject_erb "content after block"
     #   end
     #
@@ -265,7 +253,7 @@ class Roda
     #
     #  <%= some_method{render('template_name')} %>
     #
-    # It's also possible to use an inline template:
+    # It's also possible to use an inline template (those suboptimal for performance):
     #
     #   <%= some_method do render(:inline=><<-END)
     #     Some HTML
