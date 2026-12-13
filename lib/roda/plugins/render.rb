@@ -54,15 +54,16 @@ class Roda
     # :assume_fixed_locals :: Set if you are sure all templates in your application use fixed locals
     #                         to allow for additional optimization. This is ignored unless both
     #                         compiled methods and fixed locals are supported.
-    # :cache :: nil/false to explicitly disable permanent template caching.  By default, permanent
-    #           template caching is disabled by default if RACK_ENV is development.  When permanent
-    #           template caching is disabled, for templates with paths in the file system, the
-    #           modification time of the file will be checked on every render, and if it has changed,
-    #           a new template will be created for the current content of the file.
-    # :cache_class :: A class to use as the template cache instead of the default.
     # :check_paths :: Can be set to false to turn off template path checking.
+    # :check_template_mtime :: Set to true to disable permanent template caching.  By default, permanent
+    #                          template caching is disabled by default if RACK_ENV is development.  When permanent
+    #                          template caching is disabled, for templates with paths in the file system, the
+    #                          modification time of the template file will be checked on every render, and if it
+    #                          has changed, a new template object will be created for the current content of the file.
     # :engine :: The tilt engine to use for rendering, also the default file extension for
     #            templates, defaults to 'erb'.
+    # :engine_opts :: The tilt options to use per template engine.  Keys are
+    #                 engine strings, values are hashes of template options.
     # :escape :: Use Erubi as the ERB template engine, and enable escaping by default,
     #            which makes <tt><%= %></tt> escape output and  <tt><%== %></tt> not escape output.
     #            If given, sets the <tt>escape: true</tt> option for all template engines, which
@@ -74,8 +75,6 @@ class Roda
     # :layout_opts :: The options to use when rendering the layout, if different from the default options.
     # :template_opts :: The tilt options used when rendering all templates. defaults to:
     #                   <tt>{outvar: '@_out_buf', default_encoding: Encoding.default_external}</tt>.
-    # :engine_opts :: The tilt options to use per template engine.  Keys are
-    #                 engine strings, values are hashes of template options.
     # :views :: The directory holding the view files, defaults to the 'views' subdirectory of the
     #           application's :root option (the process's working directory by default).
     #
@@ -321,8 +320,40 @@ class Roda
       # simplecov:enable
       end
 
+      PLUGIN_ARGUMENTS = %i[
+        allowed_paths
+        assume_fixed_locals
+        check_paths
+        check_template_mtime
+        engine
+        engine_opts
+        escape
+        layout
+        layout_opts
+        template_opts
+        views
+        explicit_cache
+        cache
+        cache_class
+      ].freeze
+      private_constant :PLUGIN_ARGUMENTS
+
       # Setup default rendering options.  See Render for details.
       def self.configure(app, opts=OPTS)
+        RodaPlugins.check_supported_opts("the render plugin", opts, PLUGIN_ARGUMENTS)
+
+        if opts.has_key?(:cache)
+          RodaPlugins.warn("Roda 4 will drop support for the :cache render option, set check_template_mtime option to true instead", uplevel: 1)
+        end
+
+        if opts.has_key?(:cache_class)
+          RodaPlugins.warn("Roda 4 will drop support for the :cache_class render option", uplevel: 1)
+        end
+
+        if opts.has_key?(:explicit_cache)
+          RodaPlugins.warn("Roda 4 will drop support for the :explicit_cache render option, set :check_template_mtime option to true instead", uplevel: 1)
+        end
+
         if app.render_opts
           orig_cache = app.render_opts[:cache]
           orig_method_cache = app.render_opts[:template_method_cache]
@@ -349,6 +380,7 @@ class Roda
         opts[:assume_fixed_locals] &&= FIXED_LOCALS_COMPILED_METHOD_SUPPORT
 
         unless opts.has_key?(:check_template_mtime)
+          # RODA4: Remove conditional, always set ENV['RACK_ENV'] == 'development' if :check_template_mtime not given
           opts[:check_template_mtime] = if opts[:cache] == false || opts[:explicit_cache]
             true
           else

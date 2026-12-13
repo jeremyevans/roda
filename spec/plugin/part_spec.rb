@@ -57,11 +57,11 @@ describe "part plugin" do
     [true, false].each do |cache_plugin_option|
       multiplier = cache_plugin_option ? 1 : 2
 
-      it "support fixed locals in layout templates with plugin option :cache=>#{cache_plugin_option}" do
+      it "support fixed locals in layout templates with plugin option check_template_mtime: #{!cache_plugin_option}" do
         template = "comp_test"
 
         app(:bare) do
-          plugin :render, :views=>'spec/views/fixed', :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
+          plugin :render, :views=>'spec/views/fixed', :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
           plugin :part
           route do |_|
             part("layout", title: "Home"){part(template)}
@@ -84,11 +84,11 @@ describe "part plugin" do
         app::RodaCompiledTemplates.private_instance_methods.length.must_equal(multiplier * 2)
       end
 
-      it "support fixed locals in render templates with plugin option :cache=>#{cache_plugin_option}" do
+      it "support fixed locals in render templates with plugin option check_template_mtime: #{!cache_plugin_option}" do
         template = "local_test"
 
         app(:bare) do
-          plugin :render, :views=>'spec/views/fixed', :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
+          plugin :render, :views=>'spec/views/fixed', :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
           plugin :part
           route do |_|
             part(template, title: 'ct')
@@ -108,11 +108,11 @@ describe "part plugin" do
 
       [true, false].each do |assume_fixed_locals_option|
         [true, false].each do |freeze_app|
-          it "caches expectedly for cache: #{cache_plugin_option}, assume_fixed_locals: #{assume_fixed_locals_option} options when #{'not ' unless freeze_app}freezing app" do
+          it "caches expectedly for check_template_mtime: #{!cache_plugin_option}, assume_fixed_locals: #{assume_fixed_locals_option} options when #{'not ' unless freeze_app}freezing app" do
             template = "opt_local_test"
 
             app(:bare) do
-              plugin :render, :views=>'spec/views/fixed', :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}, :assume_fixed_locals=>assume_fixed_locals_option, :layout=>false
+              plugin :render, :views=>'spec/views/fixed', :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}, :assume_fixed_locals=>assume_fixed_locals_option, :layout=>false
               plugin :part
               route do |r|
                 r.is 'a' do

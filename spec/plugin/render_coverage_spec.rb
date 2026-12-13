@@ -63,7 +63,7 @@ describe "render_coverage plugin" do
   {
     [] => "should store files in specified directory",
     [:scope_class_and_fixed_locals] => "should handle using of :scope_class and fixed_locals",
-    [{:cache=>false}] => "should handle cache: false render plugin option",
+    [{:check_template_mtime=>true}] => "should handle check_template_mtime: true render plugin option",
     [{:views=>'./spec/views', :allowed_paths=>%w'./spec/views/about'}, {}, 'about/'] => "should strip paths based on render plugin :allowed_paths option",
     [{:views=>'./spec/views'}, {:strip_paths=>%w'./spec/views/about'}, 'about/'] => "should strip paths based on render_coverage plugin :strip_paths option"
 

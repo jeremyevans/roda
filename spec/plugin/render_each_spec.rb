@@ -10,9 +10,9 @@ rescue LoadError
 else
 describe "render_each plugin" do 
   [true, false].each do |cache|
-    it "calls render with each argument, returning joined string with all results in cache: #{cache} mode" do
+    it "calls render with each argument, returning joined string with all results in check_template_mtime: #{!cache} mode" do
       app(:bare) do
-        plugin :render, :views=>'spec/views', :engine=>'str', :cache=>cache
+        plugin :render, :views=>'spec/views', :engine=>'str', :check_template_mtime=>!cache
         plugin :render_each
 
         o = Object.new
@@ -97,9 +97,9 @@ describe "render_each plugin" do
       end
     end
 
-    it "bases local name on basename of template in cache: #{cache} mode" do
+    it "bases local name on basename of template in check_template_mtime: #{!cache} mode" do
       app(:bare) do
-        plugin :render, :views=>'spec', :engine=>'str', :cache=>cache
+        plugin :render, :views=>'spec', :engine=>'str', :check_template_mtime=>!cache
         plugin :render_each
 
         route do |r|
@@ -115,9 +115,9 @@ describe "render_each plugin" do
     end
 
     if Roda::RodaPlugins::Render::COMPILED_METHOD_SUPPORT
-      it "calls render with each argument, handling template engines that don't support compilation in cache: #{cache} mode" do
+      it "calls render with each argument, handling template engines that don't support compilation in check_template_mtime: #{!cache} mode" do
         app(:bare) do
-          plugin :render, :views=>'spec/views', :engine=>'rdoc', :cache=>cache
+          plugin :render, :views=>'spec/views', :engine=>'rdoc', :check_template_mtime=>!cache
           plugin :render_each
 
           route do |r|
@@ -142,11 +142,11 @@ describe "render_each plugin" do
     [true, false].each do |cache_plugin_option|
       multiplier = cache_plugin_option ? 1 : 2
 
-      it "support fixed locals in layout templates with plugin option :cache=>#{cache_plugin_option}" do
+      it "support fixed locals in layout templates with plugin option check_template_mtime: #{!cache_plugin_option}" do
         template = "comp_each_test"
 
         app(:bare) do
-          plugin :render, :views=>'spec/views/fixed', :layout_opts=>{:locals=>{:title=>"Home"}}, :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
+          plugin :render, :views=>'spec/views/fixed', :layout_opts=>{:locals=>{:title=>"Home"}}, :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
           plugin :render_each
           route do |_|
             render_each([1], template)
@@ -164,11 +164,11 @@ describe "render_each plugin" do
         app::RodaCompiledTemplates.private_instance_methods.length.must_equal multiplier
       end
 
-      it "support fixed locals in render templates with plugin option :cache=>#{cache_plugin_option}" do
+      it "support fixed locals in render templates with plugin option check_template_mtime: #{!cache_plugin_option}" do
         template = "local_test"
 
         app(:bare) do
-          plugin :render, :views=>'spec/views/fixed', :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
+          plugin :render, :views=>'spec/views/fixed', :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
           plugin :render_each
           route do |_|
             render_each([1], template, locals: {title: 'ct'})
@@ -188,11 +188,11 @@ describe "render_each plugin" do
 
       [true, false].each do |assume_fixed_locals_option|
         [true, false].each do |freeze_app|
-          it "caches expectedly for cache: #{cache_plugin_option}, assume_fixed_locals: #{assume_fixed_locals_option} options, with #{'un' unless freeze_app}frozen app" do
+          it "caches expectedly for check_template_mtime: #{!cache_plugin_option}, assume_fixed_locals: #{assume_fixed_locals_option} options, with #{'un' unless freeze_app}frozen app" do
             template = "opt_local_test"
 
             app(:bare) do
-              plugin :render, :views=>'spec/views/fixed', :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}, :assume_fixed_locals=>assume_fixed_locals_option, :layout=>false
+              plugin :render, :views=>'spec/views/fixed', :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}, :assume_fixed_locals=>assume_fixed_locals_option, :layout=>false
               plugin :render_each
               route do |r|
                 r.is 'a' do

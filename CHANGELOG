@@ -1,5 +1,9 @@
 === master
 
+* Deprecate the :cache, :cache_class, and :explicit_cache render plugin options (jeremyevans)
+
+* Check supported options passed to the render plugin (jeremyevans)
+
 * Deprecate the request_aref plugin (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for render_locals plugin (jeremyevans)

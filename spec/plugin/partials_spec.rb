@@ -51,9 +51,9 @@ rescue LoadError
 else
 describe "each_partial method in partials plugin" do 
   [true, false].each do |cache|
-    it "calls render with each argument, returning joined string with all results in cache: #{cache} mode" do
+    it "calls render with each argument, returning joined string with all results in check_template_mtime: #{!cache} mode" do
       app(:bare) do
-        plugin :render, :views=>'spec/views', :engine=>'str', :cache=>cache
+        plugin :render, :views=>'spec/views', :engine=>'str', :check_template_mtime=>!cache
         plugin :partials
 
         o = Object.new
@@ -101,9 +101,9 @@ describe "each_partial method in partials plugin" do
       end
     end
 
-    it "bases local name on basename of template in cache: #{cache} mode" do
+    it "bases local name on basename of template in check_template_mtime: #{!cache} mode" do
       app(:bare) do
-        plugin :render, :views=>'spec', :engine=>'str', :cache=>cache
+        plugin :render, :views=>'spec', :engine=>'str', :check_template_mtime=>!cache
         plugin :partials
 
         route do |r|

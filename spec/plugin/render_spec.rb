@@ -90,7 +90,7 @@ describe "render plugin" do
     File.write(dependent_file, '')
 
     app(:bare) do
-      plugin :render, :views=>"./spec", :cache=>false
+      plugin :render, :views=>"./spec", :check_template_mtime=>true
 
       route do |r|
         @a = 'a'
@@ -108,8 +108,15 @@ describe "render plugin" do
 
   [{:cache=>false}, {:explicit_cache=>true}, {:check_template_mtime=>true}].each do |cache_plugin_opts|
     it "checks mtime if #{cache_plugin_opts} plugin option is used" do
+      spec = self
       app(:bare) do
-        plugin :render, {:views=>"./spec"}.merge!(cache_plugin_opts)
+        if cache_plugin_opts[:check_template_mtime]
+          plugin :render, {:views=>"./spec"}.merge!(cache_plugin_opts)
+        else
+          spec.deprecated do
+            plugin :render, {:views=>"./spec"}.merge!(cache_plugin_opts)
+          end
+        end
 
         route do |r|
           @a = 'a'
@@ -140,7 +147,7 @@ describe "render plugin" do
 
   it "does not update mtime if there was an error rebuilding the template" do
     app(:bare) do
-      plugin :render, :views=>"./spec", :cache=>false
+      plugin :render, :views=>"./spec", :check_template_mtime=>true
 
       route do |r|
         @a = 'a'
@@ -164,7 +171,7 @@ describe "render plugin" do
 
   it "does not check mtime if :cache render option is used" do
     app(:bare) do
-      plugin :render, :views=>"./spec", :cache=>false
+      plugin :render, :views=>"./spec", :check_template_mtime=>true
 
       route do |r|
         @a = 'a'
@@ -339,7 +346,7 @@ describe "render plugin" do
   if Roda::RodaPlugins::Render::COMPILED_METHOD_SUPPORT
     [true, false].each do |cache_plugin_option|
       multiplier = cache_plugin_option ? 1 : 2
-      it "does not cache template renders when using a template library that doesn't support it with plugin option :cache=>#{cache_plugin_option}" do
+      it "does not cache template renders when using a template library that doesn't support it with plugin option check_template_mtime: #{!cache_plugin_option}" do
         begin
           require 'tilt/rdoc'
         rescue
@@ -347,7 +354,7 @@ describe "render plugin" do
         end
 
         app(:bare) do
-          plugin :render, :views=>'spec/views', :engine=>'rdoc', :cache=>cache_plugin_option
+          plugin :render, :views=>'spec/views', :engine=>'rdoc', :check_template_mtime=>!cache_plugin_option
           route do |_|
             render('a')
           end
@@ -363,9 +370,9 @@ describe "render plugin" do
         app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
       end
 
-      it "raises an exception and does not cache if trying to render a directory with :cache=>#{cache_plugin_option}" do
+      it "raises an exception and does not cache if trying to render a directory with check_template_mtime: #{!cache_plugin_option}" do
         app(:bare) do
-          plugin :render, :views=>'spec', :cache=>cache_plugin_option
+          plugin :render, :views=>'spec', :check_template_mtime=>!cache_plugin_option
           route do |_|
             render('views')
           end
@@ -377,9 +384,9 @@ describe "render plugin" do
       end
 
       ['comp_test', :comp_test].each do |template|
-        it "does not cache template renders when given a hash with #{template.class} value with plugin option :cache=>#{cache_plugin_option}" do
+        it "does not cache template renders when given a hash with #{template.class} value with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
-            plugin :render, :views=>'spec/views', :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :check_template_mtime=>!cache_plugin_option
             route do |_|
               render(:template=>template)
             end
@@ -395,9 +402,9 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
         end
 
-        it "caches template renders when given a #{template.class} with plugin option :cache=>#{cache_plugin_option}" do
+        it "caches template renders when given a #{template.class} with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
-            plugin :render, :views=>'spec/views', :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :check_template_mtime=>!cache_plugin_option
             route do |_|
               render(template)
             end
@@ -413,9 +420,9 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal multiplier
         end
 
-        it "does not share compiled templates module with superclass with plugin option :cache=>#{cache_plugin_option}" do
+        it "does not share compiled templates module with superclass with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
-            plugin :render, :views=>'spec/views', :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :check_template_mtime=>!cache_plugin_option
             route do |_|
               render(template)
             end
@@ -436,9 +443,9 @@ describe "render plugin" do
           orig_app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
         end
 
-        it "does not cache template renders when there is no template method cache with plugin option :cache=>#{cache_plugin_option}" do
+        it "does not cache template renders when there is no template method cache with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
-            plugin :render, :views=>'spec/views', :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :check_template_mtime=>!cache_plugin_option
             route do |_|
               render(template)
             end
@@ -452,9 +459,9 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
         end
 
-        it "does not cache template renders with locals when there is no template method cache with plugin option :cache=>#{cache_plugin_option}" do
+        it "does not cache template renders with locals when there is no template method cache with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
-            plugin :render, :views=>'spec/views', :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :check_template_mtime=>!cache_plugin_option
             route do |_|
               render(template, :locals => {:a=>1})
             end
@@ -468,11 +475,11 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
         end
 
-        it "does not cache template views or layout when given a hash with #{template.class} value with plugin option :cache=>#{cache_plugin_option}" do
+        it "does not cache template views or layout when given a hash with #{template.class} value with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
             layout = template.to_s.sub('test', 'layout')
             layout = layout.to_sym if template.is_a?(Symbol)
-            plugin :render, :views=>'spec/views', :layout=>layout, :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :layout=>layout, :check_template_mtime=>!cache_plugin_option
             route do |_|
               view(:template=>template)
             end
@@ -492,11 +499,11 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
         end
 
-        it "caches template views with layout when given a #{template.class} with plugin option :cache=>#{cache_plugin_option}" do
+        it "caches template views with layout when given a #{template.class} with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
             layout = template.to_s.sub('test', 'layout')
             layout = layout.to_sym if template.is_a?(Symbol)
-            plugin :render, :views=>'spec/views', :layout=>layout, :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :layout=>layout, :check_template_mtime=>!cache_plugin_option
             route do |_|
               view(template)
             end
@@ -516,11 +523,11 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal(2*multiplier)
         end
 
-        it "caches layout template automatically when freezeing when given a #{template.class} with plugin option :cache=>#{cache_plugin_option}" do
+        it "caches layout template automatically when freezeing when given a #{template.class} with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
             layout = template.to_s.sub('test', 'layout')
             layout = layout.to_sym if template.is_a?(Symbol)
-            plugin :render, :views=>'spec/views', :layout=>layout, :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :layout=>layout, :check_template_mtime=>!cache_plugin_option
             route do |_|
               view(template)
             end
@@ -545,9 +552,9 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal(2*multiplier)
         end
 
-        it "caches template views with inline layout when given a #{template.class} with plugin option :cache=>#{cache_plugin_option}" do
+        it "caches template views with inline layout when given a #{template.class} with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
-            plugin :render, :views=>'spec/views', :layout=>{:inline=>"a<%= yield %>b"}, :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :layout=>{:inline=>"a<%= yield %>b"}, :check_template_mtime=>!cache_plugin_option
             route do |_|
               view(template)
             end
@@ -567,11 +574,11 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal(multiplier)
         end
 
-        it "caches template views with inline layout when given a #{template.class} with explicitly not caching layout when using plugin option :cache=>#{cache_plugin_option}" do
+        it "caches template views with inline layout when given a #{template.class} with explicitly not caching layout when using plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
             layout = template.to_s.sub('test', 'layout')
             layout = layout.to_sym if template.is_a?(Symbol)
-            plugin :render, :views=>'spec/views', :layout=>layout, :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :layout=>layout, :check_template_mtime=>!cache_plugin_option
             route do |_|
               view(template)
             end
@@ -586,9 +593,9 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal(multiplier)
         end
 
-        it "caches template views without layout when additional layout options given when given a #{template.class} with plugin option :cache=>#{cache_plugin_option}" do
+        it "caches template views without layout when additional layout options given when given a #{template.class} with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
-            plugin :render, :views=>'spec/views', :layout=>nil, :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :layout=>nil, :check_template_mtime=>!cache_plugin_option
             route do |_|
               view(template)
             end
@@ -608,9 +615,9 @@ describe "render plugin" do
           app::RodaCompiledTemplates.private_instance_methods.length.must_equal multiplier
         end
 
-        it "caches template views without layout when additional layout options given when given a #{template.class} with plugin option :cache=>#{cache_plugin_option}" do
+        it "caches template views without layout when additional layout options given when given a #{template.class} with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
-            plugin :render, :views=>'spec/views', :layout_opts=>{:locals=>{:title=>"Home"}}, :cache=>cache_plugin_option
+            plugin :render, :views=>'spec/views', :layout_opts=>{:locals=>{:title=>"Home"}}, :check_template_mtime=>!cache_plugin_option
             route do |_|
               view(template)
             end
@@ -637,11 +644,11 @@ describe "render plugin" do
     [true, false].each do |cache_plugin_option|
       multiplier = cache_plugin_option ? 1 : 2
 
-      it "support fixed locals in layout templates with plugin option :cache=>#{cache_plugin_option}" do
+      it "support fixed locals in layout templates with plugin option check_template_mtime: #{!cache_plugin_option}" do
         template = "comp_test"
 
         app(:bare) do
-          plugin :render, :views=>'spec/views/fixed', :layout_opts=>{:locals=>{:title=>"Home"}}, :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
+          plugin :render, :views=>'spec/views/fixed', :layout_opts=>{:locals=>{:title=>"Home"}}, :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
           route do |_|
             view(template)
           end
@@ -661,11 +668,11 @@ describe "render plugin" do
         app::RodaCompiledTemplates.private_instance_methods.length.must_equal multiplier
       end
 
-      it "support fixed locals in render templates with plugin option :cache=>#{cache_plugin_option}" do
+      it "support fixed locals in render templates with plugin option check_template_mtime: #{!cache_plugin_option}" do
         template = "local_test"
 
         app(:bare) do
-          plugin :render, :views=>'spec/views/fixed', :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
+          plugin :render, :views=>'spec/views/fixed', :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}
           route do |_|
             render(template, locals: {title: 'ct'})
           end
@@ -684,11 +691,11 @@ describe "render plugin" do
 
       [true, false].each do |assume_fixed_locals_option|
         [true, false].each do |freeze_app|
-          it "caches expectedly for cache: #{cache_plugin_option}, assume_fixed_locals: #{assume_fixed_locals_option} options" do
+          it "caches expectedly for cache: #{!cache_plugin_option}, assume_fixed_locals: #{assume_fixed_locals_option} options" do
             template = "opt_local_test"
 
             app(:bare) do
-              plugin :render, :views=>'spec/views/fixed', :cache=>cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}, :assume_fixed_locals=>assume_fixed_locals_option, :layout=>false
+              plugin :render, :views=>'spec/views/fixed', :check_template_mtime=>!cache_plugin_option, :template_opts=>{:extract_fixed_locals=>true}, :assume_fixed_locals=>assume_fixed_locals_option, :layout=>false
               route do |r|
                 r.is 'a' do
                   render(template)
@@ -872,27 +879,7 @@ describe "render plugin" do
     app.render_opts[:check_template_mtime].must_equal false
   end
 
-  it "Support :cache=>false plugin option to disable template caching by default, except :cache=>true method option is given" do
-    app(:bare) do
-      plugin :render, :views=>"./spec/views", :cache=>false
-
-      route do |r|
-        @a = 'a'
-        r.is('a'){render('iv', :cache=>false, :cache_key=>:a)}
-        r.is('b'){render('iv', :cache=>true, :cache_key=>:a)}
-        render('iv', :cache_key=>:a)
-      end
-    end
-
-    body('/a').strip.must_equal "a"
-    app.render_opts[:cache][:a].must_be_nil
-    body('/b').strip.must_equal "a"
-    app.render_opts[:cache][:a].wont_be_nil
-    body('/c').strip.must_equal "a"
-    app.render_opts[:cache][:a].wont_be_nil
-  end
-
-  it "Support :cache=>false option to disable template caching" do
+  it "Support cache: false render option to disable template caching" do
     app(:bare) do
       plugin :render, :views=>"./spec/views"
 
@@ -909,7 +896,7 @@ describe "render plugin" do
     app.render_opts[:cache][File.expand_path('spec/views/iv.erb')].wont_be_nil
   end
 
-  it "Support :cache=>false option to disable template caching even when :cache_key is given" do
+  it "Support cache: false render option to disable template caching even when :cache_key is given" do
     app(:bare) do
       plugin :render, :views=>"./spec/views"
 
@@ -929,9 +916,9 @@ describe "render plugin" do
   [{}, {:cache=>true}].each do |cache_val_opts|
     [{}, {:cache_key=>:foo}].each do |cache_key_opts|
       cache_opts = cache_key_opts.merge(cache_val_opts)
-      it "Support :explicit_cache plugin option with #{cache_opts} render option" do
+      it "Support :check_template_mtime plugin option with #{cache_opts} render option" do
         app(:bare) do
-          plugin :render, :views=>"./spec/views", :explicit_cache=>true
+          plugin :render, :views=>"./spec/views", :check_template_mtime=>true
 
           route do |r|
             @a = 'a'
@@ -947,7 +934,7 @@ describe "render plugin" do
     end
   end
 
-  it "Support :cache=>true option to enable template caching when :template_block is used" do
+  it "Support :cache=>true render option to enable template caching when :template_block is used" do
     c = Class.new do 
       def initialize(path, *, &block)
         @path = path
@@ -1007,10 +994,10 @@ describe "render plugin" do
 
   it "should dup render_opts when subclassing" do
     c = Class.new(Roda)
-    c.plugin :render, :foo=>:bar
+    c.plugin :render, :engine=>'foo'
     sc = Class.new(c)
     c.render_opts.wont_be_same_as(sc.render_opts)
-    c.render_opts[:foo].must_equal :bar
+    c.render_opts[:engine].must_equal 'foo'
   end
 
   it "should use a copy of superclass's cache when subclassing" do
@@ -1033,7 +1020,7 @@ describe "render plugin" do
     c.render_opts[:cache].must_be_same_as cache
     c.render_opts[:check_template_mtime].must_equal false
 
-    c.plugin :render, :cache=>false
+    c.plugin :render, :check_template_mtime=>true
     c.render_opts[:cache].must_be_same_as cache
     c.render_opts[:check_template_mtime].must_equal true
     c.plugin :render
@@ -1050,7 +1037,7 @@ describe "render plugin" do
 
   it "should not use cache by default in subclass if not caching by default in superclass" do
     app(:bare) do
-      plugin :render, :views=>"./spec/views", :cache=>false
+      plugin :render, :views=>"./spec/views", :check_template_mtime=>true
       
       route do |r|
         view(:inline=>"Hello <%= name %>", :cache_key=>:a, :locals=>{:name => "Agent Smith"}, :layout=>nil)
@@ -1140,7 +1127,7 @@ describe "render plugin" do
     req("/c")
   end
 
-  it "with a cache_class set" do
+  deprecated "with a :cache_class render plugin option" do
     app(:bare) do
       test_cache = Class.new(Roda::RodaCache) do
         def [](key)

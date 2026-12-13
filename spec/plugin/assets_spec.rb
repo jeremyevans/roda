@@ -806,7 +806,7 @@ END
       File.open(File.join(assets_dir, 'css/importdep.str'), 'wb'){|f| f.write('body{color: blue;}')}
       app.plugin :assets, :css=>['import.str'],
         :dependencies=>{File.join(assets_dir, 'css/import.str')=>File.join(assets_dir, 'css/importdep.str')}
-      app.plugin :render, :cache=>false
+      app.plugin :render, :check_template_mtime=>true
       3.times do
         body('/assets/css/import.str').must_include('color: blue;')
       end
