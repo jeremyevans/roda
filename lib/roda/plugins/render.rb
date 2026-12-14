@@ -283,6 +283,7 @@ class Roda
       NO_CACHE = {:cache=>false}.freeze
       COMPILED_METHOD_SUPPORT = RUBY_VERSION >= '2.3' && tilt_compiled_method_support && ENV['RODA_RENDER_COMPILED_METHOD_SUPPORT'] != 'no'
       FIXED_LOCALS_COMPILED_METHOD_SUPPORT = COMPILED_METHOD_SUPPORT && Tilt::Template.method_defined?(:fixed_locals?)
+      # RODA4: Assume Tilt supports compiled methods and fixed locals and has arity -2
 
       if FIXED_LOCALS_COMPILED_METHOD_SUPPORT
         def self.tilt_template_fixed_locals?(template)
@@ -409,13 +410,13 @@ class Roda
         end
         opts[:layout_opts].freeze
 
-        template_opts = opts[:template_opts] = (opts[:template_opts] || {}).dup
+        template_opts = opts[:template_opts] = (opts[:template_opts] || OPTS).dup
         template_opts[:outvar] ||= '@_out_buf'
         unless template_opts.has_key?(:default_encoding)
           template_opts[:default_encoding] = Encoding.default_external
         end
 
-        engine_opts = opts[:engine_opts] = (opts[:engine_opts] || {}).dup
+        engine_opts = opts[:engine_opts] = (opts[:engine_opts] || OPTS).dup
         engine_opts.to_a.each do |k,v|
           engine_opts[k] = v.dup.freeze
         end
@@ -426,7 +427,7 @@ class Roda
           case escape
           when String, Array
             Array(escape).each do |engine|
-              engine_opts[engine] = (engine_opts[engine] || {}).merge(:escape => true).freeze
+              engine_opts[engine] = (engine_opts[engine] || OPTS).merge(:escape => true).freeze
             end
           else
             template_opts[:escape] = true
@@ -457,7 +458,7 @@ class Roda
         end
 
         # If the template file exists and the modification time has
-        # changed, rebuild the template file, then call render on it.
+        # changed, rebuild the template object. Then call render on the template object.
         def render(*args, &block)
           res = nil
           modified = false
@@ -480,7 +481,7 @@ class Roda
         end
 
         # If the template file has been updated, return true and update
-        # the template object and the modification time. Other return false.
+        # the template object and the modification time. Otherwise return false.
         def if_modified
           begin
             mtime = template_last_modified
@@ -608,7 +609,7 @@ class Roda
           end
           opts[:cache] = opts[:cache].dup
           opts.freeze
-          subclass.opts[:render_config] = Config.new(*opts.values_at(*Config.members)).freeze
+          subclass.send(:_setup_render_config)
         end
 
         RodaPlugins.opt_attr_reader(self, :render, name: :render_opts)
@@ -738,7 +739,8 @@ class Roda
           # of the template render if the optimized path is used, or nil if the optimized
           # path is not used and the long method needs to be used.
           def _optimized_render_method_for_locals(template, locals)
-            render_config = self.class.render_config
+            klass = self.class
+            render_config = klass.render_config
             return unless method_cache = render_config.template_method_cache
 
             case template
@@ -776,10 +778,10 @@ class Roda
 
               method_cache[method_cache_key] = case template_obj
               when Render::TemplateMtimeWrapper
-                template_obj.define_compiled_method_cache_value(self.class, method_name, locals_keys)
+                template_obj.define_compiled_method_cache_value(klass, method_name, locals_keys)
               else
                 begin
-                  unbound_method = Render.tilt_template_compiled_method(template_obj, locals_keys, self.class)
+                  unbound_method = Render.tilt_template_compiled_method(template_obj, locals_keys, klass)
                 rescue ::NotImplementedError
                   false
                 else
@@ -847,11 +849,11 @@ class Roda
           parse_template_opts(template, opts)
         end
 
-        # Private alias for render.  Should be used by other plugins when they want to render a template
-        # without a layout, as plugins can override render to use a layout.
+        # Alias for render for backwards compatibility for external extensions. Not recommended for new use.
         alias render_template render
+        # RODA4: Switch render_template calls to render 
 
-        # If caching templates, attempt to retrieve the template from the cache.  Otherwise, just yield
+        # If caching templates, attempt to retrieve the template from the cache.  Otherwise, yield
         # to get the template.
         def cached_template(opts, &block)
           if key = opts[:cache_key]
@@ -865,16 +867,17 @@ class Roda
           end
         end
 
-        # Given the template name and options, set the template class, template path/content,
-        # template block, and locals to use for the render in the passed options.
+        # Given the template name and options, set the template class, path/content,
+        # block, and locals to use for the render in the passed options.
         def find_template(opts)
-          render_config = self.class.render_config
+          klass = self.class
+          render_config = klass.render_config
           engine_override = opts[:engine]
           engine = opts[:engine] ||= render_config.engine
           if content = opts[:inline]
             path = opts[:path] = content
             template_class = opts[:template_class] ||= ::Tilt[engine]
-            opts[:template_block] = self.class.inline_template_block(content)
+            opts[:template_block] = klass.inline_template_block(content)
           else
             opts[:views] ||= render_config.views
             path = opts[:path] ||= template_path(opts)
@@ -932,7 +935,8 @@ class Roda
           end
           cached_template(opts) do
             opts = found_template_opts || find_template(opts)
-            render_config = self.class.render_config
+            klass = self.class
+            render_config = klass.render_config
             template_opts = render_config.template_opts
             if engine_opts = render_config.engine_opts[opts[:engine]]
               template_opts = template_opts.merge(engine_opts)
@@ -948,24 +952,24 @@ class Roda
                !opts[:inline]
 
             if render_config.check_template_mtime && !opts[:template_block] && !cache
-              template = TemplateMtimeWrapper.new(self.class, opts, template_opts)
+              template = TemplateMtimeWrapper.new(klass, opts, template_opts)
 
               if define_compiled_method
-                method_name = :"_roda_template_#{self.class.object_id}_#{method_cache_key}"
-                method_cache[method_cache_key] = template.define_compiled_method_cache_value(self.class, method_name)
+                method_name = :"_roda_template_#{klass.object_id}_#{method_cache_key}"
+                method_cache[method_cache_key] = template.define_compiled_method_cache_value(klass, method_name)
               end
             else
-              template = self.class.create_template(opts, template_opts)
+              template = klass.create_template(opts, template_opts)
 
               if define_compiled_method && cache != false
                 begin
-                  unbound_method = Render.tilt_template_compiled_method(template, EMPTY_ARRAY, self.class)
+                  unbound_method = Render.tilt_template_compiled_method(template, EMPTY_ARRAY, klass)
                 rescue ::NotImplementedError
                   method_cache[method_cache_key] = false
                 else
-                  method_name = :"_roda_template_#{self.class.object_id}_#{method_cache_key}"
-                  self.class::RodaCompiledTemplates.send(:define_method, method_name, unbound_method)
-                  self.class::RodaCompiledTemplates.send(:private, method_name)
+                  method_name = :"_roda_template_#{klass.object_id}_#{method_cache_key}"
+                  klass::RodaCompiledTemplates.send(:define_method, method_name, unbound_method)
+                  klass::RodaCompiledTemplates.send(:private, method_name)
                   method_cache[method_cache_key] = [method_name, Render.tilt_template_fixed_locals?(template)].freeze
                 end
               end
@@ -983,9 +987,10 @@ class Roda
         # The template path for the given options.
         def template_path(opts)
           path = "#{opts[:views]}/#{template_name(opts)}.#{opts[:engine]}"
-          render_config = self.class.render_config
+          klass = self.class
+          render_config = klass.render_config
           if opts.fetch(:check_paths){render_config.check_paths}
-            full_path = self.class.expand_path(path)
+            full_path = klass.expand_path(path)
             unless render_config.allowed_paths.any?{|f| full_path.start_with?(f)}
               raise RodaError, "attempt to render path not in allowed_paths: #{full_path} (allowed: #{render_config.allowed_paths.join(', ')})"
             end
