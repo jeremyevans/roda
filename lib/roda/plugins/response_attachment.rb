@@ -7,9 +7,9 @@ class Roda
   module RodaPlugins
     # The attachment plugin adds a response.attachment method.
     # When called with no filename, +attachment+ sets the Content-Disposition
-    # to attachment.  When called with a filename,+attachment+ sets the Content-Disposition
-    # to attachment with the appropriate filename parameter, and if the filename
-    # extension is recognized, this also sets the Content-Type to the appropriate
+    # to +attachment+.  When called with a filename, +attachment+ sets the Content-Disposition
+    # to +attachment+ with the appropriate filename parameter, and if the filename
+    # extension is recognized, this also sets the <tt>Content-Type</tt> header to the appropriate
     # MIME type if not already set.
     #
     #   # set Content-Disposition to 'attachment'
@@ -73,7 +73,7 @@ class Roda
                 "%%%X" % c.ord
               end
 
-              encoded_params = "; filename*=#{encoding.to_s}''#{encoded_filename}"
+              encoded_params = "; filename*=#{encoding}''#{encoded_filename}"
             end
 
             unless @headers[RodaResponseHeaders::CONTENT_TYPE]
