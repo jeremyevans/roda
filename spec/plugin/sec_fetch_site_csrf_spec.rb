@@ -89,7 +89,7 @@ describe "sec_fetch_site_csrf plugin" do
     body("REQUEST_METHOD"=>'POST').must_equal '/2'
   end
 
-  it "allows plugin block to integrate with route_block_args plugin" do
+  deprecated "allows plugin block to integrate with route_block_args plugin" do
     app(:bare) do
       plugin :route_block_args do
         [request, request.path, response]

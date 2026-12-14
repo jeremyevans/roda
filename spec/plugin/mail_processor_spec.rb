@@ -401,7 +401,7 @@ describe "mail_processor plugin" do
     check{app.process_mail(new_mail{|m| m.body "> Found baz\nFound quux"})}.must_equal [:f2, 'quux', "Found quux"]
   end
 
-  it "works with route_block_args plugin" do
+  deprecated "works with route_block_args plugin" do
     @processed = processed = []
     app(:bare) do
       plugin :mail_processor

@@ -253,7 +253,7 @@ describe "middleware plugin" do
     body.must_equal 'bazbar'
   end
 
-  it "works with the route_block_args block when loaded before" do
+  deprecated "works with the route_block_args block when loaded before" do
     app(:bare) do
       plugin :middleware
       plugin :route_block_args do
@@ -277,7 +277,7 @@ describe "middleware plugin" do
     body('/x').must_equal 'b'
   end
 
-  it "works with the route_block_args block when loaded after" do
+  deprecated "works with the route_block_args block when loaded after" do
     app(:bare) do
       plugin :route_block_args do
         [request.path, response]

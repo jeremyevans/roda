@@ -245,7 +245,7 @@ describe "multi_route plugin" do
     body('/bar/bar').must_equal 'bbb'
   end
 
-  it "supports route_block_args plugin" do
+  deprecated "supports route_block_args plugin" do
     app(:bare) do
       plugin :route_block_args do
         [request.path, request]

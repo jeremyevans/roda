@@ -168,7 +168,7 @@ describe "static_routing plugin" do
     end
   end
 
-  it 'works with route_block_args plugin' do
+  deprecated 'works with route_block_args plugin' do
     app(:bare) do 
       plugin :static_routing
       plugin :route_block_args do

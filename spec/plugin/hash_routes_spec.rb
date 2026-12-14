@@ -209,7 +209,7 @@ describe "hash_routes plugin - hash_routes DSL" do
 end
 
 describe "hash_routes plugin" do 
-  it "should work with route_block_args" do
+  deprecated "should work with route_block_args" do
     app(:bare) do
       plugin :hash_routes
       plugin :route_block_args do
@@ -240,7 +240,7 @@ describe "hash_routes plugin" do
     body('/a/b/').must_equal 'a'
   end
 
-  it "should have r.hash_routes dispatch to both hash_paths and hash_branches with route_block_args" do
+  deprecated "should have r.hash_routes dispatch to both hash_paths and hash_branches with route_block_args" do
     app(:bare) do
       plugin :hash_routes
       plugin :route_block_args do

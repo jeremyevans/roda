@@ -326,7 +326,7 @@ describe "mailer plugin" do
     m.parts.last.body.decoded.gsub("\r\n", "\n").must_equal File.read('spec/assets/css/raw.css')
   end
 
-  it "works with route_block_args plugin" do
+  deprecated "works with route_block_args plugin" do
     app(:bare) do
       plugin :mailer
       plugin :route_block_args do

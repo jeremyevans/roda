@@ -160,7 +160,7 @@ describe "route_csrf plugin" do
     body("/foo", "REQUEST_METHOD"=>'POST', 'rack.input'=>rack_input).must_equal '/foo2'
   end
 
-  it "allows plugin block to integrate with route_block_args plugin" do
+  deprecated "allows plugin block to integrate with route_block_args plugin" do
     app(:bare) do
       send(*DEFAULT_SESSION_ARGS)
       plugin :route_block_args do

@@ -85,7 +85,7 @@ describe "hash_branch_view_subdir plugin" do
     body('/spec/views/foo').gsub(/\s+/, '').must_equal "HeaderctFooter"
   end
 
-  it "works with route_block_args plugin" do
+  deprecated "works with route_block_args plugin" do
     app(:bare) do
       plugin :render, :views=>'spec/views', :layout=>'./layout-yield'
       plugin :hash_branch_view_subdir

@@ -1,6 +1,6 @@
 # frozen-string-literal: true
 
-# RODA4: Remove plugin
+Roda::RodaPlugins.warn("The route_block_args plugin is deprecated and will be removed in Roda 4.", uplevel: 5)
 
 #
 class Roda

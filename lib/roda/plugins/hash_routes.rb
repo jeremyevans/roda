@@ -160,14 +160,6 @@ class Roda
     # The +view+ and +views+ method depend on the render plugin being loaded, but this
     # plugin does not load the render plugin.  You must load the render plugin separately
     # if you want to use the +view+ and +views+ methods.
-    #
-    # Certain parts of the +hash_routes+ DSL support do not work with the
-    # route_block_args plugin, as doing so would reduce performance.  These are:
-    #
-    # * dispatch_from
-    # * view
-    # * views
-    # * all verb methods (get, post, etc.)
     module HashRoutes
       def self.load_dependencies(app)
         app.plugin :hash_branches

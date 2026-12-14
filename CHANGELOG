@@ -1,5 +1,7 @@
 === master
 
+* Deprecate the route_block_args plugin (jeremyevans)
+
 * Add keyword arguments and deprecate positional hash for response_content_type plugin (jeremyevans)
 
 * Deprecate accessing non-HTTP header values in request_headers plugin (jeremyevans)

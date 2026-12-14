@@ -1,7 +1,7 @@
 require_relative "../spec_helper"
 
 describe "route_block_args plugin" do
-  it "works with hooks when loaded last" do
+  deprecated "works with hooks when loaded last" do
     a = []
     app(:bare) do
       plugin :hooks
@@ -20,7 +20,7 @@ describe "route_block_args plugin" do
     a.must_equal [1, '/', 401, 2]
   end
 
-  it "works with hooks when loaded first" do
+  deprecated "works with hooks when loaded first" do
     a = []
     app(:bare) do
       plugin :route_block_args do
@@ -39,7 +39,7 @@ describe "route_block_args plugin" do
     a.must_equal [1, '/', 401, 2]
   end
 
-  it "still supports a single route block argument" do
+  deprecated "still supports a single route block argument" do
     app(:bare) do
       plugin :route_block_args do
         request
@@ -50,7 +50,7 @@ describe "route_block_args plugin" do
     status('/').must_equal(200)
   end
 
-  it "supports many route block arguments" do
+  deprecated "supports many route block arguments" do
     app(:bare) do
       plugin :route_block_args do
         [request.params, request.env, response.headers]
@@ -65,7 +65,7 @@ describe "route_block_args plugin" do
     header('foo', 'QUERY_STRING'=>'a=c', 'B'=>'D', 'rack.input'=>rack_input).must_equal('c-D')
   end
 
-  it "works if given after the route block" do
+  deprecated "works if given after the route block" do
     app(:bare) do
       opts[:check_arity] = false
       route do |p, e, h|
