@@ -4,7 +4,7 @@
 class Roda
   module RodaPlugins
     # The response_request plugin gives the response access to the
-    # related request instance via the #request method.
+    # related request instance via the +request+ method.
     #
     # Example:
     #
