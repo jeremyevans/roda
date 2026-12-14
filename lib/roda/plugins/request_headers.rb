@@ -4,8 +4,8 @@ require 'set'
 
 class Roda
   module RodaPlugins
-    # The request_headers plugin provides access to headers sent in the
-    # request in a more natural way than directly accessing the env hash.
+    # The request_headers plugin provides access to HTTP headers sent in the
+    # request in a more natural way than directly accessing the +env+ hash.
     #
     # In practise this means you don't need to uppercase, convert dashes
     # to underscores, or add a HTTP_ prefix.
@@ -18,8 +18,8 @@ class Roda
     # But with this plugin you can now say:
     #
     #   r.headers['X-My-Header']
-    #
-    # The name is actually case-insensitive so <tt>x-my-header</tt> will work as well.
+    #   # or
+    #   r.headers['x-my-header']
     #
     # Example:
     #
@@ -56,6 +56,9 @@ class Roda
           SERVER_PROTOCOL
           SERVER_SOFTWARE
         ').freeze
+        CGI_VARIABLES_ = CGI_VARIABLES
+        private_constant :CGI_VARIABLES
+        RodaPlugins.deprecate_constant(self, :CGI_VARIABLES)
 
         def initialize(env)
           @env = env
@@ -72,8 +75,18 @@ class Roda
         def env_name(key)
           key = key.to_s.upcase
           key.tr!('-', '_')
-          key = 'HTTP_' + key unless CGI_VARIABLES.include?(key)
-          key
+          if CGI_VARIABLES_.include?(key)
+            case key
+            when "CONTENT_LENGTH", "CONTENT_TYPE"
+              # nothing
+            else
+              RodaPlugins.warn("Attempt to access CGI variable instead of HTTP header value: #{key.inspect}. In Roda 4, behavior will change to accessing HTTP header value. Switch to using env[#{key.inspect}].", uplevel: 2)
+            end
+
+            key
+          else
+            'HTTP_' + key
+          end
         end
       end
     end

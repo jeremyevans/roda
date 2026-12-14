@@ -1,5 +1,7 @@
 === master
 
+* Deprecate accessing non-HTTP header values in request_headers plugin (jeremyevans)
+
 * Improve render plugin performance by storing configuration in struct instead of hash (jeremyevans)
 
 * Deprecate the :cache, :cache_class, and :explicit_cache render plugin options (jeremyevans)

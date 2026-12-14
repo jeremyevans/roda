@@ -19,9 +19,14 @@ describe "request_headers plugin" do
     body('/', {'HTTP_FOO' => 'a'}).must_equal 'a'
   end
 
-  it "must ignore HTTP_ prefix when appropriate" do
+  it "must ignore HTTP_ prefix for content type and content length" do
     header_app('Content-Type')
     body('/', {'CONTENT_TYPE' => 'a'}).must_equal 'a'
+  end
+
+  deprecated "allows access to non-HTTP headers" do
+    header_app('remote-addr')
+    body('/', {'REMOTE_ADDR' => 'a'}).must_equal 'a'
   end
 
   it "must return nil for non-existant headers" do
