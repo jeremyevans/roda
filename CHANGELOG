@@ -1,5 +1,7 @@
 === master
 
+* Add keyword arguments and deprecate positional hash for response_content_type plugin (jeremyevans)
+
 * Deprecate accessing non-HTTP header values in request_headers plugin (jeremyevans)
 
 * Improve render plugin performance by storing configuration in struct instead of hash (jeremyevans)

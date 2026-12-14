@@ -3,8 +3,8 @@
 #
 class Roda
   module RodaPlugins
-    # The response_content_type extension adds response.content_type
-    # and response.content_type= methods for getting and setting the
+    # The response_content_type plugin adds +response.content_type+
+    # and +response.content_type=+ methods for getting and setting the
     # response content-type.
     #
     # When setting the content-type, you can pass either a string, which
@@ -25,7 +25,7 @@ class Roda
     #   response.content_type = :html
     #
     # If you would like to load all mime types supported by rack/mime,
-    # you can use the <tt>mime_types: :from_rack_mime</tt> option:
+    # you can use the <tt>mime_types: :from_rack_mime</tt> argument:
     #
     #   plugin :response_content_type, mime_types: :from_rack_mime
     #
@@ -35,11 +35,15 @@ class Roda
     # application actually uses.
     #
     # To prevent silent failures, if you attempt to set the response
-    # type with a symbol, and the symbol is not recognized, a KeyError
+    # type with a symbol, and the symbol is not recognized, a +KeyError+
     # is raised.
     module ResponseContentType
-      def self.configure(app, opts=OPTS)
-        if mime_types = opts[:mime_types]
+      def self.configure(app, opts=(no_positional_opts = true; OPTS),
+          mime_types: opts[:mime_types],
+          **kw)
+        RodaPlugins.check_keywords("the response_content_type plugin", no_positional_opts, opts, kw)
+
+        if mime_types
           mime_types = if mime_types == :from_rack_mime
             require "rack/mime"
             h = {}
@@ -52,7 +56,7 @@ class Roda
           end
           app.opts[:response_content_types] = mime_types.freeze
         else
-          app.opts[:response_content_types] ||= {}
+          app.opts[:response_content_types] ||= OPTS
         end
       end
 
