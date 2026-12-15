@@ -17,6 +17,7 @@ describe "path_rewriter plugin" do
       proc{rewrite_path('/a', '/z'){|match| "/x"}}.must_raise(Roda::RodaError)
       if RUBY_VERSION >= '3'
         spec.deprecated do
+          rewrite_path(/\A\/(dynamic3)/, {:path_info=>true}){|match| "/#{match[1].capitalize}"}
           proc{rewrite_path('/a', {:path_info=>true}, {:path_info=>true}, **{})}.must_raise(Roda::RodaError)
           proc{rewrite_path('/a', {:path_info=>true}, {:path_info=>true}, **{}){|match| "/x"}}.must_raise(Roda::RodaError)
         end
@@ -42,6 +43,7 @@ describe "path_rewriter plugin" do
     body('/3').must_equal '/g:/g'
     body('/dynamic1').must_equal '/dynamic1:/Dynamic1'
     body('/dynamic2').must_equal '/Dynamic2:/Dynamic2'
+    body('/dynamic3').must_equal '/Dynamic3:/Dynamic3' if RUBY_VERSION >= '3'
 
     app.freeze
     body('/a').must_equal '/a:/b'
