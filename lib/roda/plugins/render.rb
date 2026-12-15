@@ -714,9 +714,7 @@ class Roda
           def _cached_template_method(template)
             case template
             when String, Symbol
-              if (method_cache = self.class.render_config.template_method_cache)
-                _cached_template_method_lookup(method_cache, template)
-              end
+              _cached_template_method_lookup(self.class.render_config.template_method_cache, template)
             end
           end
 
@@ -741,7 +739,7 @@ class Roda
           def _optimized_render_method_for_locals(template, locals)
             klass = self.class
             render_config = klass.render_config
-            return unless method_cache = render_config.template_method_cache
+            method_cache = render_config.template_method_cache
 
             case template
             when String, Symbol
@@ -947,8 +945,7 @@ class Roda
 
             define_compiled_method = COMPILED_METHOD_SUPPORT &&
                (method_cache_key = opts[:template_method_cache_key]) &&
-               (method_cache = render_config.template_method_cache) &&
-               (method_cache[method_cache_key] != false) &&
+               ((method_cache = render_config.template_method_cache)[method_cache_key] != false) &&
                !opts[:inline]
 
             if render_config.check_template_mtime && !opts[:template_block] && !cache

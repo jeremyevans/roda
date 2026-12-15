@@ -185,10 +185,8 @@ class Roda
             case template
             when String, Symbol
               render_config = self.class.render_config
-              if (method_cache = render_config.template_method_cache)
-                key = render_config.assume_fixed_locals ? template : [:_render_locals, template, [template.to_sym]]
-                _cached_template_method_lookup(method_cache, key)
-              end
+              key = render_config.assume_fixed_locals ? template : [:_render_locals, template, [template.to_sym]]
+              _cached_template_method_lookup(render_config.template_method_cache, key)
             else
               false
             end

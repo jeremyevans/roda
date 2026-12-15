@@ -443,44 +443,6 @@ describe "render plugin" do
           orig_app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
         end
 
-        it "does not cache template renders when there is no template method cache with plugin option check_template_mtime: #{!cache_plugin_option}" do
-          app(:bare) do
-            plugin :render, :views=>'spec/views', :check_template_mtime=>!cache_plugin_option
-            route do |_|
-              render(template)
-            end
-          end
-
-          app.opts[:render] = app.opts[:render].dup
-          app.opts[:render].delete(:template_method_cache)
-          render_config = app.render_config.dup
-          render_config.template_method_cache = nil
-          app.opts[:render_config] = render_config.freeze
-          3.times do
-            body.strip.must_equal "ct"
-          end
-          app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
-        end
-
-        it "does not cache template renders with locals when there is no template method cache with plugin option check_template_mtime: #{!cache_plugin_option}" do
-          app(:bare) do
-            plugin :render, :views=>'spec/views', :check_template_mtime=>!cache_plugin_option
-            route do |_|
-              render(template, :locals => {:a=>1})
-            end
-          end
-
-          app.opts[:render] = app.opts[:render].dup
-          app.opts[:render].delete(:template_method_cache)
-          render_config = app.render_config.dup
-          render_config.template_method_cache = nil
-          app.opts[:render_config] = render_config.freeze
-          3.times do
-            body.strip.must_equal "ct"
-          end
-          app::RodaCompiledTemplates.private_instance_methods.length.must_equal 0
-        end
-
         it "does not cache template views or layout when given a hash with #{template.class} value with plugin option check_template_mtime: #{!cache_plugin_option}" do
           app(:bare) do
             layout = template.to_s.sub('test', 'layout')
