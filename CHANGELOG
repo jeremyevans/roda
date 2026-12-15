@@ -1,5 +1,7 @@
 === master
 
+* Improve route_csrf plugin performance by storing configuration in struct instead of hash (jeremyevans)
+
 * Deprecate the route_csrf :upgrade_from_rack_csrf_key plugin option (jeremyevans)
 
 * Check supported options passed to route_csrf plugin (jeremyevans)

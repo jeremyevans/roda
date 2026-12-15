@@ -175,6 +175,9 @@ class Roda
       ].freeze
       private_constant :PLUGIN_ARGUMENTS
 
+      Config = Struct.new(*(PLUGIN_ARGUMENTS - %i[upgrade_from_rack_csrf_key]), :env_header)
+      private_constant :Config
+
       def self.load_dependencies(app, opts=OPTS, &_)
         app.plugin :_base64
       end
@@ -200,10 +203,12 @@ class Roda
         end
         options[:env_header] = "HTTP_#{options[:header].to_s.tr('-', '_').upcase}".freeze
         options.freeze
+        app.opts[:route_csrf_config] = Config.new(*options.values_at(*Config.members)).freeze
       end
 
       module ClassMethods
         RodaPlugins.opt_attr_reader(self, :route_csrf, name: :route_csrf_opts)
+        RodaPlugins.opt_attr_reader(self, :route_csrf_config)
       end
 
       module InstanceMethods
@@ -216,8 +221,8 @@ class Roda
             if block
               @_request.on(&block)
             end
-            
-            case failure_action = opts.fetch(:csrf_failure, csrf_options[:csrf_failure])
+
+            case failure_action = opts.fetch(:csrf_failure){self.class.route_csrf_config.csrf_failure}
             when :raise
               raise InvalidToken, msg
             when :empty_403
@@ -244,13 +249,13 @@ class Roda
         # The name of the hidden input tag containing the CSRF token.  Also used as the name
         # for the meta tag.
         def csrf_field
-          csrf_options[:field]
+          self.class.route_csrf_config.field
         end
 
         # The HTTP header name to use when submitting CSRF tokens in an HTTP header, if
         # such support is enabled (it is not by default).
         def csrf_header
-          csrf_options[:header]
+          self.class.route_csrf_config.header
         end
 
         # An HTML meta tag string containing a CSRF token that is not request-specific.
@@ -282,7 +287,7 @@ class Roda
         # depending on which button was clicked.  See csrf_token for arguments, but the
         # path argument is required.
         def csrf_formaction_tag(path, *args)
-          "<input type=\"hidden\" name=\"#{csrf_options[:formaction_field]}[#{Rack::Utils.escape_html(path)}]\" value=\"#{csrf_token(path, *args)}\" \/>"
+          "<input type=\"hidden\" name=\"#{self.class.route_csrf_config.formaction_field}[#{Rack::Utils.escape_html(path)}]\" value=\"#{csrf_token(path, *args)}\" \/>"
         end
 
         # An HTML hidden input tag string containing the CSRF token.  See csrf_token for
@@ -303,7 +308,7 @@ class Roda
 
         # Whether request-specific CSRF tokens should be used by default.
         def use_request_specific_csrf_tokens?
-          csrf_options[:require_request_specific_tokens]
+          self.class.route_csrf_config.require_request_specific_tokens
         end
 
         # Whether the submitted CSRF token is valid for the request.  True if the
@@ -324,34 +329,37 @@ class Roda
         # Returns error message string if the CSRF token is not valid.
         # Returns nil if the CSRF token is valid.
         def csrf_invalid_message(opts)
-          opts = opts.empty? ? csrf_options : csrf_options.merge(opts)
+          config = if opts.empty?
+            self.class.route_csrf_config
+          else
+            encoded_token = opts[:token]
+            Config.new(*csrf_options.merge(opts).values_at(*Config.members))
+          end
           method = csrf_request_method
 
-          if exempt = opts[:exempt_request_methods]
+          if exempt = config.exempt_request_methods
             return if exempt.include?(method)
-          elsif !opts[:check_request_methods].include?(method)
+          elsif !config.check_request_methods.include?(method)
             return
           end
 
           path = @_request.path
 
-          unless encoded_token = opts[:token]
-            encoded_token = case opts[:check_header]
-            when :only
-              env[opts[:env_header]]
-            when true
-              return (csrf_invalid_message(opts.merge(:check_header=>false)) && csrf_invalid_message(opts.merge(:check_header=>:only)))
-            else
-              params = @_request.params
-              ((formactions = params[opts[:formaction_field]]).is_a?(Hash) && (formactions[path])) || params[opts[:field]]
-            end
+          encoded_token ||= case config.check_header
+          when :only
+            env[config.env_header]
+          when true
+            return (csrf_invalid_message(opts.merge(:check_header=>false)) && csrf_invalid_message(opts.merge(:check_header=>:only)))
+          else
+            params = @_request.params
+            ((formactions = params[config.formaction_field]).is_a?(Hash) && (formactions[path])) || params[config.field]
           end
 
           unless encoded_token.is_a?(String)
             return "encoded token is not a string"
           end
 
-          if (rack_csrf_key = opts[:upgrade_from_rack_csrf_key]) && (rack_csrf_value = session[rack_csrf_key]) && csrf_compare(rack_csrf_value, encoded_token)
+          if (rack_csrf_key = opts.fetch(:upgrade_from_rack_csrf_key){csrf_options[:upgrade_from_rack_csrf_key]}) && (rack_csrf_value = session[rack_csrf_key]) && csrf_compare(rack_csrf_value, encoded_token)
             # RODA4: Remove :upgrade_from_rack_csrf_key support
             return
           end
@@ -378,10 +386,8 @@ class Roda
 
           if opts[:require_request_specific_tokens]
             "decoded token is not valid for request method and path"
-          else
-            unless csrf_compare(csrf_hmac(random_data, '', ''), submitted_hmac)
-              "decoded token is not valid for either request method and path or for blank method and path"
-            end
+          elsif !csrf_compare(csrf_hmac(random_data, '', ''), submitted_hmac)
+            "decoded token is not valid for either request method and path or for blank method and path"
           end
         end
         
@@ -404,7 +410,7 @@ class Roda
         # secret, stored base64 encoded in the session (to handle cases where
         # JSON is used for session serialization).
         def csrf_secret
-          key = session[csrf_options[:key]] ||= SecureRandom.base64(32)
+          key = session[self.class.route_csrf_config.key] ||= SecureRandom.base64(32)
           Base64_.decode64(key)
         end
       end
