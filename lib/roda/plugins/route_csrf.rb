@@ -9,9 +9,7 @@ class Roda
   module RodaPlugins
     # The route_csrf plugin is the recommended plugin to use to support
     # CSRF protection in Roda applications. This plugin allows you set
-    # where in the routing tree to enforce CSRF protection.  Additionally,
-    # the route_csrf plugin uses modern security practices.
-    #
+    # where in the routing tree to enforce CSRF protection.
     # By default, the plugin requires tokens be specific to the request
     # method and request path, so a CSRF token generated for one form will
     # not be usable to submit a different form.
@@ -21,16 +19,10 @@ class Roda
     # to generate valid CSRF tokens specific to an arbitrary request method
     # and request path even if they have access to a token that is not
     # specific to request method and request path.  To get this security
-    # benefit, you must ensure an attacker does not have access to the
-    # session.  Rack::Session::Cookie versions shipped with Rack before
-    # Rack 3 use signed sessions, not encrypted
-    # sessions, so if the attacker has the ability to read cookie data
-    # and you are using one of those Rack::Session::Cookie versions,
-    # it will still be possible
-    # for an attacker to generate valid CSRF tokens specific to arbitrary
-    # request method and request path.  Roda's session plugin uses
-    # encrypted sessions and therefore is safe even if the attacker can
-    # read cookie data.
+    # benefit, you must ensure an attacker does not have access to read
+    # values set in the session, either by using server-side sessions or
+    # encrypted cookie sessions (Roda's session plugin implements encrypted
+    # cookie sessions).
     #
     # == Usage
     #
@@ -41,45 +33,36 @@ class Roda
     #
     # This plugin supports the following options:
     #
-    # :field :: Form input parameter name for CSRF token (default: '_csrf')
-    # :formaction_field :: Form input parameter name for path-specific CSRF tokens (used by the
-    #                      +csrf_formaction_tag+ method).  If present, this parameter should be
-    #                      submitted as a hash, keyed by path, with CSRF token values.
-    # :header :: HTTP header name for CSRF token (default: 'X-CSRF-Token')
-    # :key :: Session key for CSRF secret (default: '_roda_csrf_secret')
-    # :require_request_specific_tokens :: Whether request-specific tokens are required (default: true).
-    #                                     A false value will allow tokens that are not request-specific
-    #                                     to also work.  You should only set this to false if it is
-    #                                     impossible to use request-specific tokens.  If you must
-    #                                     use non-request-specific tokens in certain cases, it is best
-    #                                     to leave this option true by default, and override it on a
-    #                                     per call basis in those specific cases.
-    # :csrf_failure :: The action to taken if a request fails the CSRF check (default: :raise).  Options:
-    #                  :raise :: raise a Roda::RodaPlugins::RouteCsrf::InvalidToken exception
-    #                  :empty_403 :: return a blank 403 page (rack_csrf's default behavior)
-    #                  :clear_session :: Clear the current session  (deprecated)
-    #                  Proc :: Treated as a routing block, called with request object
-    # :check_header :: Whether the HTTP header should be checked for the token value (default: false).
-    #                  If true, checks the HTTP header after checking for the form input parameter.
-    #                  If :only, only checks the HTTP header and doesn't check the form input parameter.
-    # :check_request_methods :: Which request methods require CSRF protection
-    #                           (default: <tt>['POST', 'DELETE', 'PATCH', 'PUT']</tt>)
-    # :exempt_request_methods :: If given, specifies which request methods do not require CSRF protection.
-    #                            It is recommended to set this so an allow list approach is used, as
-    #                            :check_request_methods is the equivalent of a deny list
-    #                            (recommended: <tt>['GET', 'HEAD', 'OPTIONS', 'QUERY']</tt>, which
-    #                            will be the default in Roda 4)
-    # :upgrade_from_rack_csrf_key :: If provided, the session key that should be checked for the
-    #                                rack_csrf raw token.  If the session key is present, the value
-    #                                will be checked against the submitted token, and if it matches,
-    #                                the CSRF check will be passed.  Should only be set temporarily
-    #                                if upgrading from using rack_csrf to the route_csrf plugin, and
-    #                                should be removed as soon as you are OK with CSRF forms generated
-    #                                before the upgrade not longer being usable. The default rack_csrf
-    #                                key is <tt>'csrf.token'</tt>.
+    # +:check_header+ :: Whether the HTTP header should be checked for the token value (default: +false+).
+    #                    If +true+, checks the HTTP header after checking for the form input parameter.
+    #                    If +:only+, only checks the HTTP header and doesn't check the form input parameter.
+    # +:check_request_methods+ :: Which request methods require CSRF protection
+    #                             (default: <tt>['POST', 'DELETE', 'PATCH', 'PUT']</tt>)
+    # +:csrf_failure+ :: The action to taken if a request fails the CSRF check (default: +:raise+).  Options:
+    #                    +:raise+ :: raise a Roda::RodaPlugins::RouteCsrf::InvalidToken exception
+    #                    +:empty_403+ :: return a blank 403 page (rack_csrf's default behavior)
+    #                    +Proc+ :: Treated as a routing block, called with request object
+    # +:exempt_request_methods+ :: If given, specifies which request methods do not require CSRF protection.
+    #                              It is recommended to set this so an allow list approach is used, as
+    #                              +:check_request_methods+ is the equivalent of a deny list
+    #                              (recommended: <tt>['GET', 'HEAD', 'OPTIONS', 'QUERY']</tt>, which
+    #                              will be the default in Roda 4)
+    # +:field+ :: Form input parameter name for CSRF token (default: '_csrf')
+    # +:formaction_field+ :: Form input parameter name for path-specific CSRF tokens (used by the
+    #                        +csrf_formaction_tag+ method).  If present, this parameter should be
+    #                        submitted as a hash, keyed by path, with CSRF token values.
+    # +:header+ :: HTTP header name for CSRF token (default: 'X-CSRF-Token')
+    # +:key+ :: Session key for CSRF secret (default: '_roda_csrf_secret')
+    # +:require_request_specific_tokens+ :: Whether request-specific tokens are required (default: +true+).
+    #                                       A +false+ value will allow tokens that are not request-specific
+    #                                       to also work.  You should only set this to +false+ if it is
+    #                                       impossible to use request-specific tokens.  If you must
+    #                                       use non-request-specific tokens in certain cases, it is best
+    #                                       to leave this option true by default, and override it on a
+    #                                       per call basis in those specific cases.
     #
     # The plugin also supports a block, in which case the block will be used
-    # as the value of the :csrf_failure option.
+    # as the value of the +:csrf_failure+ option.
     #
     # == Methods
     #
@@ -118,19 +101,6 @@ class Roda
     # valid_csrf?(opts={}) :: Returns whether the submitted CSRF token is valid (also true if
     #                         the request does not require a CSRF token).  Takes same option hash
     #                         as check_csrf!.
-    #
-    # This plugin also adds the following instance methods for compatibility with the
-    # older csrf plugin, but it is not recommended to use these methods in new code:
-    #
-    # csrf_header :: The header name to use for submitting the CSRF token via an HTTP header
-    #                (useful for javascript). Note that this plugin will not look in
-    #                the HTTP header by default, it will only do so if the :check_header
-    #                option is used.
-    # csrf_metatag :: An HTML meta tag string containing the CSRF token, suitable
-    #                 for placing in the page header.  It is not recommended to use
-    #                 this method, as the token generated is not request-specific and
-    #                 will not work unless you set the :require_request_specific_tokens option to
-    #                 false, which is a bad idea from a security standpoint.
     #
     # == Token Cryptography
     #
@@ -191,11 +161,31 @@ class Roda
       # a valid CSRF token was not provided.
       class InvalidToken < RodaError; end
 
+      PLUGIN_ARGUMENTS = %i[
+        check_header
+        check_request_methods
+        csrf_failure
+        exempt_request_methods
+        field
+        formaction_field
+        header
+        key
+        require_request_specific_tokens
+        upgrade_from_rack_csrf_key
+      ].freeze
+      private_constant :PLUGIN_ARGUMENTS
+
       def self.load_dependencies(app, opts=OPTS, &_)
         app.plugin :_base64
       end
 
       def self.configure(app, opts=OPTS, &block)
+        RodaPlugins.check_supported_opts("the route_csrf plugin", opts, PLUGIN_ARGUMENTS)
+
+        if opts[:upgrade_from_rack_csrf_key]
+          RodaPlugins.warn("Roda 4 will drop support for the route_csrf :upgrade_from_rack_csrf_key plugin option", uplevel: 1)
+        end
+
         options = app.opts[:route_csrf] = (app.route_csrf_opts || DEFAULTS).merge(opts)
         if block || opts[:csrf_failure].is_a?(Proc)
           if block && opts[:csrf_failure]

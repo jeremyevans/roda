@@ -11,8 +11,8 @@ describe "route_csrf plugin" do
 
   def route_csrf_app(opts={}, &block)
     app(:bare) do
-      send(*DEFAULT_SESSION_ARGS) unless opts[:no_sessions_plugin]
-      plugin(:route_csrf, opts, &opts[:block])
+      send(*DEFAULT_SESSION_ARGS) unless opts.delete(:no_sessions_plugin)
+      plugin(:route_csrf, opts, &opts.delete(:block))
       route do |r|
         check_csrf! unless env['SKIP']
         r.post('foo'){'f'}
@@ -357,7 +357,7 @@ begin
 rescue LoadError
   warn "rack_csrf not installed, skipping route_csrf plugin test for rack_csrf upgrade"  
 else
-  it "supports upgrades from existing rack_csrf token" do
+  deprecated "supports upgrades from existing rack_csrf token" do
     route_csrf_app(:upgrade_from_rack_csrf_key=>'csrf.token', :no_sessions_plugin=>true) do |r|
       r.get 'clear' do
         session.clear

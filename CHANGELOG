@@ -1,5 +1,9 @@
 === master
 
+* Deprecate the route_csrf :upgrade_from_rack_csrf_key plugin option (jeremyevans)
+
+* Check supported options passed to route_csrf plugin (jeremyevans)
+
 * Deprecate the route_block_args plugin (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for response_content_type plugin (jeremyevans)
