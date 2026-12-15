@@ -1,5 +1,7 @@
 === master
 
+* Add keyword arguments and deprecate positional hash for check_csrf! and valid_csrf? in route_csrf plugin (jeremyevans)
+
 * Improve route_csrf plugin performance by storing configuration in struct instead of hash (jeremyevans)
 
 * Deprecate the route_csrf :upgrade_from_rack_csrf_key plugin option (jeremyevans)

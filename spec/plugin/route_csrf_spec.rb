@@ -12,9 +12,10 @@ describe "route_csrf plugin" do
   def route_csrf_app(opts={}, &block)
     app(:bare) do
       send(*DEFAULT_SESSION_ARGS) unless opts.delete(:no_sessions_plugin)
+      check_csrf_opts = opts.delete(:check_csrf_opts) || {}
       plugin(:route_csrf, opts, &opts.delete(:block))
       route do |r|
-        check_csrf! unless env['SKIP']
+        check_csrf!(**check_csrf_opts) unless env['SKIP']
         r.post('foo'){'f'}
         r.post('bar'){'b'}
         r.get "token", String do |s|
@@ -98,6 +99,19 @@ describe "route_csrf plugin" do
     body("/bar", "REQUEST_METHOD"=>'POST', 'rack.input'=>rack_input("_csrf=#{Rack::Utils.escape(token)}")).must_equal 'b'
   end
 
+  it "supports overriding :require_request_specific_tokens => false plugin option " do
+    route_csrf_app(:require_request_specific_tokens=>false, :check_csrf_opts=>{:require_request_specific_tokens=>true}){csrf_token}
+    token = body("/token/foo")
+    token.length.must_equal 84
+    body("/foo", "REQUEST_METHOD"=>'POST', 'rack.input'=>rack_input("_csrf=#{Rack::Utils.escape(token)}")).must_equal 'f'
+    proc{body("/bar", "REQUEST_METHOD"=>'POST', 'rack.input'=>rack_input("_csrf=#{Rack::Utils.escape(token)}"))}.must_raise Roda::RodaPlugins::RouteCsrf::InvalidToken
+
+    token = body
+    token.length.must_equal 84
+    proc{body("/foo", "REQUEST_METHOD"=>'POST', 'rack.input'=>rack_input("_csrf=#{Rack::Utils.escape(token)}"))}.must_raise Roda::RodaPlugins::RouteCsrf::InvalidToken
+    proc{body("/bar", "REQUEST_METHOD"=>'POST', 'rack.input'=>rack_input("_csrf=#{Rack::Utils.escape(token)}"))}.must_raise Roda::RodaPlugins::RouteCsrf::InvalidToken
+  end
+
   it "allows tokens submitted in both parameter and HTTP header if :check_header option is true" do
     route_csrf_app(:check_header=>true)
     token = body("/token/foo")
@@ -133,6 +147,42 @@ describe "route_csrf plugin" do
     token = body("/token/foo")
     token.length.must_equal 84
     body("/foo", "REQUEST_METHOD"=>'POST', 'TOKEN'=>token).must_equal 'f'
+    proc{body("/foo", "REQUEST_METHOD"=>'POST', 'TOKEN'=>token+'1')}.must_raise Roda::RodaPlugins::RouteCsrf::InvalidToken
+  end
+
+  deprecated "supports passing other options to check_csrf! and valid_csrf?" do
+    app(:bare) do
+      send(*DEFAULT_SESSION_ARGS) unless opts[:no_sessions_plugin]
+      plugin(:route_csrf)
+      route do |r|
+        check_csrf!({:token=>env['TOKEN'], foo: 1})
+        r.post('foo'){valid_csrf?({:token=>env['TOKEN'], foo: 1}).to_s}
+        r.get "token", String do |s|
+          csrf_token("/#{s}")
+        end
+      end
+    end
+    token = body("/token/foo")
+    token.length.must_equal 84
+    body("/foo", "REQUEST_METHOD"=>'POST', 'TOKEN'=>token).must_equal 'true'
+    proc{body("/foo", "REQUEST_METHOD"=>'POST', 'TOKEN'=>token+'1')}.must_raise Roda::RodaPlugins::RouteCsrf::InvalidToken
+  end
+
+  deprecated "supports passing other keywords to check_csrf! and valid_csrf?" do
+    app(:bare) do
+      send(*DEFAULT_SESSION_ARGS) unless opts[:no_sessions_plugin]
+      plugin(:route_csrf)
+      route do |r|
+        check_csrf!(:token=>env['TOKEN'], foo: 1)
+        r.post('foo'){valid_csrf?(:token=>env['TOKEN'], foo: 1).to_s}
+        r.get "token", String do |s|
+          csrf_token("/#{s}")
+        end
+      end
+    end
+    token = body("/token/foo")
+    token.length.must_equal 84
+    body("/foo", "REQUEST_METHOD"=>'POST', 'TOKEN'=>token).must_equal 'true'
     proc{body("/foo", "REQUEST_METHOD"=>'POST', 'TOKEN'=>token+'1')}.must_raise Roda::RodaPlugins::RouteCsrf::InvalidToken
   end
 

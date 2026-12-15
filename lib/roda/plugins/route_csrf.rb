@@ -216,13 +216,18 @@ class Roda
         # If the CSRF token is valid or the request does not require a CSRF token, return nil.
         # Otherwise, if a block is given, treat it as a routing block and yield to it, and
         # if a block is not given, use the :csrf_failure option to determine how to handle it.
-        def check_csrf!(opts=OPTS, &block)
-          if msg = csrf_invalid_message(opts)
+        def check_csrf!(opts=(no_positional_opts = true; OPTS),
+            require_request_specific_tokens: opts[:require_request_specific_tokens],
+            token: opts[:token],
+            **kw, &block)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
+          if msg = csrf_invalid_message(no_positional_opts ? kw : opts, require_request_specific_tokens: require_request_specific_tokens, token: token)
             if block
               @_request.on(&block)
             end
 
-            case failure_action = opts.fetch(:csrf_failure){self.class.route_csrf_config.csrf_failure}
+            case failure_action = kw.fetch(:csrf_failure){opts.fetch(:csrf_failure){self.class.route_csrf_config.csrf_failure}}
             when :raise
               raise InvalidToken, msg
             when :empty_403
@@ -313,8 +318,13 @@ class Roda
 
         # Whether the submitted CSRF token is valid for the request.  True if the
         # request does not require a CSRF token.
-        def valid_csrf?(opts=OPTS)
-          csrf_invalid_message(opts).nil?
+        def valid_csrf?(opts=(no_positional_opts = true; OPTS),
+            require_request_specific_tokens: opts[:require_request_specific_tokens],
+            token: opts[:token],
+            **kw)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
+          csrf_invalid_message(no_positional_opts ? kw : opts, require_request_specific_tokens: require_request_specific_tokens, token: token).nil?
         end
 
         private
@@ -328,15 +338,15 @@ class Roda
 
         # Returns error message string if the CSRF token is not valid.
         # Returns nil if the CSRF token is valid.
-        def csrf_invalid_message(opts)
+        def csrf_invalid_message(opts, require_request_specific_tokens: nil, token: nil, check_header: nil)
           config = if opts.empty?
             self.class.route_csrf_config
           else
-            encoded_token = opts[:token]
             Config.new(*csrf_options.merge(opts).values_at(*Config.members))
           end
           method = csrf_request_method
 
+          # RODA4: Use check_request_methods if set, nil by default, then exempt_request_methods
           if exempt = config.exempt_request_methods
             return if exempt.include?(method)
           elsif !config.check_request_methods.include?(method)
@@ -345,21 +355,21 @@ class Roda
 
           path = @_request.path
 
-          encoded_token ||= case config.check_header
+          token ||= case check_header.nil? ? config.check_header : check_header
           when :only
             env[config.env_header]
           when true
-            return (csrf_invalid_message(opts.merge(:check_header=>false)) && csrf_invalid_message(opts.merge(:check_header=>:only)))
+            return (csrf_invalid_message(opts, require_request_specific_tokens: require_request_specific_tokens, token: token, check_header: false) && csrf_invalid_message(opts, require_request_specific_tokens: require_request_specific_tokens, token: token, check_header: :only))
           else
             params = @_request.params
             ((formactions = params[config.formaction_field]).is_a?(Hash) && (formactions[path])) || params[config.field]
           end
 
-          unless encoded_token.is_a?(String)
+          unless token.is_a?(String)
             return "encoded token is not a string"
           end
 
-          if (rack_csrf_key = opts.fetch(:upgrade_from_rack_csrf_key){csrf_options[:upgrade_from_rack_csrf_key]}) && (rack_csrf_value = session[rack_csrf_key]) && csrf_compare(rack_csrf_value, encoded_token)
+          if (rack_csrf_key = opts.fetch(:upgrade_from_rack_csrf_key){csrf_options[:upgrade_from_rack_csrf_key]}) && (rack_csrf_value = session[rack_csrf_key]) && csrf_compare(rack_csrf_value, token)
             # RODA4: Remove :upgrade_from_rack_csrf_key support
             return
           end
@@ -368,12 +378,12 @@ class Roda
           # 32 byte HMAC
           # 63 bytes total
           # 84 bytes when base64 encoded
-          unless encoded_token.bytesize == 84
+          unless token.bytesize == 84
             return "encoded token length is not 84"
           end
 
           begin
-            submitted_hmac = Base64_.decode64(encoded_token)
+            submitted_hmac = Base64_.decode64(token)
           rescue ArgumentError
             return "encoded token is not valid base64"
           end
@@ -384,7 +394,7 @@ class Roda
             return
           end
 
-          if opts[:require_request_specific_tokens]
+          if require_request_specific_tokens.nil? ? config.require_request_specific_tokens : require_request_specific_tokens
             "decoded token is not valid for request method and path"
           elsif !csrf_compare(csrf_hmac(random_data, '', ''), submitted_hmac)
             "decoded token is not valid for either request method and path or for blank method and path"
