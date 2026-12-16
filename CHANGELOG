@@ -1,5 +1,7 @@
 === master
 
+* Check supported options passed to sec_fetch_site_csrf plugin (jeremyevans)
+
 * Add keyword arguments and deprecate positional hash for run_handler plugin (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for check_csrf! and valid_csrf? in route_csrf plugin (jeremyevans)
