@@ -52,6 +52,13 @@ describe "sec_fetch_site_csrf plugin" do
     proc{body("REQUEST_METHOD"=>'POST', 'HTTP_SEC_FETCH_SITE'=>'none')}.must_raise Roda::RodaPlugins::SecFetchSiteCsrf::CsrfFailure
   end
 
+  it "supports :exempt_request_methods option" do
+    sec_fetch_site_app(:exempt_request_methods=>["POST"])
+    proc{body}.must_raise Roda::RodaPlugins::SecFetchSiteCsrf::CsrfFailure
+    body('HTTP_SEC_FETCH_SITE'=>'same-origin').must_equal 'allowed'
+    body("REQUEST_METHOD"=>'POST').must_equal 'allowed'
+  end
+
   it "supports :check_request_methods option" do
     sec_fetch_site_app(:check_request_methods=>["GET"])
     proc{body}.must_raise Roda::RodaPlugins::SecFetchSiteCsrf::CsrfFailure

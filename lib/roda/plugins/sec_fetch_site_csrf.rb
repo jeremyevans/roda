@@ -52,12 +52,18 @@ class Roda
     #                    +:raise+ :: raise a Roda::RodaPlugins::SecFetchSiteCsrf::CsrfFailure
     #                                exception
     #                    +:empty_403+ :: return a blank 403 page
+    # +:exempt_request_methods+ :: If given, specifies which request methods do not require CSRF protection.
+    #                              It is recommended to set this so an allow list approach is used, as
+    #                              +:check_request_methods+ is the equivalent of a deny list
+    #                              (recommended: <tt>['GET', 'HEAD', 'OPTIONS', 'QUERY']</tt>, which
+    #                              will be the default in Roda 4)
     #
     # The plugin also supports a block, in which case failures will call the block
     # as a routing block (the block should accept the request object).
     module SecFetchSiteCsrf
       DEFAULTS = {
         :csrf_failure => :raise,
+        # RODA4: Remove and set :exempt_request_methods by default
         :check_request_methods => %w'POST DELETE PATCH PUT'.freeze.each(&:freeze)
       }.freeze
 
@@ -71,10 +77,11 @@ class Roda
         allow_same_site
         check_request_methods
         csrf_failure
+        exempt_request_methods
       ].freeze
       private_constant :PLUGIN_ARGUMENTS
 
-      Config = Struct.new(:allowed_values, :check_request_methods, :csrf_failure)
+      Config = Struct.new(:allowed_values, :check_request_methods, :csrf_failure, :exempt_request_methods)
       private_constant :Config
 
       def self.configure(app, opts=OPTS, &block)
@@ -119,7 +126,14 @@ class Roda
         # handle it.
         def check_sec_fetch_site!(&block)
           config = self.class.sec_fetch_site_csrf_config
-          return unless config.check_request_methods.include?(request.request_method)
+          method = request.request_method
+          
+          # RODA4: Use check_request_methods if set, nil by default, then exempt_request_methods
+          if exempt = config.exempt_request_methods
+            return if exempt.include?(method)
+          elsif !config.check_request_methods.include?(method)
+            return
+          end
 
           sec_fetch_site = env["HTTP_SEC_FETCH_SITE"]
           return if config.allowed_values.include?(sec_fetch_site)

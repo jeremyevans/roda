@@ -1,5 +1,7 @@
 === master
 
+* Support sec_fetch_site_csrf :exempt_request_methods plugin option (jeremyevans)
+
 * Improve sec_fetch_site_csrf plugin performance by storing configuration in struct instead of hash (jeremyevans)
 
 * Check supported options passed to sec_fetch_site_csrf plugin (jeremyevans)
