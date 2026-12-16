@@ -1,5 +1,7 @@
 === master
 
+* Improve sec_fetch_site_csrf plugin performance by storing configuration in struct instead of hash (jeremyevans)
+
 * Check supported options passed to sec_fetch_site_csrf plugin (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for run_handler plugin (jeremyevans)

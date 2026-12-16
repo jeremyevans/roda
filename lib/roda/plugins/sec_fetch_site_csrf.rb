@@ -74,6 +74,9 @@ class Roda
       ].freeze
       private_constant :PLUGIN_ARGUMENTS
 
+      Config = Struct.new(:allowed_values, :check_request_methods, :csrf_failure)
+      private_constant :Config
+
       def self.configure(app, opts=OPTS, &block)
         RodaPlugins.check_supported_opts("the sec_fetch_site_csrf plugin", opts, PLUGIN_ARGUMENTS)
 
@@ -100,10 +103,12 @@ class Roda
         end
 
         options.freeze
+        app.opts[:sec_fetch_site_csrf_config] = Config.new(*options.values_at(*Config.members)).freeze
       end
 
       module ClassMethods
         RodaPlugins.opt_attr_reader(self, :sec_fetch_site_csrf, name: :sec_fetch_site_csrf_opts)
+        RodaPlugins.opt_attr_reader(self, :sec_fetch_site_csrf_config)
       end
 
       module InstanceMethods
@@ -113,15 +118,15 @@ class Roda
         # if a block is not given, use the plugin :csrf_failure option to determine how to
         # handle it.
         def check_sec_fetch_site!(&block)
-          plugin_opts = self.class.sec_fetch_site_csrf_opts
-          return unless plugin_opts[:check_request_methods].include?(request.request_method)
+          config = self.class.sec_fetch_site_csrf_config
+          return unless config.check_request_methods.include?(request.request_method)
 
           sec_fetch_site = env["HTTP_SEC_FETCH_SITE"]
-          return if plugin_opts[:allowed_values].include?(sec_fetch_site)
+          return if config.allowed_values.include?(sec_fetch_site)
 
           @_request.on(&block) if block
           
-          case failure_action = plugin_opts[:csrf_failure]
+          case failure_action = config.csrf_failure
           when :raise
             raise CsrfFailure, "potential cross-site request, Sec-Fetch-Site value: #{sec_fetch_site.inspect}"
           when :empty_403
