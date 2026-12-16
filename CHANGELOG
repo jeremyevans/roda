@@ -1,5 +1,7 @@
 === master
 
+* Pass keyword arguments given to r.run when calling super in the run_append_slash plugin (jeremyevans)
+
 * Support sec_fetch_site_csrf :exempt_request_methods plugin option (jeremyevans)
 
 * Improve sec_fetch_site_csrf plugin performance by storing configuration in struct instead of hash (jeremyevans)

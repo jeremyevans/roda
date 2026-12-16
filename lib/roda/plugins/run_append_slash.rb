@@ -53,6 +53,7 @@ class Roda
           end
           super
         end
+        ruby2_keywords(:run) if respond_to?(:ruby2_keywords, true) # simplecov:disable
       end
     end
 
