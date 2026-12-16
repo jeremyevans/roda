@@ -3,13 +3,11 @@
 #
 class Roda
   module RodaPlugins
-    # The run_handler plugin allows r.run to take a block, which is yielded 
+    # The run_handler plugin allows +r.run+ to take a block, which is yielded 
     # the rack response array, before it returns it as a response.
     #
-    # Additionally, r.run also takes a options hash, and you can provide a
-    # <tt>not_found: :pass</tt> option to keep routing normally if the rack
-    # app returns a 404 response.
-    #
+    # Additionally, +r.run+ also accepts a # <tt>not_found: :pass</tt> keyword
+    # argument to keep routing normally if the rack app returns a 404 response.
     #
     #   plugin :run_handler
     #
@@ -32,10 +30,12 @@ class Roda
         # If the <tt>not_found: :pass</tt> option is given, and the rack response
         # returned by the app is a 404 response, do not return the response, continue
         # routing normally.
-        def run(app, opts=OPTS)
+        def run(app, opts=(no_positional_opts = true; OPTS), not_found: opts[:not_found], **kw)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
           res = catch(:halt){super(app)}
           yield res if defined?(yield)
-          if opts[:not_found] == :pass && res[0] == 404
+          if not_found == :pass && res[0] == 404
             body = res[2]
             body.close if body.respond_to?(:close)
             nil
