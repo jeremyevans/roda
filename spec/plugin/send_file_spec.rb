@@ -7,7 +7,7 @@ describe 'send_file plugin' do
     file = @file = 'spec/assets/css/raw.css'
     @content = File.read(@file)
     app(:send_file) do |r|
-      send_file file, env['rack.OPTS'] || {}
+      send_file file, **(env['rack.OPTS'] || {})
     end
   end
 

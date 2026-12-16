@@ -9,26 +9,26 @@ end
 #
 class Roda
   module RodaPlugins
-    # The send_file plugin adds a send_file method, used for
+    # The send_file plugin adds a +send_file+ method, used for
     # returning the contents of a file as the body of a request.
     # It also loads the response_attachment plugin to set the
-    # Content-Disposition and Content-Type based on the file's
+    # <tt>Content-Disposition</tt> and <tt>Content-Type</tt> based on the file's
     # extension.
     #
     # senf_file will serve the file with the given path from the file system:
     #
     #   send_file 'path/to/file.txt'
     #
-    # Options:
+    # Keyword Arguments:
     #
-    # :disposition :: Set the Content-Disposition to the given disposition.
-    # :filename :: Set the Content-Disposition to attachment (unless :disposition is set),
-    #              and set the filename parameter to the value.
-    # :last_modified :: Explicitly set the Last-Modified header to the given value, and
-    #                   return a not modified response if there has not been modified since
-    #                   the previous request.  This option requires the caching plugin.
-    # :status :: Override the status for the response.
-    # :type :: Set the Content-Type to use for this response.
+    # +disposition+ :: Set the <tt>Content-Disposition</tt> to the given disposition.
+    # +filename+ :: Set the <tt>Content-Disposition</tt> to attachment (unless +:disposition+ is set),
+    #               and set the filename parameter to the value.
+    # +last_modified+ :: Explicitly set the <tt>Last-Modified</tt> header to the given value, and
+    #                    return a not modified response if there has not been modifications since
+    #                    the previous request.  This option requires the caching plugin.
+    # +status+ :: Override the status for the response.
+    # +type+ :: Set the <tt>Content-Type</tt> to use for this response.
     #
     # == License
     #
@@ -60,19 +60,30 @@ class Roda
     # OTHER DEALINGS IN THE SOFTWARE.
     module SendFile
       RACK_FILES = defined?(Rack::Files) ? Rack::Files : Rack::File
+      RACK_FILES_ = RACK_FILES
+      RodaPlugins.deprecate_constant(self, :RACK_FILES)
+      private_constant :RACK_FILES_
 
-      # Depend on the status_303 plugin.
       def self.load_dependencies(app)
         app.plugin :response_attachment
       end
 
       module InstanceMethods
-        # Use the contents of the file at +path+ as the response body.  See plugin documentation for options.
-        def send_file(path, opts = OPTS)
+        # Use the contents of the file at +path+ as the response body.
+        # See plugin documentation for keyword arguments.
+        def send_file(path, opts=(no_positional_opts = true; OPTS),
+            disposition: opts[:disposition],
+            filename: opts[:filename],
+            last_modified: opts[:last_modified],
+            status: opts[:status],
+            type: opts[:type],
+            **kw)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
           r = @_request
           res = @_response
           headers = res.headers
-          if (type = opts[:type]) || !headers[RodaResponseHeaders::CONTENT_TYPE]
+          if type || !headers[RodaResponseHeaders::CONTENT_TYPE]
             type_str = type.to_s
 
             if type_str.include?('/')
@@ -91,33 +102,32 @@ class Roda
             headers[RodaResponseHeaders::CONTENT_TYPE] = type
           end
 
-          disposition = opts[:disposition]
-          filename    = opts[:filename]
           if disposition || filename
             disposition ||= 'attachment'
             filename = path if filename.nil?
             res.attachment(filename, disposition)
           end
 
-          if lm = opts[:last_modified]
-            r.last_modified(lm)
+          r.last_modified(last_modified) if last_modified
+
+          file = RACK_FILES_.new nil
+
+          begin
+            s, h, b = if Rack.release > '2'
+              file.serving(r, path)
+            else
+              file.path = path
+              file.serving(env)
+            end
+          rescue Errno::ENOENT
+            response.status = 404
+            r.halt
           end
 
-          file = RACK_FILES.new nil
-          s, h, b = if Rack.release > '2'
-            file.serving(r, path)
-          else
-            file.path = path
-            file.serving(env)
-          end
-
-          res.status = opts[:status] || s
+          res.status = status || s
           headers.delete(RodaResponseHeaders::CONTENT_LENGTH)
           headers.replace(h.merge!(headers))
           r.halt res.finish_with_body(b)
-        rescue Errno::ENOENT
-          response.status = 404
-          r.halt
         end
       end
     end

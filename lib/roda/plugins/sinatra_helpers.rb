@@ -297,9 +297,10 @@ class Roda
         end
 
         # Backwards compatibility for callers of r.send_file.
-        def send_file(path, opts = OPTS)
-          scope.send_file(path, opts)
+        def send_file(*a)
+          scope.send_file(*a)
         end
+        ruby2_keywords(:send_file) if respond_to?(:ruby2_keywords, true) # simplecov:disable
 
         # Generates the absolute URI for a given path in the app.
         # Takes Rack routers and reverse proxies into account.
