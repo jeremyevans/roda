@@ -1,6 +1,6 @@
 # frozen-string-literal: true
 
-# RODA4: Remove plugin
+Roda::RodaPlugins.warn("The static plugin is deprecated and will be removed in Roda 4. Switch to the public plugin, or use the Rack::Static middleware directly.", uplevel: 5)
 
 require 'rack/static'
 

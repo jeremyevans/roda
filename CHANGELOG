@@ -1,5 +1,7 @@
 === master
 
+* Deprecate the static plugin (jeremyevans)
+
 * Add sinatra_helpers plugin absolute_redirects and prefixed_redirects keyword arguments (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for sinatra_helpers plugin (jeremyevans)
