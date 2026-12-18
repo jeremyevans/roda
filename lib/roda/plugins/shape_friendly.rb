@@ -21,7 +21,7 @@ class Roda
     # which stores the data in the Rack environment.
     #
     # To register instance variables set in your applications routing tree,
-    # use a +:scope_instance_variables+ option when loading the plugin,
+    # use a +:scope_instance_variables+ argument when loading the plugin,
     # listing the instance variable symbols you are setting in the route
     # block scope:
     #
@@ -56,9 +56,13 @@ class Roda
 
       # Set the Roda application to create the private
       # _initialize_nil_instance_variables for the plugin to use.
-      def self.configure(app, opts=OPTS)
-        if scope_ivs = opts[:scope_instance_variables]
-          app.opts[:shape_friendly_scope_instance_variables] = Array(scope_ivs).dup.freeze
+      def self.configure(app, opts=(no_positional_opts = true; OPTS),
+          scope_instance_variables: opts[:scope_instance_variables],
+          **kw)
+        RodaPlugins.check_keywords("the shape_friendly plugin", no_positional_opts, opts, kw)
+
+        if scope_instance_variables
+          app.opts[:shape_friendly_scope_instance_variables] = Array(scope_instance_variables).dup.freeze
         end
 
         app.instance_exec do
