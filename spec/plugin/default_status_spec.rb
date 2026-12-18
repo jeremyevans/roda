@@ -63,10 +63,10 @@ describe "default_status plugin" do
     proc{app(:default_status)}.must_raise Roda::RodaError
   end
 
-  [true, false].each do |warn_arity|
-    send(warn_arity ? :deprecated : :it, "works with blocks with invalid arity") do
+  [true, :warn].each do |warn_arity|
+    deprecated "works with blocks with invalid arity with check_arity: #{warn_arity.inspect}" do
       app(:bare) do
-        opts[:check_arity]  = :warn if warn_arity
+        opts[:check_arity] = warn_arity
         plugin :default_status do |r|
           201
         end
