@@ -1,5 +1,11 @@
 === master
 
+* Deprecate passing non-lowercase strings as status_handler keep_headers argument (jeremyevans)
+
+* Deprecate using status_handler block that accepts arguments (jeremyevans)
+
+* Add keyword arguments and deprecate positional hash for status_handler plugin (jeremyevans)
+
 * Deprecate the static plugin (jeremyevans)
 
 * Add sinatra_helpers plugin absolute_redirects and prefixed_redirects keyword arguments (jeremyevans)

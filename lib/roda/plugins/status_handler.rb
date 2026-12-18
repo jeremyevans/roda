@@ -3,12 +3,9 @@
 #
 class Roda
   module RodaPlugins
-    # The status_handler plugin adds a +status_handler+ method which sets a
+    # The status_handler plugin adds a +status_handler+ class method which sets a
     # block that is called whenever a response with the relevant response code
-    # with an empty body would be returned.
-    #
-    # This plugin does not support providing the blocks with the plugin call;
-    # you must provide them to status_handler calls afterwards:
+    # with an empty body would be returned:
     #
     #   plugin :status_handler
     #
@@ -25,7 +22,7 @@ class Roda
     #   end
     #
     # Before a block is called, any existing headers on the response will be
-    # cleared, unless the +:keep_headers+ option is used.  If the +:keep_headers+
+    # cleared, unless the +keep_headers+ argument is used.  If the +keep_headers+
     # option is used, the value should be an array, and only the headers listed
     # in the array will be kept.
     module StatusHandler
@@ -40,19 +37,31 @@ class Roda
         RodaPlugins.opt_attr_reader(self, :status_handler, name: :status_handlers)
 
         # Install the given block as a status handler for the given HTTP response code.
-        def status_handler(code, opts=OPTS, &block)
-          # For backwards compatibility, pass request argument if block accepts argument
+        def status_handler(code, opts=(no_positional_opts = true; OPTS),
+            keep_headers: opts[:keep_headers],
+            **kw, &block)
+          RodaPlugins.check_keywords("the status_handler plugin", no_positional_opts, opts, kw)
+
           arity = block.arity == 0 ? 0 : 1
-          handle_headers = case keep_headers = opts[:keep_headers]
+
+          if arity == 1
+            RodaPlugins.warn("The status_handler block will no longer yield an argument in Roda 4.")
+          end
+
+          handle_headers = case keep_headers
           when nil, false
             CLEAR_HEADERS
           when Array
             if Rack.release >= '3'
+              prev_keep_headers = keep_headers
               keep_headers = keep_headers.map(&:downcase)
+              if prev_keep_headers != keep_headers
+                RodaPlugins.warn("The keep_headers argument will only support lowercase headers in Roda 4.")
+              end
             end
             lambda{|headers| headers.delete_if{|k,_| !keep_headers.include?(k)}}
           else
-            raise RodaError, "Invalid :keep_headers option"
+            raise RodaError, "Invalid keep_headers argument"
           end
 
           meth = define_roda_method(:"_roda_status_handler__#{code}", arity, &block)
