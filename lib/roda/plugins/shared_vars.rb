@@ -25,7 +25,7 @@ class Roda
     #     end
     #   end
     #
-    # If you pass a hash to shared, it will update the shared
+    # If you pass a hash to +shared+, it will update the shared
     # vars with the content of the hash:
     #
     #   route do |r|
@@ -35,7 +35,7 @@ class Roda
     #     end
     #   end
     #
-    # You can also pass a block to shared, which will set the
+    # You can also pass both a hash and a block to +shared+, which will set the
     # shared variables only for the given block, restoring the
     # previous shared variables afterward:
     #
