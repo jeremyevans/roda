@@ -154,13 +154,25 @@ describe "sinatra_helpers plugin" do
       header(RodaResponseHeaders::LOCATION, '/bar', 'SCRIPT_NAME'=>'/foo', 'REQUEST_METHOD'=>'POST').must_equal '/foo/bar'
     end
 
-    it 'respects :absolute_redirects option' do
+    it 'respects :absolute_redirects plugin argument' do
+      sin_app{|_| redirect}
+      app.plugin :sinatra_helpers, absolute_redirects: true
+      header(RodaResponseHeaders::LOCATION, '/bar', 'HTTP_HOST'=>'example.org', 'SCRIPT_NAME'=>'/foo', 'REQUEST_METHOD'=>'POST').must_equal 'http://example.org/foo/bar'
+    end
+
+    it 'respects :prefixed_redirects plugin argument' do
+      sin_app{|_| redirect "/bar"}
+      app.plugin :sinatra_helpers, prefixed_redirects: true
+      header(RodaResponseHeaders::LOCATION, 'SCRIPT_NAME'=>'/foo').must_equal '/foo/bar'
+    end
+
+    it 'respects :absolute_redirects application option' do
       sin_app{|_| redirect}
       app.opts[:absolute_redirects] = true
       header(RodaResponseHeaders::LOCATION, '/bar', 'HTTP_HOST'=>'example.org', 'SCRIPT_NAME'=>'/foo', 'REQUEST_METHOD'=>'POST').must_equal 'http://example.org/foo/bar'
     end
 
-    it 'respects :prefixed_redirects option' do
+    it 'respects :prefixed_redirects application option' do
       sin_app{|_| redirect "/bar"}
       app.opts[:prefixed_redirects] = true
       header(RodaResponseHeaders::LOCATION, 'SCRIPT_NAME'=>'/foo').must_equal '/foo/bar'

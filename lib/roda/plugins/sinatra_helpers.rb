@@ -5,21 +5,25 @@ require 'rack/mime'
 #
 class Roda
   module RodaPlugins
-    # The sinatra_helpers plugin ports most of the helper methods
-    # defined in Sinatra::Helpers to Roda, other than those
-    # helpers that were already covered by other plugins such
-    # as caching and streaming.
+    # The sinatra_helpers plugin ports some of the helper methods
+    # defined in Sinatra::Helpers as of December 2014 to Roda.
     #
-    # Unlike Sinatra, the helper methods are added to either
+    # Unlike in Sinatra, the helper methods are added to either
     # the request or response classes instead of directly to
     # the scope of the route block.  However, for consistency
     # with Sinatra, delegate methods are added to the scope
     # of the route block that call the methods on the request
     # or response.  If you do not want to pollute the namespace
     # of the route block, you should load the plugin with the
-    # <tt>delegate: false</tt> option:
+    # <tt>delegate: false</tt> argument:
     #
     #   plugin :sinatra_helpers, delegate: false
+    #
+    # You can also use the +absolute_redirects+ and +prefixed_redirects+
+    # keyword arguments when loading the plugin:
+    #
+    # +absolute_redirects+ :: Use an absolute URL when redirecting
+    # +prefixed_redirects+ :: Prefix path with script name when redirecting
     #
     # == Class Methods Added
     #
@@ -34,71 +38,67 @@ class Roda
     #
     # In addition to adding the following methods, this changes
     # +redirect+ to use a 303 response status code by default for
-    # HTTP 1.1 non-GET requests, and to automatically use
-    # absolute URIs if the +:absolute_redirects+ Roda class option
-    # is true, and to automatically prefix redirect paths with the
-    # script name if the +:prefixed_redirects+ Roda class option is
-    # true.
+    # HTTP 1.1 non-GET requests.
     #
-    # When adding delegate methods, a logger method is added to
-    # the route block scope that calls the logger method on the request.
+    # When adding delegate methods, a +logger+ method is added to
+    # the route block scope that calls the +logger+ method on the request.
     # 
-    # === back
+    # === +back+
     #
     # +back+ is an alias to referrer, so you can do:
     #
-    #   redirect back
+    #   r.redirect r.back
     #
-    # === error
+    # === +error+
     #
     # +error+ sets the response status code to 500 (or a status code you provide),
     # and halts the request.  It takes an optional body:
     #
-    #   error           # 500 response, empty boby
-    #   error 501       # 501 response, empty body
-    #   error 'b'       # 500 response, 'b' body
-    #   error 501, 'b'  # 501 response, 'b' body
+    #   r.error           # 500 response, empty boby
+    #   r.error 501       # 501 response, empty body
+    #   r.error 'b'       # 500 response, 'b' body
+    #   r.error 501, 'b'  # 501 response, 'b' body
     #
-    # === not_found
+    # === +not_found+
     #
     # +not_found+ sets the response status code to 404 and halts the request.
     # It takes an optional body:
     #
-    #   not_found      # 404 response, empty body
-    #   not_found 'b'  # 404 response, 'b' body
+    #   r.not_found      # 404 response, empty body
+    #   r.not_found 'b'  # 404 response, 'b' body
     #
-    # === uri
+    # === +uri+
     #
     # +uri+ by default returns absolute URIs that are prefixed
     # by the script name:
     #
-    #   request.script_name # => '/foo'
-    #   uri '/bar'          # => 'http://example.org/foo/bar'
+    #   r.script_name # => '/foo'
+    #   r.uri '/bar'          # => 'http://example.org/foo/bar'
     #
     # You can turn of the absolute or script name prefixing if you want:
     #
-    #   uri '/bar', false        # => '/foo/bar'
-    #   uri '/bar', true, false  # => 'http://example.org/bar'
-    #   uri '/bar', false, false # => '/bar'
+    #   r.uri '/bar', false        # => '/foo/bar'
+    #   r.uri '/bar', true, false  # => 'http://example.org/bar'
+    #   r.uri '/bar', false, false # => '/bar'
     #
     # This method is aliased as +url+ and +to+.
     #
-    # === send_file
+    # === +send_file+
     #
     # See send_file plugin documentation for details.
     #
     # == Response Methods Added
     #
-    # === body
+    # === +body+
     #
     # When called with an argument or block, +body+ sets the body, otherwise
     # it returns the body:
     #
-    #   body      # => []
-    #   body('b') # set body to 'b'
-    #   body{'b'} # set body to 'b', but don't call until body is needed
+    #   response.body      # => []
+    #   response.body('b') # set body to 'b'
+    #   response.body{'b'} # set body to 'b', but don't call until body is needed
     #
-    # === body=
+    # === +body=+
     #
     # +body+ sets the body to the given value:
     #
@@ -107,45 +107,45 @@ class Roda
     # This method is not delegated to the scope of the route block,
     # call +body+ with an argument to set the value.
     #
-    # === status
+    # === +status++++
     #
     # When called with an argument, +status+ sets the status, otherwise
     # it returns the status:
     #
-    #   status      # => 200
-    #   status(301) # sets status to 301
+    #   response.status      # => 200
+    #   response.status(301) # sets status to 301
     #
-    # === headers
+    # === +headers+
     #
     # When called with an argument, +headers+ merges the given headers
     # into the current headers, otherwise it returns the headers:
     #
-    #   headers['Foo'] = 'Bar'
-    #   headers 'Foo' => 'Bar'
+    #   response.headers['Foo'] = 'Bar'
+    #   response.headers('Foo' => 'Bar')
     #
-    # === mime_type
+    # === +mime_type+
     #
-    # +mime_type+ just calls the Roda class method to get the mime_type.
+    # +response.mime_type+ calls the Roda class method to get the mime_type.
     #
-    # === content_type
+    # === +content_type+
     #
     # When called with an argument, +content_type+ sets the Content-Type
     # based on the argument, otherwise it returns the Content-Type.
     #
-    #   mime_type             # => 'text/html'
-    #   mime_type 'csv'       # set Content-Type to 'text/csv'
-    #   mime_type :csv        # set Content-Type to 'text/csv'
-    #   mime_type '.csv'      # set Content-Type to 'text/csv'
-    #   mime_type 'text/csv'  # set Content-Type to 'text/csv'
+    #   content_type             # => 'text/html'
+    #   content_type 'csv'       # set Content-Type to 'text/csv'
+    #   content_type :csv        # set Content-Type to 'text/csv'
+    #   content_type '.csv'      # set Content-Type to 'text/csv'
+    #   content_type 'text/csv'  # set Content-Type to 'text/csv'
     #
-    # Options:
+    # Keyword arguments:
     #
-    # :charset :: Set the charset for the mime type to the given charset, if the charset is
-    #             not already set in the mime type.
-    # :default :: Uses the given type if the mime type is not known.  If this option is not
-    #             used and the mime type is not known, an exception will be raised.
+    # +charset+ :: Set the charset for the mime type to the given charset, if the charset is
+    #              not already set in the mime type.
+    # +default+ :: Uses the given type if the mime type is not known.  If this argument is not
+    #              used and the mime type is not known, an exception will be raised.
     #
-    # === attachment
+    # === +attachment+
     #
     # See response_attachment plugin for details.
     #
@@ -153,12 +153,12 @@ class Roda
     #
     # This adds the following predicate methods for checking the status:
     #
-    #   informational?  # 100-199
-    #   success?        # 200-299
-    #   redirect?       # 300-399
-    #   client_error?   # 400-499
-    #   not_found?      # 404
-    #   server_error?   # 500-599
+    #   response.informational?  # 100-199
+    #   response.success?        # 200-299
+    #   response.redirect?       # 300-399
+    #   response.client_error?   # 400-499
+    #   response.not_found?      # 404
+    #   response.server_error?   # 500-599
     #
     # If the status has not yet been set for the response, these will
     # return +nil+.
@@ -192,21 +192,25 @@ class Roda
     # FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
     # OTHER DEALINGS IN THE SOFTWARE.
     module SinatraHelpers
-      # Depend on the status_303 plugin.
       def self.load_dependencies(app, _opts = nil)
         app.plugin :status_303
         app.plugin :send_file
       end
 
-      # Add delegate methods to the route block scope
-      # calling request or response methods, unless the
-      # :delegate option is false.
-      def self.configure(app, opts=OPTS)
-        app.send(:include, DelegateMethods) unless opts[:delegate] == false
+      def self.configure(app, opts=(no_positional_opts = true; OPTS),
+          delegate: opts[:delegate],
+          absolute_redirects: nil,
+          prefixed_redirects: nil,
+          **kw)
+        RodaPlugins.check_keywords("the sinatra_helpers plugin", no_positional_opts, opts, kw)
+
+        app.send(:include, DelegateMethods) unless delegate == false
+        app.opts[:absolute_redirects] = absolute_redirects unless absolute_redirects.nil?
+        app.opts[:prefixed_redirects] = prefixed_redirects unless prefixed_redirects.nil?
       end
 
       # Class used when the response body is set explicitly, instead
-      # of using Roda's default body array and response.write to
+      # of using Roda's default body array and +response.write+ to
       # write to it.
       class DelayedBody
         # Save the block that will return the body, it won't be
@@ -259,6 +263,22 @@ class Roda
       module ClassMethods
         RodaPlugins.opt_attr_reader(self, :absolute_redirects, name: :absolute_redirects?)
         RodaPlugins.opt_attr_reader(self, :prefixed_redirects, name: :prefixed_redirects?)
+
+        # If a type and value are given, set the value in Rack's MIME registry.
+        # If only a type is given, lookup the type in Rack's MIME registry and
+        # return it.
+        def mime_type(type=nil || (return), value = nil)
+          type = type.to_s
+          return type if type.include?('/')
+
+          type = ".#{type}" unless type.start_with?(".")
+
+          if value
+            Rack::Mime::MIME_TYPES[type] = value
+          else
+            Rack::Mime.mime_type(type, nil)
+          end
+        end
       end
 
       module RequestMethods
@@ -287,7 +307,8 @@ class Roda
           error(404, body)
         end
 
-        # If the absolute_redirects or :prefixed_redirects roda class options has been set, respect those
+        # Consider the +absolute_redirects+ or +prefixed_redirects+ plugin arguments when
+        # building the path to redirect to.
         # and update the path.
         def redirect(path=(no_add_script_name = true; default_redirect_path), status=default_redirect_status)
           absolute_redirects = roda_class.absolute_redirects?
@@ -306,14 +327,17 @@ class Roda
         # Takes Rack routers and reverse proxies into account.
         def uri(addr = nil, absolute = true, add_script_name = true)
           addr = addr.to_s if addr
+          # RODA4: use match?
           return addr if addr =~ /\A[A-z][A-z0-9\+\.\-]*:/
           uri = if absolute
-            h = if @env.has_key?("HTTP_X_FORWARDED_HOST") || port != (ssl? ? 443 : 80)
+            ssl = ssl?
+            # RODA4: Stop checking HTTP_X_FORWARDED_HOST
+            h = if @env.has_key?("HTTP_X_FORWARDED_HOST") || port != (ssl ? 443 : 80)
               host_with_port
             else
               host
             end
-            ["http#{'s' if ssl?}://#{h}"]
+            ["http#{'s' if ssl}://#{h}"]
           else
             ['']
           end
@@ -409,21 +433,6 @@ class Roda
         # Whether or not the status is set to 404. Returns nil if status not yet set.
         def not_found?
           @status == 404 if @status
-        end
-      end
-
-      module ClassMethods
-        # If a type and value are given, set the value in Rack's MIME registry.
-        # If only a type is given, lookup the type in Rack's MIME registry and
-        # return it.
-        def mime_type(type=nil || (return), value = nil)
-          return type.to_s if type.to_s.include?('/')
-          type = ".#{type}" unless type.to_s[0] == ?.
-          if value
-            Rack::Mime::MIME_TYPES[type] = value
-          else
-            Rack::Mime.mime_type(type, nil)
-          end
         end
       end
 

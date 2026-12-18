@@ -1,5 +1,9 @@
 === master
 
+* Add sinatra_helpers plugin absolute_redirects and prefixed_redirects keyword arguments (jeremyevans)
+
+* Add keyword arguments and deprecate positional hash for sinatra_helpers plugin (jeremyevans)
+
 * Add keyword arguments and deprecate positional hash for shape_friendly plugin (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for send_file method in send_file plugin (jeremyevans)
