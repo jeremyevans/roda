@@ -3,6 +3,10 @@ require_relative "spec_helper"
 require 'tmpdir'
 
 describe "plugins" do
+  after(:all) do
+    Roda::RodaPlugins.instance_variable_get(:@plugins).instance_variable_get(:@hash).delete(:foo)
+  end
+
   it "should be able to override class, instance, response, and request methods, and execute configure method" do
     c = Module.new do
       self::ClassMethods = Module.new do
@@ -76,6 +80,18 @@ describe "plugins" do
     proc{app.plugin :foo, 1}.must_output(nil, /does not accept arguments or a block/)
     @app = nil
     proc{app.plugin(:foo){}}.must_output(nil, /does not accept arguments or a block/)
+
+    begin
+      Roda::RodaPlugins.singleton_class.alias_method(:warn, :orig_warn)
+      prefix = if __FILE__.end_with?($0)
+        $0
+      else
+        __FILE__
+      end
+      proc{app.plugin(:foo){}}.must_output(nil, /\A#{Regexp.escape(prefix)}:#{__LINE__}: warning: .*does not accept arguments or a block/)
+    ensure
+      Roda::RodaPlugins.singleton_class.alias_method(:warn, :spec_warn)
+    end if Thread.respond_to?(:each_caller_location)
   end
 
   it "should raise error if attempting to load an invalid plugin" do

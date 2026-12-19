@@ -12,12 +12,30 @@ class Roda
     # Stores registered plugins
     @plugins = RodaCache.new
 
-    class << self
-      # Make warn a public method, as it is used for deprecation warnings.
-      # Roda::RodaPlugins.warn can be overridden for custom handling of
-      # deprecation warnings.
-      public :warn
+    if Thread.respond_to?(:each_caller_location)
+      RODA_LIB_DIR = File.dirname(__dir__)
+      private_constant :RODA_LIB_DIR
+
+      # Make warnings include the first caller external to Roda, if there is one
+      def self.warn(msg, uplevel: nil)
+        Thread.each_caller_location do |loc|
+          path = loc.path
+          unless path.start_with?(RODA_LIB_DIR) || loc.label.start_with?("Kernel")
+            msg = "#{path}:#{loc.lineno}: warning: #{msg}"
+            uplevel = nil
+            break
+          end
+        end
+
+        super
+      end
+    # simplecov:disable
+    else
+      class << self
+        public :warn
+      end
     end
+    # simplecov:disable
 
     # If the registered plugin already exists, use it.  Otherwise,
     # require it and return it.  This raises a LoadError if such a

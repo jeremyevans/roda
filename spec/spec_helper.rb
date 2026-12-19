@@ -60,10 +60,21 @@ end
 RodaResponseHeaders = Roda::RodaResponseHeaders
 
 $RODA_WARN = true
-def (Roda::RodaPlugins).warn(s, uplevel: nil)
-  return unless $RODA_WARN
-  $stderr.puts s
-  puts caller.grep(/_spec\.rb:\d+:/)
+module Roda::RodaPlugins
+  if Thread.respond_to?(:each_caller_location)
+    singleton_class.alias_method :orig_warn, :warn
+    singleton_class.alias_method :warn, :warn
+  end
+
+  def self.warn(s, uplevel: nil)
+    return unless $RODA_WARN
+    $stderr.puts s
+    puts caller.grep(/_spec\.rb:\d+:/)
+  end
+
+  if Thread.respond_to?(:each_caller_location)
+    singleton_class.alias_method :spec_warn, :warn
+  end
 end
 
 if ENV['RODA_RACK_SESSION_COOKIE'] != '1'

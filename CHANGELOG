@@ -1,5 +1,7 @@
 === master
 
+* Change RodaPlugins.warn to include path and line number of first external caller (jeremyevans)
+
 * Improve type_routing plugin performance by storing configuration in struct instead of hash (jeremyevans)
 
 * Check supported options passed to type_routing plugin (jeremyevans)
