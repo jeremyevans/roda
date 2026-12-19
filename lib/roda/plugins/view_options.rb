@@ -20,10 +20,10 @@ class Roda
     #     end
     #   end
     #
-    # The options you specify via the set_view_options and
-    # set_layout_options methods have higher precedence than
+    # The options you specify via the +set_view_options+ and
+    # +set_layout_options+ methods have higher precedence than
     # the render plugin options, but lower precedence than options
-    # you directly pass to the view/render methods.
+    # you directly pass to the +view+ and +render+ methods.
     #
     # = View Subdirectories
     #
@@ -63,7 +63,7 @@ class Roda
     # automatic HTML escaping for <tt><%= %></tt> tags via the
     # render plugin's +:escape+ option, but you want to switch to
     # using the +:escape+ option, you can now do so without making
-    # all changes at once.  With set_view_options, you can now
+    # all changes at once.  With +set_view_options+, you can now
     # specify escaping or not on a per branch basis in the routing
     # tree:
     #
