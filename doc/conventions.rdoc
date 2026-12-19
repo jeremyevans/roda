@@ -4,6 +4,9 @@ This guide goes over conventions for directory layout and file layout for Roda a
 You are free to ignore these conventions, they mostly exist to help users who are unsure how
 to structure their Roda applications.
 
+If you are looking for a prebuild-structure using these conventions, consider
+using {roda-sequel-stack}[https://github.com/jeremyevans/roda-sequel-stack].
+
 == Directory Layout
 
 Which directory layout to use should reflect the size of your application.
@@ -29,19 +32,19 @@ So, if your application is named +FooBar+, you should use +foo_bar.rb+.
 
 +config.ru+ should contain the code the webserver uses to determine which application to run.
 
-+views/+ should contain your template files.  This assumes you are using the +render+ plugin
++views/+ should contain your template files.  This assumes you are using the render plugin
 and server-side rendering.  If you are creating a single page application and just serving
 JSON, then you won't need a +views+ directory.  For small applications, all view files should be
 in the +views+ directory.
 
-+public/+ should contain any static files that should be served directly by the webserver.
-Again, for pure JSON applications, you won't need a +public+ directory.
++public/+ should contain any static files that should be served directly by the webserver
+or via the public plugin.  For pure JSON applications, you won't need a +public+ directory.
 
 +assets/+ should contain the source files for your CSS and javascript assets.  If you are
-not using the +assets+ plugin, you won't need an +assets+ directory.
+not using the assets plugin, you won't need an +assets+ directory.
 
 +db.rb+ should contain the minimum code to setup a database connection, without loading any of
-the applications models.  This can be required in cases where you don't want the models loaded,
+the application's models.  This can be required in cases where you don't want the models loaded,
 such as when running migrations. This file should be required by +models.rb+.
 
 +models.rb+ should contain all code related to your ORM.  This file should be required
@@ -59,7 +62,7 @@ to have a single file for your model tests, and a single file for your web/integ
 
 +Rakefile+ should contain the rake tasks for the application.  The convention is that the
 default rake task will run all specs/tests related to the application.  If you are using
-the +assets+ plugin, you should have an <tt>assets:precompile</tt> task for precompiling
+the assets plugin, you should have an <tt>assets:precompile</tt> task for precompiling
 assets.
 
 === Large Applications
@@ -86,8 +89,7 @@ Large applications generally need more structure:
 
 For larger apps, the +Rakefile+, +assets/+, +migrate+, +models.rb+, +models/+, +public/+, remain the same.
 
-+app_name.rb+ should use the +hash_branch_view_subdir+ plugin (which builds on the +hash_branches+ and
-+view_options+ plugin), or the +multi_run+ plugin.
++app_name.rb+ should use the hash_branches plugin or the multi_run plugin.
 The routes used by the +hash_branches+ or +multi_run+ should be stored in routing files in the +routes/+
 directory, with one file per prefix.
 
@@ -95,8 +97,7 @@ For specs/tests, you should have +spec/models/+ and +spec/web/+, with one file p
 and one file per prefix in +spec/web/+. Substitute +spec+ with +test+ if that is what you are using as the
 name of the directory.
 
-You should have a separate view subdirectory per prefix. With the +hash_branch_view_subdir+, the application
-will automatically set a separate view subdirectory per routing tree branch.
+You should have a separate view subdirectory per prefix.
 
 +helpers/+ should be used to store helper methods for your application, that you call in your routing files
 and views.  In a small application, these methods should just be specified in +app_name.rb+
@@ -104,14 +105,15 @@ and views.  In a small application, these methods should just be specified in +a
 === Really Large Applications
 
 For very large applications, it's expected that there will be deviations from these conventions. However,
-it is recommended to use the +hash_branch_view_subdir+ or +multi_run+ plugins to organize your application, and have
+it is recommended to use the hash_branches or multi_run plugins to organize your application, and have
 subdirectories in the +routes/+ directory, and nested subdirectories in the +views/+ directory.
 
 == Roda Application File Layout
 
 === Small Applications
 
-For a small application, the convention in Roda is to layout your Roda application file (+app_name.rb+) like this:
+For a small application, the convention in Roda is to structure your Roda application file
+(+app_name.rb+) like this:
 
   require 'roda'
   require_relative 'models'
@@ -125,6 +127,7 @@ For a small application, the convention in Roda is to layout your Roda applicati
     plugin :assets
 
     route do |r|
+      r.assets
       # ...
     end
 
@@ -133,8 +136,8 @@ For a small application, the convention in Roda is to layout your Roda applicati
     end
   end
 
-You should first require +roda+ and +./models+, followed by any other libraries needed by the
-application.
+You should first require +roda+ and any other libraries needed by the application, as well
+as the +models+ file.
 
 You should subclass Roda and make the application's name the name of the Roda subclass.
 Inside the subclass, you first define the constants used by the application.  Then you add
@@ -156,10 +159,11 @@ For larger applications, there are some slight changes to the Roda application f
 
     plugin :render, escape: true, layout: './layout'
     plugin :assets
-    plugin :hash_branch_view_subdir
+    plugin :hash_branches
     Dir['routes/*.rb'].each{|f| require_relative f}
 
     route do |r|
+      r.assets
       r.hash_branches('')
 
       r.root do
@@ -170,8 +174,8 @@ For larger applications, there are some slight changes to the Roda application f
     Dir['helpers/*.rb'].each{|f| require_relative f}
   end
 
-After loading the +hash_branch_view_subdir+ plugin, you require all of your
-routing files.  Inside your route block, instead of defining your routes, you just call
+After loading the hash_branches plugin, you require all of your
+routing files.  Inside your route block, instead of defining your routes, you call
 +r.hash_branches+, which will dispatch to all of your routing files.  After your route
 block, you require all of your helper files containing the instance methods for your
 route block or views, instead of defining the methods directly.
