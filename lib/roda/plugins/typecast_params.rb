@@ -18,9 +18,9 @@ class Roda
     #
     #   val = typecast_params.pos_int('key')
     #
-    # As +typecast_params+ is a fairly long method name, and may be a method you call
-    # frequently, you may want to consider aliasing it to something more terse in your
-    # application, such as +tp+.
+    # As +typecast_params+ is a fairly long method name, and may be a method called
+    # frequently in the routing tree, you may want to consider aliasing it to something
+    # more terse in your application, such as +tp+.
     #
     # typecast_params offers support for default values:
     #
@@ -33,11 +33,11 @@ class Roda
     # the related form.  Use of typecast_params for the conversion handles both cases.
     #
     # In many cases, parameters should be required, and if they aren't submitted, that
-    # should be considered an error.  typecast_params handles this with ! methods:
+    # should be considered an error.  typecast_params handles this with <tt>!</tt> methods:
     #
     #   val = typecast_params.pos_int!('key')
     #
-    # These ! methods raise an error instead of returning +nil+, and do not allow defaults.
+    # These <tt>!</tt> methods raise an error instead of returning +nil+, and do not allow defaults.
     #
     # The errors raised by this plugin use a specific exception class,
     # +Roda::RodaPlugins::TypecastParams::Error+.  This allows you to handle
@@ -56,7 +56,7 @@ class Roda
     #   val1 = typecast_params.pos_int('key1')
     #   val2 = typecast_params.pos_int('key2')
     #
-    # The ! methods also support arrays, ensuring that all parameters have a value:
+    # The <tt>!</tt> methods also support arrays, ensuring that all parameters have a value:
     #
     #   val1, val2 = typecast_params.pos_int!(['key1', 'key2'])
     #
@@ -92,32 +92,32 @@ class Roda
     #
     # There are many built in methods for type conversion:
     #
-    # any :: Returns the value as is without conversion
-    # str :: Raises if value is not already a string
-    # nonempty_str :: Raises if value is not already a string, and converts
-    #                 the empty string or string containing only whitespace to +nil+
-    # bool :: Converts entry to boolean if in one of the recognized formats:
-    #         nil :: nil, ''
-    #         true :: true, 1, '1', 't', 'true', 'yes', 'y', 'on' # case insensitive
-    #         false :: false, 0, '0', 'f', 'false', 'no', 'n', 'off' # case insensitive
-    #         If not in one of those formats, raises an error.
-    # int :: Converts value to integer using +to_i+ (note that invalid input strings will be
-    #        returned as 0)
-    # pos_int :: Converts value using +to_i+, but non-positive values are converted to +nil+
-    # Integer :: Converts value to integer using <tt>Kernel::Integer</tt>, with base 10 for
-    #            string inputs, and a check that the output value is equal to the input
-    #            value for numeric inputs.
-    # float :: Converts value to float using +to_f+ (note that invalid input strings will be
-    #          returned as 0.0)
-    # Float :: Converts value to float using <tt>Kernel::Float(value)</tt>
-    # Hash :: Raises if value is not already a hash
-    # date :: Converts value to Date using <tt>Date.parse(value)</tt>
-    # time :: Converts value to Time using <tt>Time.parse(value)</tt>
-    # datetime :: Converts value to DateTime using <tt>DateTime.parse(value)</tt>
-    # file :: Raises if value is not already a hash with a :tempfile key whose value
-    #         responds to +read+ (this is the format rack uses for uploaded files).
+    # +any+ :: Returns the value as is without conversion
+    # +str+ :: Raises if value is not already a string
+    # +nonempty_str+ :: Raises if value is not already a string, and converts
+    #                   the empty string or string containing only whitespace to +nil+
+    # +bool+ :: Converts entry to boolean if in one of the recognized formats:
+    #           +nil+ :: +nil+, ''
+    #           +true+ :: +true+, 1, '1', 't', 'true', 'yes', 'y', 'on' # case insensitive
+    #           +false+ :: +false+, 0, '0', 'f', 'false', 'no', 'n', 'off' # case insensitive
+    #           If not in one of those formats, raises an error.
+    # +int+ :: Converts value to integer using +to_i+ (note that invalid input strings will be
+    #          returned as 0)
+    # +pos_int+ :: Converts value using +to_i+, but non-positive values are converted to +nil+
+    # +Integer+ :: Converts value to integer using <tt>Kernel::Integer</tt>, with base 10 for
+    #              string inputs, and a check that the output value is equal to the input
+    #              value for numeric inputs.
+    # +float+ :: Converts value to float using +to_f+ (note that invalid input strings will be
+    #            returned as 0.0)
+    # +Float+ :: Converts value to float using <tt>Kernel::Float(value)</tt>
+    # +Hash+ :: Raises if value is not already a hash
+    # +date+ :: Converts value to Date using <tt>Date.parse(value)</tt>
+    # +time+ :: Converts value to Time using <tt>Time.parse(value)</tt>
+    # +datetime+ :: Converts value to DateTime using <tt>DateTime.parse(value)</tt>
+    # +file+ :: Raises if value is not already a hash with a <tt>:tempfile</tt> key whose value
+    #           responds to +read+ (this is the format Rack uses for uploaded files).
     #
-    # All of these methods also support ! methods (e.g. +pos_int!+), and all of them can be
+    # All of these methods also support <tt>!</tt> methods (e.g. +pos_int!+), and all of them can be
     # used in the +array+ and +array!+ methods to support arrays of values.
     #
     # Since parameter hashes can be nested, the <tt>[]</tt> method can be used to access nested
@@ -189,8 +189,8 @@ class Roda
     # +convert!+ and +convert_each!+ only return values you explicitly specify for conversion
     # inside the passed block.
     # 
-    # You can specify the +:symbolize+ option to +convert!+ or +convert_each!+, which will
-    # symbolize the resulting hash keys:
+    # You can specify the <tt>symbolize: true</tt> argument to +convert!+ or +convert_each!+,
+    # which will symbolize the resulting hash keys:
     #
     #   converted_params = typecast_params.convert!(symbolize: true) do |tp|
     #     tp.int('page')
@@ -208,20 +208,20 @@ class Roda
     #
     #   # converted_params:
     #   # {
-    #   #   :page => 1,
-    #   #   :artist_id => 2,
-    #   #   :album_ids => [3, 4],
-    #   #   :sales => {
-    #   #     :num_sold => 5,
-    #   #     :num_shipped => 6
+    #   #   page: 1,
+    #   #   artist_id: 2,
+    #   #   album_ids: [3, 4],
+    #   #   sales: {
+    #   #     num_sold: 5,
+    #   #     num_shipped: 6
     #   #   },
-    #   #   :members => [
-    #   #      {:first_name => 'Foo', :last_name => 'Bar'},
-    #   #      {:first_name => 'Baz', :last_name => 'Quux'}
+    #   #   members: [
+    #   #      {first_name: 'Foo', last_name: 'Bar'},
+    #   #      {first_name: 'Baz', last_name: 'Quux'}
     #   #   ]
     #   # }
     #
-    # Using the +:symbolize+ option makes it simpler to transition from untrusted external
+    # Using the +symbolize+ argument makes it simpler to transition from untrusted external
     # data (string keys), to semitrusted data that can be used internally (trusted in the sense that
     # the expected types are used, not that you trust the values).
     #
@@ -236,20 +236,20 @@ class Roda
     # call fails, it will skip the reminder of the block.
     #
     # Be aware that when you use +convert!+ and +convert_each!+, the conversion methods called
-    # inside the block may return nil if there is a error raised, and nested calls to
+    # inside the block may return +nil+ if there is a error raised, and nested calls to
     # +convert!+ and +convert_each!+ may not return values.
     #
     # When loading the typecast_params plugin, a subclass of +TypecastParams::Params+ is created
     # specific to the Roda application.  You can add support for custom types by passing a block
     # when loading the typecast_params plugin.  This block is executed in the context of the
     # subclass, and calling +handle_type+ in the block can be used to add conversion methods.
-    # +handle_type+ accepts a type name, an options hash, and the block used to convert the type.
-    # Supported options are:
-    # +:invalid_value_message+ :: The message to use for type conversions that result in a nil value
-    #                             (a space and the parameter name is appended to this).
-    # +:max_input_bytesize+ :: The maximum bytesize of string input.
+    # +handle_type+ accepts a type name, keyword arguments, and the block used to convert the type.
+    # Keyword arguments:
+    # +invalid_value_message+ :: The message to use for type conversions that result in a +nil+ value
+    #                            (a space and the parameter name is appended to this).
+    # +max_input_bytesize+ :: The maximum bytesize of string input.
     # 
-    # You can override the invalid value message of an existing type using the
+    # You can override the invalid value message_of an existing type using the
     # +invalid_value_message+ method.  You can also override the max input bytesize of an existing
     # type using the +max_input_bytesize+ method.
     #
@@ -267,25 +267,23 @@ class Roda
     # By default, the typecast_params conversion procs are passed the parameter value directly
     # from +request.params+ without modification.  In some cases, it may be beneficial to
     # strip leading and trailing whitespace from parameter string values before processing, which
-    # you can do by passing the <tt>strip: :all</tt> option when loading the plugin.
+    # you can do by passing the <tt>strip: :all</tt> keyword argument when loading the plugin.
     #
     # By default, the typecasting methods for some types check whether the bytesize of input
     # strings is over the maximum expected values, and raise an error in such cases. The input
     # bytesize is checked prior to any type conversion.  If you would like to skip this check
     # and allow any bytesize when doing type conversion for param string values, you can do so by
-    # passing the # <tt>:skip_bytesize_checking</tt> option when loading the plugin. By default,
+    # passing the # <tt>skip_bytesize_checking: true</tt> argument when loading the plugin. By default,
     # there is an 100 byte limit on integer input, an 1000 byte input on float input, and a 128
     # byte limit on date/time input.
     #
     # By default, the typecasting methods check whether input strings have null bytes, and raise
     # an error in such cases.  This check for null bytes occurs prior to any type conversion.
     # If you would like to skip this check and allow null bytes in param string values,
-    # you can do so by passing the <tt>:allow_null_bytes</tt> option when loading the plugin.
+    # you can do so by passing the <tt>allow_null_bytes: true</tt> argument when loading the plugin.
     #
-    # You can use the :date_parse_input_handler option to specify custom handling of date
-    # parsing input.  Modern versions of Ruby and the date gem internally raise if the input to
-    # date parsing methods is too large to prevent denial of service.  If you are using an
-    # older version of Ruby, you can use this option to enforce the same check:
+    # You can use the +date_parse_input_handler+ argument to specify custom handling of date
+    # parsing input:
     #
     #   plugin :typecast_params, date_parse_input_handler: proc {|string|
     #       raise ArgumentError, "too big" if string.bytesize > 128
@@ -454,9 +452,13 @@ class Roda
         # * _max_input_bytesize_for_foo # private
         #
         # This method is used to define all type conversions, even the built
-        # in ones.  It can be called in subclasses to setup subclass-specific
-        # types.
-        def self.handle_type(type, opts=OPTS, &block)
+        # in ones.  It can be called in subclasses to setup subclass-specific types.
+        def self.handle_type(type, opts=(no_positional_opts = true; OPTS),
+            invalid_value_message: opts[:invalid_value_message],
+            max_input_bytesize: opts[:max_input_bytesize],
+            **kw, &block)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
           convert_meth = :"convert_#{type}"
           define_method(convert_meth, &block)
 
@@ -472,8 +474,8 @@ class Roda
 
           private convert_meth, convert_array_meth
 
-          invalid_value_message(type, opts[:invalid_value_message])
-          max_input_bytesize(type, opts[:max_input_bytesize])
+          invalid_value_message(type, invalid_value_message)
+          max_input_bytesize(type, max_input_bytesize)
 
           define_method(type) do |key, default=nil|
             process_arg(convert_meth, key, default, type) if require_hash!
@@ -611,7 +613,8 @@ class Roda
           end
         end
 
-        # If key is a String Return whether the key is present in the object,
+        # If +key+ is a string, return whether +key+ is present in the object.
+        # If +key+ is an array, return whether all elements of +key+ are present in the object.
         def present?(key)
           case key
           when String
@@ -666,43 +669,54 @@ class Roda
 
         # Captures conversions inside the given block, and returns a hash of all conversions,
         # including conversions of subkeys.  +keys+ should be an array of subkeys to access,
-        # or nil to convert the current object. If +keys+ is given as a hash, it is used as
-        # the options hash. Options:
+        # or nil to convert the current object. Keyword arguments:
         #
-        # :raise :: If set to false, do not raise errors for missing keys
-        # :skip_missing :: If set to true, does not store values if the key is not
-        #                  present in the params.
-        # :symbolize :: Convert any string keys in the resulting hash and for any
-        #               conversions below
-        def convert!(keys=nil, opts=OPTS)
+        # +raise+ :: If set to false, do not raise errors for missing keys
+        # +skip_missing+ :: If set to true, does not store values if the key is not
+        #                   present in the params.
+        # +symbolize+ :: Convert any string keys in the resulting hash and for any
+        #                conversions below
+        def convert!(keys=nil, opts=(no_positional_opts = true; OPTS),
+            raise: (keys.is_a?(Hash) ? keys : opts).fetch(:raise, true),
+            skip_missing: (keys.is_a?(Hash) ? keys : opts)[:skip_missing],
+            symbolize: (keys.is_a?(Hash) ? keys : opts)[:symbolize],
+            **kw)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
           if keys.is_a?(Hash)
-            opts = keys
+            RodaPlugins.check_keywords(__callee__, nil, keys, OPTS)
             keys = nil
           end
 
-          _capture!(:nested_params, opts) do
-            if sub = subkey(Array(keys).dup, opts.fetch(:raise, true))
+          _capture!(:nested_params, skip_missing: skip_missing, symbolize: symbolize) do
+            if sub = subkey(Array(keys).dup, raise)
               yield sub
             end
           end
         end
 
-        # Runs conversions similar to convert! for each key specified by the :keys option.  If :keys option is not given
-        # and the object is an array, runs conversions for all entries in the array.  If the :keys
-        # option is not given and the object is a Hash with string keys '0', '1', ..., 'N' (with
-        # no skipped keys), runs conversions for all entries in the hash.  If :keys option is a Proc
-        # or a Method, calls the proc/method with the current object, which should return an
-        # array of keys to use.
-        # Supports options given to #convert!, and this additional option:
+        # Runs conversions similar to convert! for each key specified by the +keys+ argument.
+        # If +keys+ option is not given and the object is an array, runs conversions for all
+        # entries in the array.  If the +keys+ argument is not given and the object is a Hash with
+        # string keys '0', '1', ..., 'N' (with no skipped keys), runs conversions for all entries
+        # in the hash.  If +keys+ argument is a Proc or a Method, calls the proc/method with the
+        # current object, which should return an array of keys to use.
+        # Supports keyword arguments given to #convert!, and one additional argument:
         #
-        # :keys :: The keys to extract from the object. If a proc or method,
-        #          calls the value with the current object, which should return the array of keys
-        #          to use.
-        def convert_each!(opts=OPTS, &block)
+        # +keys+ :: The keys to extract from the object. If a proc or method, calls the value
+        #           with the current object, which should return the array of keys to use.
+        def convert_each!(opts=(no_positional_opts = true; OPTS),
+            keys: opts[:keys],
+            raise: opts.fetch(:raise, true),
+            skip_missing: opts[:skip_missing],
+            symbolize: opts[:symbolize],
+            **kw)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
           np = !@capture
 
-          _capture!(nil, opts) do
-            case keys = opts[:keys]
+          _capture!(nil, skip_missing: skip_missing, symbolize: symbolize) do
+            case keys
             when nil
               keys = (0...@obj.length)
 
@@ -727,7 +741,7 @@ class Roda
 
             keys.map do |i|
               begin
-                if v = subkey([i], opts.fetch(:raise, true))
+                if v = subkey([i], raise)
                   yield v
                   v.nested_params if np 
                 end
@@ -738,8 +752,8 @@ class Roda
           end
         end
 
-        # Convert values nested under the current obj.  Traverses the current object using +nest+, then converts
-        # +key+ on that object using +type+:
+        # Convert values nested under the current obj.  Traverses the current object using +nest+,
+        # then converts +key+ on that object using +type+:
         #
         #   tp.dig(:pos_int, 'foo')               # tp.pos_int('foo')
         #   tp.dig(:pos_int, 'foo', 'bar')        # tp['foo'].pos_int('bar')
@@ -861,7 +875,7 @@ class Roda
         undef symbolize
 
         # Internals of convert! and convert_each!.
-        def _capture!(ret, opts)
+        def _capture!(ret, symbolize: nil, skip_missing: nil)
           previous_symbolize = @symbolize
           previous_skip_missing = @skip_missing
 
@@ -872,11 +886,11 @@ class Roda
             cap = @capture = []
           end
 
-          if opts.has_key?(:symbolize)
-            @symbolize = !!opts[:symbolize]
+          unless symbolize.nil?
+            @symbolize = !!symbolize
           end
-          if opts.has_key?(:skip_missing)
-            @skip_missing = !!opts[:skip_missing]
+          unless skip_missing.nil?
+            @skip_missing = !!skip_missing
           end
 
           begin
@@ -999,8 +1013,9 @@ class Roda
           @obj.is_a?(Hash) || handle_error(nil, :invalid_type, "expected hash object in #{param_name(nil)} but received array object")
         end
 
-        # If +key+ is not an array, convert the value at the given +key+ using the +meth+ method and +default+
-        # value.  If +key+ is an array, return an array with the conversion done for each respective member of +key+.
+        # If +key+ is not an array, convert the value at the given +key+ using the +meth+ method
+        # and +default+ value.  If +key+ is an array, return an array with the conversion done for
+        # each respective member of +key+.
         def process_arg(meth, key, default, type)
           case key
           when String
@@ -1118,24 +1133,29 @@ class Roda
 
       # Set application-specific Params subclass unless one has been set,
       # and if a block is passed, eval it in the context of the subclass.
-      # Respect the <tt>strip: :all</tt> to strip all parameter strings
-      # before processing them.
-      def self.configure(app, opts=OPTS, &block)
+      def self.configure(app, opts=(no_positional_opts = true; OPTS),
+          strip: opts[:strip],
+          allow_null_bytes: opts[:allow_null_bytes],
+          skip_bytesize_checking: opts[:skip_bytesize_checking],
+          date_parse_input_handler: opts[:date_parse_input_handler],
+          **kw, &block)
+        RodaPlugins.check_keywords("the typecast_params plugin", no_positional_opts, opts, kw)
+
         app.const_set(:TypecastParams, Class.new(RodaPlugins::TypecastParams::Params)) unless app.const_defined?(:TypecastParams)
         app::TypecastParams.class_eval(&block) if block # RODA4: use class_exec
-        if opts[:strip] == :all
+        if strip == :all
           app::TypecastParams.send(:include, StringStripper)
         end
-        if opts[:allow_null_bytes]
+        if allow_null_bytes
           app::TypecastParams.send(:include, AllowNullByte)
         end
-        if opts[:skip_bytesize_checking]
+        if skip_bytesize_checking
           app::TypecastParams.send(:include, SkipBytesizeChecking)
         end
-        if opts[:date_parse_input_handler]
+        if date_parse_input_handler
           app::TypecastParams.class_exec do
             include DateParseInputHandler
-            define_method(:handle_date_parse_input, &opts[:date_parse_input_handler])
+            define_method(:handle_date_parse_input, &date_parse_input_handler)
             private :handle_date_parse_input
             alias handle_date_parse_input handle_date_parse_input
           end

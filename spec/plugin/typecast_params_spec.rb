@@ -824,6 +824,14 @@ describe "typecast_params plugin" do
     end.must_equal('a'=>[1], 'd'=>[2], 'g'=>[nil])
   end
 
+  deprecated "#convert! should handle positional hash as first argument" do
+    tp = tp('a[b]=1&c[d]=2')
+    tp.convert!({}) do |tp0|
+      tp0.convert!('a'){|d| d.int('b')}
+      tp0.convert!('c'){|d| d.int('d')}
+    end.must_equal('a'=>{'b'=>1}, 'c'=>{'d'=>2})
+  end
+
   it "#convert! should handle multiple convert! calls inside" do
     tp = tp('a[b]=1&c[d]=2')
     tp.convert! do |tp0|

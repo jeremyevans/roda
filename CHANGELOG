@@ -1,5 +1,9 @@
 === master
 
+* Add keyword arguments and deprecate positional hash for handle_type, convert!, convert_each! methods in typecast_params plugin (jeremyevans)
+
+* Add keyword arguments and deprecate positional hash for typecast_params plugin (jeremyevans)
+
 * Deprecate strip_path_prefix_regexp class method in strip_path_prefix plugin (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for stream method in streaming plugin (jeremyevans)
