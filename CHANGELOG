@@ -1,5 +1,7 @@
 === master
 
+* Check supported options passed to type_routing plugin (jeremyevans)
+
 * Support typecast_params_sized_integers plugin methods argument for configuring which methods to define (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for typecast_params_sized_integers plugin (jeremyevans)

@@ -3,9 +3,9 @@
 #
 class Roda
   module RodaPlugins
-    # This plugin makes it easier to to respond to specific request data types. User agents can request
-    # specific data types by either supplying an appropriate +Accept+ request header
-    # or by appending it as file extension to the path.
+    # Th type_routing plugin makes it easier to to respond to specific request data types.
+    # User agents can request specific data types by either supplying an appropriate
+    # +Accept+ request header or by using a file extension in the request path.
     #
     # Example:
     #
@@ -44,10 +44,10 @@ class Roda
     #     end
     #   end
     #
-    # This works correctly because Roda's default Content-Type is text/html. Note that
-    # if you use this approach, the type_routing plugin's :html content type will not be
+    # This works correctly because Roda's default +Content-Type+ is +text/html+. Note that
+    # if you use this approach, the type_routing plugin's +:html+ content type will not be
     # used for html responses, since you aren't using an +r.html+ block.  Instead, the
-    # Content-Type header will be set to Roda's default (which you can override via
+    # +Content-Type+ header will be set to Roda's default (which you can override via
     # the default_headers plugin).
     #
     # If the type routing is based on the +Accept+ request header and not the file extension,
@@ -75,19 +75,19 @@ class Roda
     #
     # The following plugin options are supported:
     #
-    # :default_type :: The default data type to assume if the client did not
-    #                  provide one. Defaults to +:html+.
-    # :exclude :: Exclude one or more types from the default set (default set
-    #             is :html, :xml, :json).
-    # :types :: Mapping from a data type to its MIME-Type. Used both to match
-    #           incoming requests and to provide +Content-Type+ values.  If the
-    #           value is +nil+, no +Content-Type+ will be set.  The type may
-    #           contain media type parameters, which will be sent to the client
-    #           but ignored for request matching.
-    # :use_extension :: Whether to take the path extension into account.
-    #                   Default is +true+.
-    # :use_header :: Whether to take the +Accept+ header into account.
-    #                Default is +true+.
+    # +:default_type+ :: The default data type to assume if the client did not
+    #                    provide one. Defaults to +:html+.
+    # +:exclude+ :: Exclude one or more types from the default set (default set
+    #               is :html, :xml, :json).
+    # +:types+ :: Mapping from a data type to its MIME-Type. Used both to match
+    #             incoming requests and to provide +Content-Type+ values.  If the
+    #             value is +nil+, no +Content-Type+ will be set.  The type may
+    #             contain media type parameters, which will be sent to the client
+    #             but ignored for request matching.
+    # +:use_extension+ :: Whether to take the path extension into account.
+    #                     Default is +true+.
+    # +:use_header+ :: Whether to take the +Accept+ header into account.
+    #                  Default is +true+.
     module TypeRouting
       REQUEST_INSTANCE_VARIABLES = [:@requested_type, :@type_routing_extension].freeze
 
@@ -109,7 +109,12 @@ class Roda
         :default_type => :html
       }.freeze
 
-      def self.configure(app, opts = {})
+      PLUGIN_ARGUMENTS = %i[default_type exclude types use_extension use_header].freeze
+      private_constant :PLUGIN_ARGUMENTS
+
+      def self.configure(app, opts = OPTS)
+        RodaPlugins.check_supported_opts("the type_routing plugin", opts, PLUGIN_ARGUMENTS)
+
         config = (app.type_routing_opts || CONFIGURATION).dup
         [:use_extension, :use_header, :default_type].each do |key|
           config[key] = opts[key] if opts.has_key?(key)
