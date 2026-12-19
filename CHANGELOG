@@ -1,5 +1,7 @@
 === master
 
+* Add keyword arguments and deprecate positional hash for typecast_params_sized_integers plugin (jeremyevans)
+
 * Add keyword arguments and deprecate positional hash for handle_type, convert!, convert_each! methods in typecast_params plugin (jeremyevans)
 
 * Add keyword arguments and deprecate positional hash for typecast_params plugin (jeremyevans)

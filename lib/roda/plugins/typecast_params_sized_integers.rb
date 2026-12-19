@@ -6,17 +6,17 @@ class Roda
     # The typecast_params_sized_integers plugin adds sized integer conversion
     # methods to typecast_params:
     #
-    # * int8, uint8, pos_int8, pos_uint8, Integer8, Integeru8
-    # * int16, uint16, pos_int16, pos_uint16, Integer16, Integeru16
-    # * int32, uint32, pos_int32, pos_uint32, Integer32, Integeru32
-    # * int64, uint64, pos_int64, pos_uint64, Integer64, Integeru64
+    # * +int8+, +uint8+, +pos_int8+, +pos_uint8+, +Integer8+, +Integeru8+
+    # * +int16+, +uint16+, +pos_int16+, +pos_uint16+, +Integer16+, +Integeru16+
+    # * +int32+, +uint32+, +pos_int32+, +pos_uint32+, +Integer32+, +Integeru32+
+    # * +int64+, +uint64+, +pos_int64+, +pos_uint64+, +Integer64+, +Integeru64+
     #
-    # The int*, pos_int*, and Integer* methods operate the same as the
-    # standard int, pos_int, and Integer methods in typecast_params,
+    # The <tt>int*</tt>, <tt>pos_int*</tt>, and <tt>Integer*</tt> methods operate the same as the
+    # standard +int+, +pos_int+, and +Integer+ methods in typecast_params,
     # except that they will only handle parameter values in the given
-    # range for the signed integer type.  The uint*, pos_int*, and
-    # Integeru* methods are similar to the int*, pos_int*, and
-    # Integer* methods, except they use the range of the unsigned
+    # range for the signed integer type.  The <tt>uint*</tt>, <tt>pos_int*</tt>, and
+    # <tt>Integeru*</tt> methods are similar to the <tt>int*</tt>, <tt>pos_int*</tt>, and
+    # <tt>Integer*</tt> methods, except they use the range of the unsigned
     # integer type instead of the range of the signed integer type.
     #
     # Here are the signed and unsigned integer type ranges:
@@ -26,10 +26,10 @@ class Roda
     # 64 :: [-9223372036854775808, 9223372036854775807], [0, 18446744073709551615]
     #
     # To only create methods for certain integer sizes, you can pass a
-    # :sizes option when loading the plugin, and it will only create
+    # +sizes+ argument when loading the plugin, and it will only create
     # methods for the sizes you specify.
     #
-    # You can provide a :default_size option when loading the plugin,
+    # You can provide a +default_size+ argument when loading the plugin,
     # in which case the int, uint, pos_int, pos_uint, Integer, and Integeru,
     # typecast_params conversion methods will be aliases to the conversion
     # methods for the given sized type:
@@ -42,8 +42,17 @@ class Roda
     #  end
     module TypecastParamsSizedIntegers
       def self.load_dependencies(app, opts=OPTS)
+        app.plugin :typecast_params
+      end
+
+      def self.configure(app, opts=(no_positional_opts = true; OPTS),
+          sizes: opts.fetch(:sizes){[8, 16, 32, 64]},
+          default_size: opts[:default_size],
+          **kw)
+        RodaPlugins.check_keywords("the typecast_params_sized_integers plugin", no_positional_opts, opts, kw)
+
         app.plugin :typecast_params do
-          (opts[:sizes] || [8, 16, 32, 64]).each do |i|
+          sizes.each do |i|
             # Avoid defining the same methods more than once
             next if method_defined?(:"pos_int#{i}")
 
@@ -89,14 +98,14 @@ class Roda
           end
         end
 
-        if default = opts[:default_size]
+        if default_size
           app::TypecastParams.class_exec do
             meths = ['', 'convert_', '_convert_array_', '_max_input_bytesize_for_', '_invalid_value_message_for_']
             %w[int uint pos_int pos_uint Integer Integeru].each do |type|
               meths.each do |prefix|
-                alias_method :"#{prefix}#{type}", :"#{prefix}#{type}#{default}"
+                alias_method :"#{prefix}#{type}", :"#{prefix}#{type}#{default_size}"
               end
-              alias_method :"#{type}!", :"#{type}#{default}!"
+              alias_method :"#{type}!", :"#{type}#{default_size}!"
             end
           end
         end
