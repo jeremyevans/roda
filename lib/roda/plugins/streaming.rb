@@ -14,21 +14,21 @@ class Roda
     #     end
     #   end
     #
-    # In order for streaming to work, any webservers used in
-    # front of the roda app must not buffer responses.
+    # In order for streaming to work, all webservers or proxies used in
+    # front of the Roda app must not buffer responses.
     #
-    # The stream method takes the following options:
+    # The stream method takes the following keyword arguments:
     #
-    # :callback :: A callback proc to call when the connection is closed.
-    # :loop :: Whether to call the stream block continuously until the connection is closed.
-    # :async :: Whether to call the stream block in a separate thread (default: false). Only supported on Ruby 2.3+.
-    # :queue :: A queue object to use for asynchronous streaming (default: `SizedQueue.new(10)`).
+    # +callback+ :: A callback proc to call when the connection is closed.
+    # +loop+ :: Whether to call the stream block continuously until the connection is closed.
+    # +async+ :: Whether to call the stream block in a separate thread (default: +false+).
+    # +queue+ :: A queue object to use for asynchronous streaming (default: <tt>SizedQueue.new(10)</tt>).
     #
-    # If the :loop option is used, you can override the
-    # handle_stream_error method to change how exceptions
+    # If the +loop+ argument is used, you can override the
+    # +handle_stream_error+ method to change how exceptions
     # are handled during streaming. This method is passed the
     # exception and the stream.  By default, this method
-    # just reraises the exception, but you can choose to output
+    # reraises the exception, but you can choose to output
     # the an error message to the stream, before raising:
     #
     #   def handle_stream_error(e, out)
@@ -36,7 +36,7 @@ class Roda
     #     raise e
     #   end
     #
-    # Ignore errors completely while streaming:
+    # or you can ignore errors completely while streaming:
     #
     #   def handle_stream_error(e, out)
     #   end
@@ -48,10 +48,10 @@ class Roda
         include Enumerable
 
         # Handle streaming options, see Streaming for details.
-        def initialize(opts=OPTS, &block)
+        def initialize(callback: nil, &block)
           @block = block
           @out = nil
-          @callback = opts[:callback]
+          @callback = callback
           @closed = false
         end
 
@@ -90,16 +90,16 @@ class Roda
         end
       end
 
-      # Class of the response body if you use #stream with :async set to true.
+      # Class of the response body if you use #stream with <tt>async: true</tt>.
       # Uses a separate thread that pushes streaming results to a queue, so that
       # data can be streamed to clients while it is being prepared by the application.
       class AsyncStream
         include Enumerable
 
         # Handle streaming options, see Streaming for details.
-        def initialize(opts=OPTS, &block)
-          @stream = Stream.new(opts, &block)
-          @queue = opts[:queue] || SizedQueue.new(10) # have some default backpressure
+        def initialize(callback: nil, queue: nil, &block)
+          @stream = Stream_.new(callback: callback, &block)
+          @queue = queue || SizedQueue.new(10) # have some default backpressure
           @thread = Thread.new { enqueue_chunks }
         end
 
@@ -136,12 +136,27 @@ class Roda
         end
       end
 
+      Stream_ = Stream
+      private_constant :Stream_
+      RodaPlugins.deprecate_constant(self, :Stream)
+
+      AsyncStream_ = AsyncStream
+      private_constant :AsyncStream_
+      RodaPlugins.deprecate_constant(self, :AsyncStream)
+
       module InstanceMethods
         # Immediately return a streaming response using the current response
         # status and headers, calling the block to get the streaming response.
         # See Streaming for details.
-        def stream(opts=OPTS, &block)
-          if opts[:loop]
+        def stream(opts=(no_positional_opts = true; OPTS),
+            loop: opts[:loop],
+            async: opts[:async],
+            callback: opts[:callback],
+            queue: opts[:queue],
+            **kw, &block)
+          RodaPlugins.check_keywords(__callee__, no_positional_opts, opts, kw)
+
+          if loop
             block = proc do |out|
               until out.closed?
                 begin
@@ -153,9 +168,13 @@ class Roda
             end
           end
 
-          stream_class = (opts[:async] && RUBY_VERSION >= '2.3') ? AsyncStream : Stream
+          stream = if async && RUBY_VERSION >= '2.3'
+            AsyncStream_.new(callback: callback, queue: queue, &block)
+          else
+            Stream_.new(callback: callback, &block)
+          end
 
-          throw :halt, @_response.finish_with_body(stream_class.new(opts, &block))
+          throw :halt, @_response.finish_with_body(stream)
         end
 
         # Handle exceptions raised while streaming when using :loop

@@ -1,5 +1,7 @@
 === master
 
+* Add keyword arguments and deprecate positional hash for stream method in streaming plugin (jeremyevans)
+
 * Support query method in static_routing plugin (jeremyevans)
 
 * Deprecate passing non-lowercase strings as status_handler keep_headers argument (jeremyevans)
