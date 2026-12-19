@@ -1,5 +1,7 @@
 === master
 
+* Improve type_routing plugin performance by storing configuration in struct instead of hash (jeremyevans)
+
 * Check supported options passed to type_routing plugin (jeremyevans)
 
 * Support typecast_params_sized_integers plugin methods argument for configuring which methods to define (jeremyevans)

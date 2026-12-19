@@ -112,6 +112,8 @@ class Roda
       PLUGIN_ARGUMENTS = %i[default_type exclude types use_extension use_header].freeze
       private_constant :PLUGIN_ARGUMENTS
 
+      Config = Struct.new(*PLUGIN_ARGUMENTS, :mimes, :extension_regexp)
+
       def self.configure(app, opts = OPTS)
         RodaPlugins.check_supported_opts("the type_routing plugin", opts, PLUGIN_ARGUMENTS)
 
@@ -148,7 +150,7 @@ class Roda
         types.freeze
         mimes.freeze
 
-        type_keys = config[:types].keys
+        type_keys = types.keys
         config[:extension_regexp] = /\A(.*?)\.(#{Regexp.union(type_keys.map(&:to_s))})\z/m
 
         type_keys.each do |type|
@@ -159,10 +161,12 @@ class Roda
         end
 
         app.opts[:type_routing] = config.freeze
+        app.opts[:type_routing_config] = Config.new(*config.values_at(*Config.members)).freeze
       end
 
       module ClassMethods
         RodaPlugins.opt_attr_reader(self, :type_routing, name: :type_routing_opts)
+        RodaPlugins.opt_attr_reader(self, :type_routing_config)
       end
 
       module RequestMethods
@@ -170,7 +174,7 @@ class Roda
         # the request afterwards, returning the result of the block.
         def on_type(type, &block)
           return unless type == requested_type
-          response[RodaResponseHeaders::CONTENT_TYPE] ||= roda_class.type_routing_opts[:types][type]
+          response[RodaResponseHeaders::CONTENT_TYPE] ||= roda_class.type_routing_config.types[type]
           always(&block)
         end
 
@@ -180,9 +184,9 @@ class Roda
             return @requested_type || nil
           end
 
-          opts = roda_class.type_routing_opts
-          type = accept_response_type if opts[:use_header]
-          type ||= opts[:default_type]
+          config = roda_class.type_routing_config
+          type = accept_response_type if config.use_header
+          type ||= config.default_type
           @requested_type = type.nil? ? false : type
           type
         end
@@ -202,11 +206,11 @@ class Roda
         # Removes a trailing file extension from the path, and sets
         # the requested type if so.
         def _remaining_path(env)
-          opts = roda_class.type_routing_opts
+          config = roda_class.type_routing_config
           path = super
 
-          if opts[:use_extension]
-            if m = opts[:extension_regexp].match(path)
+          if config.use_extension
+            if m = config.extension_regexp.match(path)
               @type_routing_extension =  @requested_type = m[2].to_sym
               path = m[1]
             end
@@ -217,7 +221,7 @@ class Roda
 
         # The response type indicated by the Accept request header.
         def accept_response_type
-          mimes = roda_class.type_routing_opts[:mimes]
+          mimes = roda_class.type_routing_config.mimes
           response[RodaResponseHeaders::VARY] = (vary = response[RodaResponseHeaders::VARY]) ? "#{vary}, Accept" : 'Accept'
 
           @env['HTTP_ACCEPT'].to_s.split(',').each do |part|
