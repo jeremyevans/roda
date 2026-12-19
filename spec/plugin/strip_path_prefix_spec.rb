@@ -29,4 +29,11 @@ describe "strip_path_prefix plugin" do
     app.opts[:root] = '/foo/bar'
     app.expand_path('baz').must_equal 'bar/baz'
   end
+
+  deprecated "strip_path_prefix_regexp returns regexp with prefix" do
+    app(:bare){}
+    abs_dir = app.expand_path('spec')
+    app.plugin :strip_path_prefix
+    abs_dir.sub(app.strip_path_prefix_regexp, '').must_equal 'spec'
+  end
 end

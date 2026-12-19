@@ -17,15 +17,24 @@ class Roda
       # Set the regexp to use when stripping prefixes from internal paths.
       def self.configure(app, prefix=Dir.pwd)
         prefix += '/' unless prefix.end_with?("/")
-        app.opts[:strip_path_prefix] = /\A#{Regexp.escape(prefix)}/
+        app.opts[:strip_path_prefix_string] = prefix
+        app.opts[:strip_path_prefix] = /\A#{Regexp.escape(prefix)}/ # RODA4: remove
       end
 
       module ClassMethods
-        RodaPlugins.opt_attr_reader(self, :strip_path_prefix, name: :strip_path_prefix_regexp)
+        RodaPlugins.opt_attr_reader(self, :strip_path_prefix_string, name: :strip_path_prefix)
 
-        # Strip the path prefix from the gien path if it starts with the prefix.
+        def strip_path_prefix_regexp
+          RodaPlugins.warn("strip_path_prefix_regexp is deprecated and will be removed in Roda 4.")
+          @opt_strip_path_prefix
+        end
+
+        # Strip the path prefix from the given path if it starts with the prefix.
         def expand_path(path, root=app_root)
-          super.sub(strip_path_prefix_regexp, '')
+          path = super
+          prefix = strip_path_prefix
+          path[0, prefix.size] = "" if path.start_with?(prefix) # RODA4: use delete_prefix!
+          path
         end
       end
     end

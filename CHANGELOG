@@ -1,5 +1,7 @@
 === master
 
+* Deprecate strip_path_prefix_regexp class method in strip_path_prefix plugin (jeremyevans)
+
 * Add keyword arguments and deprecate positional hash for stream method in streaming plugin (jeremyevans)
 
 * Support query method in static_routing plugin (jeremyevans)
