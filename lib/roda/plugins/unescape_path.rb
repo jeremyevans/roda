@@ -3,10 +3,7 @@
 #
 class Roda
   module RodaPlugins
-    # The unescape_path plugin decodes a URL-encoded path
-    # before routing.  This fixes routing when the slashes
-    # are URL-encoded as %2f and returns decoded parameters
-    # when matched by symbols or regexps.
+    # The unescape_path plugin decodes a URL-encoded path before routing.
     #
     #   plugin :unescape_path
     #
@@ -16,6 +13,10 @@ class Roda
     #       # x => ['b', 'a']
     #     end
     #   end
+    #
+    # Note that this opens up additional ways for attackers to encode
+    # paths, and allows paths to contain multibyte characters. You should
+    # only use this plugin if you are sure that you will need it.
     module UnescapePath
       module RequestMethods
         # Make sure the matched path calculation handles the unescaping
