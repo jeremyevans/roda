@@ -219,6 +219,18 @@ describe "typecast_params_sized_integers plugin" do
     body('rack.input'=>rack_input).must_equal 'true-true-false'
   end
 
+  it "should support a :methods option for only creating specific methods for the given sizes" do
+    app(:bare) do
+      plugin :typecast_params_sized_integers, methods: [:int]
+      route do |_|
+        "#{typecast_params.respond_to?(:int8)}-#{typecast_params.respond_to?(:uint8)}-#{typecast_params.respond_to?(:pos_int8)}"
+      end
+    end
+    body('rack.input'=>rack_input).must_equal 'true-false-false'
+    app.plugin :typecast_params_sized_integers, methods: [:uint]
+    body('rack.input'=>rack_input).must_equal 'true-true-false'
+  end
+
   it "should support a :default_size option for making the unsuffixed methods use the given size" do
     app(:bare) do
       plugin :typecast_params_sized_integers, :default_size=>8
