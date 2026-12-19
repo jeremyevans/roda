@@ -39,7 +39,6 @@ Website :: http://roda.jeremyevans.net
 Source :: http://github.com/jeremyevans/roda
 Bugs :: http://github.com/jeremyevans/roda/issues
 Discussion Forum (GitHub Discussions) :: https://github.com/jeremyevans/roda/discussions
-Alternate Discussion Forum (Google Group) :: http://groups.google.com/group/ruby-roda
 
 == Goals
 
@@ -67,7 +66,7 @@ the application's entire handling process for a given request.
 
 Roda has low per-request overhead, and the use of a routing tree
 and intelligent caching of internal datastructures makes it 
-significantly faster than other popular ruby web frameworks.
+significantly faster than other popular Ruby web frameworks.
 
 === Extensibility
 
@@ -139,16 +138,19 @@ Each of these "routing methods" takes a "match block".
 
 Each routing method takes each of the arguments (called matchers)
 that are given and tries to match it to the current request.
-If the method is able to match all of the arguments, it yields to the match block;
-otherwise, the block is skipped and execution continues.
+Matchers that operate on the request path, such as strings, classes, symbols,
+and regexps, work by consuming parts of the path as they match. The part of the
+request path not yet consumed is referred to as the remaining path.
+If the method is able to match all of the arguments, it yields to the match block.
+Otherwise, the block is skipped and execution continues.
 
 - +r.on+ matches if all of the arguments match.
-- +r.is+ matches if all of the arguments match and there are no
-  further entries in the path after matching.
+- +r.is+ matches if all of the arguments match and the remaining path is
+  empty after matching.
 - +r.get+ matches any +GET+ request when called without arguments.
 - +r.get+ (when called with any arguments) matches only if the
-  current request is a +GET+ request and there are no further entries
-  in the path after matching.
+  current request is a +GET+ request and the remaining path is empty
+  after matching.
 - +r.root+ only matches a +GET+ request where the current path is +/+.
 
 If a routing method matches and control is yielded to the match block,
@@ -160,6 +162,10 @@ and the response body hasn't already been written to,
 the block return value will be interpreted as the body for the response.
 If none of the routing methods match and the route block returns a string,
 it will be interpreted as the body for the response.
+In a typical application, routing blocks should not return a response body
+until the remaining path is empty. Routing blocks that return without writing
+to the response body use the 404 response status code (e.g.
+<tt>/hello/nonexistent</tt> for the previous example).
 
 +r.redirect+ immediately returns the response,
 allowing for code such as <tt>r.redirect(path) if some_condition</tt>.
@@ -175,10 +181,8 @@ for every request.
 == Running the Application
 
 Running a Roda application is similar to running any other rack-based application
-that uses a +config.ru+ file.  You can start a basic server using +rackup+, +puma+,
-+unicorn+, +passenger+, or any other webserver that can handle +config.ru+ files:
-
-  $ rackup
+that supports a +config.ru+ file.  You should use the command line program for your
+Rack-compatible webserver to run a Roda application.
 
 == The Routing Tree
 
@@ -224,7 +228,7 @@ but structure the routing tree by first branching on the request method:
     end
   end
 
-This allows you to easily separate your +GET+ request handling
+This allows you to separate your +GET+ request handling
 from your +POST+ request handling.
 If you only have a small number of +POST+ request URLs
 and a large number of +GET+ request URLs, this may make things easier.
@@ -381,11 +385,11 @@ as it is a bit more intuitive.
 
 Procs match unless they return false or nil:
 
-  proc{true}  # matches anything
-  proc{false} # does not match anything
+  proc{true}  # always matches
+  proc{false} # never matches
 
 Procs don't capture anything by default,
-but they can do so if you add the captured text to +r.captures+.
+but they can do so if you push the objects to +r.captures+.
 
 === Arrays
 
@@ -434,7 +438,7 @@ allows for easily defining your own:
     end
   end
 
-==== :all
+==== +:all+
 
 The +:all+ matcher matches if all of the entries in the given array match, so
 
@@ -456,7 +460,7 @@ is so you can use it inside an array matcher, so:
 
 would match +/foo+ and +/foos/10+, but not +/foos+.
 
-==== :method
+==== +:method+
 
 The +:method+ matcher matches the method of the request.
 You can provide an array to specify multiple request methods and match on any of them:
@@ -470,7 +474,7 @@ If +true+ is given directly as a matcher, it always matches.
 
 === false, nil
 
-If +false+ or +nil+ is given directly as a matcher, it doesn't match anything.
+If +false+ or +nil+ is given directly as a matcher, neither matches.
 
 === Everything else
 
@@ -553,6 +557,7 @@ via the +status+ attribute for the response.
   route do |r|
     r.get "hello" do
       response.status = 200
+      # ...
     end
   end
 
@@ -567,7 +572,7 @@ You can change this by passing a second argument to +r.redirect+:
 
 == Verb Methods
 
-As displayed above, Roda has +r.get+ and +r.post+ methods
+Roda has +r.get+ and +r.post+ methods
 for matching based on the HTTP request method.  If you want
 to match on other HTTP request methods, use the all_verbs
 plugin.
@@ -589,15 +594,15 @@ the path has been fully matched by the arguments, so:
 
   r.post "" do end
 
-matches only +POST+ requests where the current path is +/+.
+matches only +POST+ requests where the remaining path is +/+.
 
   r.get "a/b" do end
 
-matches only +GET+ requests where the current path is +/a/b+.
+matches only +GET+ requests where the remaining path is +/a/b+.
 
 The reason for this difference in behavior is that
 if you are not providing any arguments, you probably don't want
-to also test for an exact match with the current path.
+to also test for an exact match with the remaining path.
 If that is something you do want, you can provide +true+ as an argument:
 
   r.on "foo" do
@@ -614,14 +619,14 @@ you need to use +r.on+ with the <tt>:method</tt> hash matcher:
 
 == Root Method
 
-As displayed above, you can also use +r.root+ as a match method.
-This method matches +GET+ requests where the current path is +/+.
+You can use +r.root+ as a match method.
+This method matches +GET+ requests where the remaining path is +/+.
 +r.root+ is similar to <tt>r.get ""</tt>,
 except that it does not consume the +/+ from the path.
 
 Unlike the other matching methods, +r.root+ takes no arguments.
 
-Note that +r.root+ does not match if the path is empty;
+Note that +r.root+ does not match if the path is empty,
 you should use <tt>r.get true</tt> for that.
 If you want to match either the empty path or +/+,
 you can use <tt>r.get ["", true]</tt>, or use the slash_path_empty
@@ -644,7 +649,7 @@ you can use the module_include plugin.
 
 == Pollution
 
-Roda tries very hard to avoid polluting the scope of the +route+ block.
+Roda attempts to minimally pollute the scope of the +route+ block.
 This should make it unlikely that Roda will cause namespace issues
 with your application code.  Some of the things Roda does:
 
@@ -679,25 +684,24 @@ inside a Roda app, using +r.run+:
     end
   end
 
-  run App.app
+  run App.freeze.app
 
 This will take any path starting with +/api+ and send it to +API+.
-In this example, +API+ is a Roda app, but it could easily be
+In this example, +API+ is a Roda app, but it could be
 a Sinatra, Rails, or other Rack app.
 
-When you use +r.run+, Roda calls the given Rack app (+API+ in this case);
-whatever the Rack app returns will be returned
-as the response for the current application.
+When you use +r.run+, Roda calls the given Rack app (+API+ in this case),
+and whatever the Rack app returns will be returned
+as the response for the application.
 
 If you have a lot of rack applications that you want to dispatch to, and
-which one to dispatch to is based on the request path prefix, look into the
-+multi_run+ plugin.
+which one to dispatch to is based on the request path prefix, consider
+using the multi_run plugin.
 
 === hash_branches plugin
 
-If you are just looking to split up the main route block up by branches,
-you should use the +hash_branches+ plugin,
-which keeps the current scope of the +route+ block:
+If you are looking to split up the main route block up by branches,
+you should use the hash_branches plugin:
 
   class App < Roda
     plugin :hash_branches
@@ -716,94 +720,44 @@ which keeps the current scope of the +route+ block:
   run App.app
 
 This allows you to set instance variables in the main +route+ block
-and still have access to them inside the +api+ +route+ block.
+and still have access to them inside the +api+ hash branch block.
 
 == Testing
 
-It is very easy to test Roda with {Rack::Test}[https://github.com/rack-test/rack-test]
-or {Capybara}[https://github.com/teamcapybara/capybara].
+You can test Roda applications with {Rack::Test}[https://github.com/rack/rack-test]
+and/or {Capybara}[https://github.com/teamcapybara/capybara], or most other Ruby gems
+designed for testing Rack applications.
+
 Roda's own tests use {minitest/spec}[https://github.com/seattlerb/minitest].
 The default Rake task will run the specs for Roda.
 
 == Settings
 
 Each Roda app can store settings in the +opts+ hash.
-The settings are inherited by subclasses.
-
-  Roda.opts[:layout] = "guest"
-
-  class Users < Roda; end
-  class Admin < Roda
-    opts[:layout] = "admin"
-  end
-
-  Users.opts[:layout] # => 'guest'
-  Admin.opts[:layout] # => 'admin'
-
-Feel free to store whatever you find convenient.
-Note that when subclassing, Roda only does a shallow clone of the settings.
-
-If you store nested structures and plan to mutate them in subclasses,
-it is your responsibility to dup the nested structures inside +Roda.inherited+
-(making sure to call +super+).  This should be done so that modifications
-to the parent class made after subclassing do _not_ affect the subclass, and
-vice-versa.
-
-The plugins that ship with Roda freeze their settings and only allow modification
-to their settings by reloading the plugin, and external plugins are encouraged
-to follow this approach.
-
 The following options are respected by the default library or multiple plugins:
 
 :add_script_name :: Prepend the SCRIPT_NAME for the request to paths.  This is
                     useful if you mount the app as a path under another app.
-:check_arity :: Whether arity for blocks passed to Roda should be checked
-                to determine if they can be used directly to define methods
-                or need to be wrapped. For backwards compatibility, this can be
-                set to +true+, so Roda will check blocks and handle cases where
-                the arity of the block does not match the expected arity. The default 
-                is +:warn+, which issues warnings whenever Roda detects an
-                arity mismatch.  If set to +false+, Roda does not check the arity
-                of blocks, which can result in failures at runtime if the arity
-                of the block does not match what Roda expects.  Note that Roda
-                does not check the arity for lambda blocks, as those are strict
-                by default. In Roda 4, this option will be removed, and +false+
-                will be the only behavior.
-:check_dynamic_arity :: Similar to :check_arity, but used for checking blocks
-                        where the number of arguments Roda will call the blocks
-                        with is not possible to determine when defining the
-                        method.  By default, Roda checks arity for such methods,
-                        but doing so actually slows the method down even if the
-                        number of arguments matches the expected number of arguments.
-                        In Roda 4, Roda will not check dynamic arity, and arity
-                        mismatches will result in exceptions.
 :freeze_middleware :: Whether to freeze all middleware when building the rack app.
-:json_parser :: A callable for parsing JSON (+JSON.parse+ in general used by
-                default).
-:json_serializer :: A callable for serializing JSON (+to_json+ in general used
-                    by default).
 :root :: Set the root path for the app.  This defaults to the current working
          directory of the process.
-:sessions_convert_symbols :: This should be set to +true+ if the sessions in use
-                             do not support roundtripping of symbols (for
-                             example, when sessions are serialized via JSON).
 
 There may be other options supported by individual plugins, if so it will be
 mentioned in the documentation for the plugin.
 
 == Rendering
 
-Roda ships with a +render+ plugin that provides helpers for rendering templates.
-It uses {Tilt}[https://github.com/rtomayko/tilt],
+Roda ships with a render plugin that provides helpers for rendering templates.
+It uses {Tilt}[https://github.com/jeremyevans/tilt],
 a gem that interfaces with many template engines.
 The +erb+ engine is used by default.
 
-Note that in order to use this plugin you need to have Tilt installed,
+Note that in order to use this plugin, you need to have Tilt installed,
 along with the templating engines you want to use.
 
 This plugin adds the +render+ and +view+ methods, for rendering templates.
-By default, +view+ will render the template inside the default layout template;
-+render+ will just render the template.
+By default, +view+ will render the template inside the default layout template,
+while +render+ will just render the template.
 
   class App < Roda
     plugin :render
@@ -835,7 +789,6 @@ You can override the default rendering options by passing a hash to the plugin:
     plugin :render,
       escape: true, # Automatically escape output in erb templates using Erubi's escaping support
       views: 'admin_views', # Default views directory
-      layout_opts: {template: 'admin_layout', engine: 'html.erb'},    # Default layout options
       template_opts: {default_encoding: 'UTF-8'} # Default template options
   end
 
@@ -844,6 +797,17 @@ You can override the default rendering options by passing a hash to the plugin:
 Web application security is a very large topic,
 but here are some things you can do with Roda
 to prevent some common web application vulnerabilities.
+
+=== Prevent Multipart Parsing
+
+Historically, the vast majority of vulnerabilities in Roda applications are unrelated
+to Roda, but come from Roda's use of Rack's parsing. The majority of historical
+vulnerabilities in Rack have been inside Rack's multipart parser. The multipart parser
+is only needed if your application needs to receive uploaded files. Unless your
+application needs to receive uploaded files, it is recommended to disable multipart
+parsing:
+
+  plugin :disallow_multipart_parsing
 
 === Session Security
 
@@ -873,24 +837,19 @@ that ships with Roda:
 If you need non-cookie based sessions (such as sessions stored in a database), you
 should use an appropriate external middleware.
   
-It is possible to use other session cookie middleware such as
-<tt>Rack::Session::Cookie</tt>, but other middleware may not have the same security
-features that Roda's session support does.  For example, the session cookies used by
-the <tt>Rack::Session::Cookie</tt> middleware provided by Rack before Rack 3 are not
-encrypted, just signed to prevent tampering.
+It is possible to use other Rack session cookie middleware, but it may not offer
+the same security features that Roda's sessions plugin offers.
 
-For any cookie-based sessions, make sure that the necessary secrets (+:secret+ option)
-are not disclosed to an attacker.  Knowledge of the
-secret(s) can allow an attacker to inject arbitrary session values.  In the case of
-<tt>Rack::Session::Cookie</tt>, that can also lead remote code execution.
+For any cookie-based sessions, make sure that the necessary secrets (e.g.
+the sessions plugin +:secret+ option) are not disclosed to an attacker.
 
 === Cross Site Request Forgery (CSRF)
 
-CSRF can be prevented by using the +route_csrf+ plugin that ships with Roda.
-The +route_csrf+ plugin uses modern security practices to create CSRF tokens,
+CSRF can be prevented by using the route_csrf plugin that ships with Roda.
+The route_csrf plugin uses modern security practices to create CSRF tokens,
 requires request-specific tokens by default, and offers control to the user
 over where in the routing tree that CSRF tokens are checked. For example, if
-you are using the +public+ plugin to serve static files and the +assets+
+you are using the public plugin to serve static files and the +assets+
 plugin to serve assets, you wouldn't need to check for CSRF tokens for either
 of those, so you could put the CSRF check after those in the routing tree,
 but before handling other requests:
@@ -904,12 +863,18 @@ but before handling other requests:
     # ...
   end
 
+Roda also ships with a sec_fetch_site_csrf plugin, which uses the
+<tt>Sec-Fetch-Site</tt> header supported in modern browsers. It is simpler
+to use as does not require the use of tokens, but it does not offer the
+additional protection of request-specific tokens (ensuring that an attacker
+cannot successfully submit a request to an endpoint that they have not been
+given a token for).
 
 === Cross Site Scripting (XSS)
 
 The easiest way to prevent XSS with Roda is to use a template library
 that automatically escapes output by default.
-The +:escape+ option to the +render+ plugin sets the ERB template processor
+The +:escape+ option to the render plugin sets the ERB template processor
 to escape by default, so that in your templates:
 
   <%= '<>' %>  # outputs &lt;&gt; 
@@ -944,7 +909,7 @@ argument, and you expect the parameter will be submitted as a
 string, and +some_method+'s handling of a hash argument performs
 an unauthorized action.
 
-Roda ships with a +typecast_params+ plugin that can easily handle
+Roda ships with a typecast_params plugin that can handle
 the typecasting of submitted parameters, and it is recommended
 that all Roda applications that deal with parameters use it or
 another tool to explicitly convert submitted parameters to the
@@ -955,9 +920,9 @@ expected types.
 The Content-Security-Policy HTTP header can be used to instruct
 the browser on what types of content to allow and where content
 can be loaded from.  Roda ships with a +content_security_policy+
-plugin that allows for the easy configuration of the content
-security policy.  Here's an example of a fairly restrictive
-content security policy configuration:
+plugin that allows for the configuration of a content
+security policy.  Here's an example content security policy
+configuration:
 
   class App < Roda
     plugin :content_security_policy do |csp|
@@ -979,13 +944,10 @@ content security policy configuration:
 
 You may want to look into setting the following HTTP headers, which
 can be done at the web server level, but can also be done at the
-application level using the +default_headers+ plugin:
+application level using the default_headers plugin:
 
-Strict-Transport-Security :: Enforces SSL/TLS Connections to the application.
-X-Content-Type-Options :: Forces some browsers to respect a declared Content-Type header.
-X-Frame-Options :: Provides click-jacking protection by not allowing usage inside a frame.
-                   Only include this if you want to support and protect old browsers that
-                   do not support Content-Security-Policy.
+Strict-Transport-Security :: Instructs browsers to use TLS Connections to the application.
+X-Content-Type-Options :: Instructs browsers to respect a declared Content-Type header.
 
 Example:
 
@@ -993,8 +955,7 @@ Example:
     plugin :default_headers,
       'Content-Type'=>'text/html',
       'Strict-Transport-Security'=>'max-age=63072000; includeSubDomains',
-      'X-Content-Type-Options'=>'nosniff',
-      'X-Frame-Options'=>'deny'
+      'X-Content-Type-Options'=>'nosniff'
   end
 
 === Rendering Templates Derived From User Input
@@ -1038,14 +999,6 @@ rack-unreloader is probably the best choice if performance is important, you
 have classes split into multiple files, or you would like to avoid monkey
 patching +Kernel.require+.
 
-{auto_reloader}[https://github.com/rosenfeld/auto_reloader] provides transparent
-reloading for all files reached from one of the +reloadable_paths+ option
-entries, by detecting new top-level constants and removing them when any of the
-reloadable loaded files changes. It overrides +require+ and +require_relative+
-when activated. No configurations other than +reloadable_paths+ are required.
-Autoloading isn't supported by design.  auto_reloader may be the best choice if
-you do not want to use Zeitwerk's conventions and are OK with monkey patching.
-
 {rerun}[https://github.com/alexch/rerun] uses a fork/exec approach for loading
 new versions of your app. It works without any changes to application code, but
 may be slower as it has to reload the entire application on every change. rerun
@@ -1071,15 +1024,14 @@ and {some other libraries ship with support for Roda}[http://roda.jeremyevans.ne
 
 === How to create plugins
 
-Authoring your own plugins is pretty straightforward.
 Plugins are just modules, which may contain any of the following modules:
 
 InstanceMethods :: module included in the Roda class
 ClassMethods :: module that extends the Roda class
-RequestMethods :: module included in the class of the request
-RequestClassMethods :: module extending the class of the request
-ResponseMethods :: module included in the class of the response
-ResponseClassMethods :: module extending the class of the response
+RequestMethods :: module included in the request class
+RequestClassMethods :: module extending the request class
+ResponseMethods :: module included in the response class
+ResponseClassMethods :: module extending the response class
 
 If the plugin responds to +load_dependencies+, it will be called first,
 and should be used if the plugin depends on another plugin.
@@ -1090,17 +1042,17 @@ and should be used to configure the plugin.
 Both +load_dependencies+ and +configure+ are called
 with the additional arguments and block that was given to the plugin call.
 
-So, a simple plugin to add an instance method would be:
+So, a simple plugin to add an instance method to the route block scope would be:
 
-  module MarkdownHelper
+  module FooString
     module InstanceMethods
-      def markdown(str)
-        BlueCloth.new(str).to_html
+      def foo_string
+        "foo"
       end
     end
   end
 
-  Roda.plugin MarkdownHelper
+  Roda.plugin FooString
 
 === Registering plugins
 
@@ -1114,15 +1066,15 @@ in the <tt>Roda::RodaPlugins</tt> namespace:
 
   class Roda
     module RodaPlugins
-      module Markdown
+      module FooString
         module InstanceMethods
-          def markdown(str)
-            BlueCloth.new(str).to_html
+          def foo_string
+            "foo"
           end
         end
       end
 
-      register_plugin :markdown, Markdown
+      register_plugin :foo_string, FooString
     end
   end
 
@@ -1132,19 +1084,19 @@ Additionally, any instance variables created inside +InstanceMethods+
 should be prefixed with an underscore (e.g., <tt>@_variable</tt>)
 to avoid polluting the scope.  Finally, do not add any constants inside
 the InstanceMethods module, add constants to the plugin module itself
-(+Markdown+ in the above example).
+(+FooString+ in the above example).
 
 If you are planning on shipping your plugin in an external gem, it is recommended that you follow 
 {standard gem naming conventions for extensions}[http://guides.rubygems.org/name-your-gem/].
-So if your plugin module is named +FooBar+, your gem name should be <tt>roda-foo_bar</tt>.
+So if your plugin module is named +FooString+, your gem name should be <tt>roda-foo_string</tt>.
 
-== No Introspection
+== No Introspection of Routes
 
-Because a routing tree does not store the routes in a data structure, but
+Because a routing tree does not store the routes in a datastructure, but
 directly executes the routing tree block, you cannot introspect the routes
 when using a routing tree.
 
-If you would like to introspect your routes when using Roda, there is an
+If you would like to introspect routes when using Roda, there is an
 external plugin named {roda-route_list}[https://github.com/jeremyevans/roda-route_list],
 which allows you to add appropriate comments to your routing files, and
 has a parser that will parse those comments into routing metadata that
@@ -1152,10 +1104,11 @@ you can then introspect.
 
 == Inspiration
 
-Roda was inspired by {Sinatra}[http://www.sinatrarb.com] and {Cuba}[http://cuba.is].
+Roda was inspired by {Sinatra}[https://github.com/sinatra/sinatra] and
+{Cuba}[https://github.com/soveran/cuba].
 It started out as a fork of Cuba, from which it borrows the idea of using a routing tree
 (which Cuba in turn took from {Rum}[https://github.com/chneukirchen/rum]).
-From Sinatra, it takes the ideas that route blocks should return the request bodies
+From Sinatra, it takes the ideas that route blocks should return the request body
 and that routes should be canonical.
 Roda's plugin system is based on the plugin system used by
 {Sequel}[http://sequel.jeremyevans.net].
