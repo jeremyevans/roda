@@ -113,6 +113,7 @@ class Roda
       private_constant :PLUGIN_ARGUMENTS
 
       Config = Struct.new(*PLUGIN_ARGUMENTS, :mimes, :extension_regexp)
+      private_constant :Config
 
       def self.configure(app, opts = OPTS)
         RodaPlugins.check_supported_opts("the type_routing plugin", opts, PLUGIN_ARGUMENTS)
