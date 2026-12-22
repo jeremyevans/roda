@@ -200,6 +200,74 @@ describe "streaming plugin" do
       callback.must_equal true
     end
 
+    it "should run callbacks once in the thread handling the response when explicitly closing inside stream block" do
+      threads = []
+      q = Queue.new
+      app(:streaming) do |r|
+        stream(:async=>true, :callback=>proc{threads << Thread.current}) do |out|
+          out << 'a'
+          out.close
+          q.enq 'x'
+        end
+      end
+
+      *, b = req
+      q.deq
+      threads.must_equal []
+      2.times{b.close}
+      threads.must_equal [Thread.current]
+    end
+
+    it "should run callbacks once in the thread handling the response when implicitly closing after stream block" do
+      threads = []
+      app(:streaming) do |r|
+        stream(:async=>true, :callback=>proc{threads << Thread.current}) do |out|
+          %w'a b c'.each{|v| out << v}
+        end
+      end
+
+      *, b = req
+      a = []
+      b.each do |v|
+        threads.must_equal []
+        a << v
+      end
+      a.must_equal %w'a b c'
+      threads.must_equal [Thread.current]
+      b.close
+      threads.must_equal [Thread.current]
+    end
+
+    it "should run callbacks if the stream block raises an exception" do
+      calls = 0
+      app(:streaming) do |r|
+        stream(:async=>true, :callback=>proc{calls += 1}) do |out|
+          Thread.current.report_on_exception = false if Thread.current.respond_to?(:report_on_exception=)
+          out << 'a'
+          raise Roda::RodaError, 'foo'
+        end
+      end
+
+      *, b = req
+      proc{b.each{}}.must_raise(Roda::RodaError)
+      calls.must_equal 1
+    end
+
+    it "should stop streaming and run callbacks if iteration is terminated early" do
+      calls = 0
+      app(:streaming) do |r|
+        stream(:async=>true, :loop=>true, :callback=>proc{calls += 1}) do |out|
+          out << 'a'
+          sleep 0.1
+        end
+      end
+
+      *, b = req
+      b.first.must_equal 'a'
+      calls.must_equal 1
+      b.instance_variable_get(:@thread).join(5).wont_be_nil
+    end
+
     it "should apply backpressure by default" do
       q = Queue.new
       a = []

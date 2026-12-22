@@ -98,21 +98,28 @@ class Roda
 
         # Handle streaming options, see Streaming for details.
         def initialize(callback: nil, queue: nil, &block)
-          @stream = Stream_.new(callback: callback, &block)
+          @stream = Stream_.new(&block)
           @queue = queue || SizedQueue.new(10) # have some default backpressure
           @thread = Thread.new { enqueue_chunks }
+          @callback = callback
+          @closed = false
         end
 
         # Continue streaming data until the stream is finished.
         def each(&out)
           dequeue_chunks(&out)
           @thread.join
+        ensure
+          close
         end
 
-        # Stop streaming.
+        # If not already closed, stop streaming, and call any callbacks.
         def close
+          return if @closed
+          @closed = true
           @queue.close # terminate the producer thread
           @stream.close
+          @callback.call if @callback
         end
 
         private
