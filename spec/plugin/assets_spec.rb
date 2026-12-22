@@ -623,6 +623,81 @@ END
       js.must_include('console.log')
     end
 
+    [
+      ['', {}, '/assets/', '/assets/', 'app', 'assets/app'],
+      [' and :compiled_*_route', {:compiled_css_route=>'bar', :compiled_js_route=>'foo'}, '/assets/bar/', '/assets/foo/', 'app', 'assets/app'],
+      [' and empty :prefix', {:prefix=>''}, '/', '/', 'app', 'app'],
+      [' and :compiled_name with regexp metacharacters', {:compiled_name=>'a+b'}, '/assets/', '/assets/', 'a+b', 'assets/a+b'],
+      [' and nil :compiled_name', {:compiled_name=>nil}, '/assets/', '/assets/', '', 'assets']
+    ].each do |desc, opts, css_prefix, js_prefix, name, file_prefix|
+      it "should handle compiling assets, linking to them, and accepting requests for them when :compiled_digest_segment#{desc} is used" do
+        public_dir = File.join(pid_dir, 'public')
+        app.plugin :assets, {:compiled_digest_segment=>true, :public=>public_dir}.merge(opts)
+        app.compile_assets
+        File.file?(File.join(public_dir, "#{file_prefix}.css")).must_equal true
+        File.file?(File.join(public_dir, "#{file_prefix}.head.js")).must_equal true
+
+        css_digest, js_digest = app.assets_opts[:compiled].values_at('css', 'js.head')
+        css_path = "#{css_prefix}#{css_digest}/#{name}.css"
+        js_path = "#{js_prefix}#{js_digest}/#{name}.head.js"
+        html = body('/test')
+        html.scan(/<link/).length.must_equal 1
+        html[/href="([^"]+)"/, 1].must_equal css_path
+        html.scan(/<script/).length.must_equal 1
+        html[/src="([^"]+)"/, 1].must_equal js_path
+
+        css = body(css_path)
+        css.must_match(/color: ?red/)
+        css.must_match(/color: ?blue/)
+        js = body(js_path)
+        js.must_include('console.log')
+
+        # Digests for previous versions return the current version
+        body("#{css_prefix}0123abcdef/#{name}.css").must_equal css
+        body("#{js_prefix}0123abcdef/#{name}.head.js").must_equal js
+
+        status("#{css_prefix}#{name}.css").must_equal 404
+        status("#{css_prefix}not-hex/#{name}.css").must_equal 404
+        status("#{js_prefix}#{js_digest}/#{name}.js").must_equal 404
+        status("#{js_prefix}#{js_digest}/#{name}.other.js").must_equal 404
+      end
+    end
+
+    it 'should handle :compiled_digest_segment with :gzip' do
+      app.plugin :assets, :compiled_digest_segment=>true, :gzip=>true, :public=>File.join(pid_dir, 'public')
+      app.compile_assets
+      js_path = body('/test')[/src="([^"]+)"/, 1]
+      js = body(js_path)
+      js.must_include('console.log')
+      _, h, b = req(js_path, 'HTTP_ACCEPT_ENCODING'=>'deflate, gzip')
+      h[RodaResponseHeaders::CONTENT_ENCODING].must_equal 'gzip'
+      gunzip(b.join).must_equal js
+    end
+
+    it 'should handle :compiled_digest_segment with :compiled_asset_host' do
+      app.plugin :assets, :compiled_digest_segment=>true, :compiled_asset_host=>'https://cdn.example.com', :public=>File.join(pid_dir, 'public')
+      app.compile_assets
+      html = body('/test')
+      html.must_match %r{href="https://cdn\.example\.com/assets/[a-f0-9]{64}/app\.css"}
+      html.must_match %r{src="https://cdn\.example\.com/assets/[a-f0-9]{64}/app\.head\.js"}
+    end
+
+    it 'should handle :compiled_digest_segment with a multi-level hash' do
+      app.plugin :assets, :path=>pid_dir, :js_dir=>nil, :css_dir=>nil, :compiled_js_dir=>nil, :compiled_css_dir=>nil,
+        :css=>{:assets=>{:css=>%w'app.str raw.css'}}, :js=>{:assets=>{:js=>{:head=>'app.js'}}},
+        :compiled_digest_segment=>true, :public=>File.join(pid_dir, 'public')
+      app.compile_assets
+      app.route do |r|
+        r.assets
+        "#{assets([:css, :assets, :css])}\n#{assets([:js, :assets, :js, :head])}"
+      end
+      html = body
+      html =~ %r{href="(/assets/[a-f0-9]{64}/app\.assets\.css\.css)"}
+      body($1).must_match(/color: ?red/)
+      html =~ %r{src="(/assets/[a-f0-9]{64}/app\.assets\.js\.head\.js)"}
+      body($1).must_include('console.log')
+    end
+
     it 'should handle rendering assets, linking to them, and accepting requests for them when not compiling with a multi-level hash' do
       app.plugin :assets, :path=>pid_dir, :js_dir=>nil, :css_dir=>nil, :compiled_js_dir=>nil, :compiled_css_dir=>nil,
         :css=>{:assets=>{:css=>%w'app.str raw.css'}}, :js=>{:assets=>{:js=>{:head=>'app.js'}}}

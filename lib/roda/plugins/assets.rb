@@ -293,6 +293,10 @@ class Roda
     # +compiled_js_route+ :: Route under :prefix for compiled javscript assets (default: :compiled_js_dir)
     # +compiled_name+ :: Compiled file name prefix (default: 'app')
     # +compiled_path+ :: Path inside public folder in which compiled files are stored (default: :prefix)
+    # +compiled_digest_segment+ :: Include the digest for the compiled asset in a segment before the filename,
+    #                              instead of in the filename. The segment is ignored, allowing links from
+    #                              previous assets to still work after asset changes (similar to how
+    #                              +timestamp_paths+ works, but for compiled mode).
     # +css+ :: The files contain the CSS assets, or a hash to use asset groups.
     # +css_compressor+ :: Compressor callable to use for compressing CSS
     # +css_dir+ :: Directory name containing your css source, inside :path (default: 'css')
@@ -358,7 +362,7 @@ class Roda
       # Internal exception raised when a compressor cannot be found
       CompressorNotFound = Class.new(RodaError)
 
-      PLUGIN_ARGUMENTS = %i[add_suffix compiled_asset_host compiled_css_dir compiled_css_route compiled_js_dir compiled_js_route compiled_name compiled_path concat_only css css_compressor css_dir css_headers css_opts css_route dependencies early_hints group_subdirs gzip headers js js_compressor js_dir js_headers js_opts js_route path postprocessor prefix precompiled public relative_paths sri timestamp_paths].freeze
+      PLUGIN_ARGUMENTS = %i[add_suffix compiled_asset_host compiled_css_dir compiled_css_route compiled_digest_segment compiled_js_dir compiled_js_route compiled_name compiled_path concat_only css css_compressor css_dir css_headers css_opts css_route dependencies early_hints group_subdirs gzip headers js js_compressor js_dir js_headers js_opts js_route path postprocessor prefix precompiled public relative_paths sri timestamp_paths].freeze
       private_constant :PLUGIN_ARGUMENTS
 
       Config = Struct.new(*PLUGIN_ARGUMENTS, :compiled, :compiled_css_path, :compiled_css_prefix, :compiled_css_suffix, :compiled_js_path, :compiled_js_prefix, :compiled_js_suffix, :css_path, :css_prefix, :css_suffix, :expanded_dependencies, :js_path, :js_prefix, :js_suffix, :orig_opts)
@@ -490,8 +494,13 @@ class Roda
         # Used for URLs/routes
         opts[:js_prefix]           = sj.call(:prefix, :js_route)
         opts[:css_prefix]          = sj.call(:prefix, :css_route)
-        opts[:compiled_js_prefix]  = j.call(:prefix, :compiled_js_route, :compiled_name)
-        opts[:compiled_css_prefix] = j.call(:prefix, :compiled_css_route, :compiled_name)
+        if opts[:compiled_digest_segment]
+          opts[:compiled_js_prefix]  = sj.call(:prefix, :compiled_js_route)
+          opts[:compiled_css_prefix] = sj.call(:prefix, :compiled_css_route)
+        else
+          opts[:compiled_js_prefix]  = j.call(:prefix, :compiled_js_route, :compiled_name)
+          opts[:compiled_css_prefix] = j.call(:prefix, :compiled_css_route, :compiled_name)
+        end
         opts[:js_suffix]           = (opts[:add_suffix] ? '.js' : '').freeze
         opts[:css_suffix]          = (opts[:add_suffix] ? '.css' : '').freeze
 
@@ -596,7 +605,12 @@ class Roda
           suffix = ".#{dirs.join('.')}" if dirs
           key = "#{type}#{suffix}"
           unique_id = o[:compiled][key] = asset_digest(content)
-          path = "#{o[:"compiled_#{type}_path"]}#{suffix}.#{unique_id}.#{type}"
+          path = "#{o[:"compiled_#{type}_path"]}#{suffix}."
+          path = if o.compiled_digest_segment
+            "#{path}#{type}"
+          else
+            "#{path}#{unique_id}.#{type}"
+          end
           ::FileUtils.mkdir_p(File.dirname(path))
           ::File.open(path, 'wb'){|f| f.write(content)}
 
@@ -693,10 +707,10 @@ class Roda
           raise CompressorNotFound, "#{e.class}: #{e.message}", e.backtrace
         end
 
-        # Return a unique id for the given content.  By default, uses the
+        # Return a unique hex string for the given content.  By default, uses the
         # SHA256 hash of the content.  This method can be overridden to use
-        # a different digest type or to return a static string if you don't
-        # want to use a unique value.
+        # a different digest type or to return a static hex string if you don't
+        # want to use a unique value. 
         def asset_digest(content)
           algo = assets_config.sri || :sha256
           digest = begin
@@ -729,8 +743,14 @@ class Roda
 
           paths = if o.compiled
             relative_paths = false if o.compiled_asset_host
-            if ukey = _compiled_assets_hash(type, true)
-              ["#{o.compiled_asset_host}#{url_prefix}/#{o[:"compiled_#{stype}_prefix"]}.#{ukey}.#{stype}"]
+            segment = o.compiled_digest_segment
+            if ukey = _compiled_assets_hash(type, !segment)
+              if segment
+                group = ".#{dirs.join('.')}" if dirs && !dirs.empty?
+                ["#{o.compiled_asset_host}#{url_prefix}/#{o[:"compiled_#{stype}_prefix"]}#{ukey}/#{o.compiled_name}#{group}.#{stype}"]
+              else
+                ["#{o.compiled_asset_host}#{url_prefix}/#{o[:"compiled_#{stype}_prefix"]}.#{ukey}.#{stype}"]
+              end
             else
               []
             end
@@ -919,7 +939,12 @@ class Roda
 
         # A string for the asset filename for the asset type, key, and digest.
         def _asset_regexp(type, key, digest)
-          "#{key.sub(/\A#{type}/, '')}.#{digest}.#{type}"
+          key = key.sub(/\A#{type}/, '')
+          if roda_class.assets_config.compiled_digest_segment
+            "#{key}.#{type}"
+          else
+            "#{key}.#{digest}.#{type}"
+          end
         end
 
         # The regexp matcher to use for the given type.  This handles any asset groups
@@ -931,7 +956,8 @@ class Roda
               select{|k,_| k =~ /\A#{type}/}.
               map{|k, md| _asset_regexp(type, k, md)}
             return if assets.empty?
-            /#{o[:"compiled_#{type}_prefix"]}(#{Regexp.union(assets)})/
+            prefix = o[:"compiled_#{type}_prefix"]
+            /#{prefix}#{"\\h+/#{Regexp.escape(o.compiled_name.to_s)}" if o.compiled_digest_segment}(#{Regexp.union(assets)})/
           else
             return unless assets = o[type]
             assets = unnest_assets_hash(assets)

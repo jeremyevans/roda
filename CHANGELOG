@@ -1,5 +1,7 @@
 === master
 
+* Add support for assets :compiled_digest_segment plugin option (jeremyevans)
+
 * Change RodaPlugins.warn to include path and line number of first external caller (jeremyevans)
 
 * Improve type_routing plugin performance by storing configuration in struct instead of hash (jeremyevans)
