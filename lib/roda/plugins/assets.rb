@@ -279,68 +279,68 @@ class Roda
     # * Use indirection, such as an erb template that loads the external asset file,
     #   so that a file inside the assets path can reference files outside the assets path.
     #
-    # == Plugin Keyword Arguments
+    # == Plugin Options
     #
-    # +add_suffix+ :: Whether to append a .css or .js extension to asset routes in non-compiled mode
-    #                 (default: false)
-    # +compiled_asset_host+ :: The asset host to use for compiled assets.  Should include the protocol
-    #                          as well as the host (e.g. "https://cdn.example.com", "//cdn.example.com")
-    # +compiled_css_dir+ :: Directory name in which to store the compiled css file,
+    # +:add_suffix+ :: Whether to append a .css or .js extension to asset routes in non-compiled mode
+    #                  (default: false)
+    # +:compiled_asset_host+ :: The asset host to use for compiled assets.  Should include the protocol
+    #                           as well as the host (e.g. "https://cdn.example.com", "//cdn.example.com")
+    # +:compiled_css_dir+ :: Directory name in which to store the compiled css file,
+    #                        inside :compiled_path (default: nil)
+    # +:compiled_css_route+ :: Route under :prefix for compiled css assets (default: :compiled_css_dir)
+    # +:compiled_js_dir+ :: Directory name in which to store the compiled javascript file,
     #                       inside :compiled_path (default: nil)
-    # +compiled_css_route+ :: Route under :prefix for compiled css assets (default: :compiled_css_dir)
-    # +compiled_js_dir+ :: Directory name in which to store the compiled javascript file,
-    #                      inside :compiled_path (default: nil)
-    # +compiled_js_route+ :: Route under :prefix for compiled javscript assets (default: :compiled_js_dir)
-    # +compiled_name+ :: Compiled file name prefix (default: 'app')
-    # +compiled_path+ :: Path inside public folder in which compiled files are stored (default: :prefix)
-    # +compiled_digest_segment+ :: Include the digest for the compiled asset in a segment before the filename,
-    #                              instead of in the filename. The segment is ignored, allowing links from
-    #                              previous assets to still work after asset changes (similar to how
-    #                              +timestamp_paths+ works, but for compiled mode).
-    # +css+ :: The files contain the CSS assets, or a hash to use asset groups.
-    # +css_compressor+ :: Compressor callable to use for compressing CSS
-    # +css_dir+ :: Directory name containing your css source, inside :path (default: 'css')
-    # +css_headers+ :: A hash of additional headers for your rendered css files
-    # +css_opts+ :: Template options to pass to the render plugin (via :template_opts) when rendering css assets
-    # +css_route+ :: Route under :prefix for css assets (default: :css_dir)
-    # +dependencies+ :: A hash of dependencies for your asset files.  Keys should be paths to asset files,
-    #                   values should be arrays of paths your asset files depends on.  This is used to
-    #                   detect changes in your asset files.
-    # +early_hints+ :: Automatically send early hints for all assets.  Requires the early_hints plugin.
-    # +group_subdirs+ :: Whether a hash used in :css and :js options requires the assets for the
-    #                    related group are contained in a subdirectory with the same name (default: true)
-    # +gzip+ :: Store gzipped compiled assets files, and serve those to clients who accept gzip encoding.
-    # +headers+ :: A hash of additional headers for both js and css rendered files
-    # +js+ :: The files contain the javascript assets, or a hash to use assets groups.
-    # +js_compressor+ :: Compressor callable to use for compressing javascript
-    # +js_dir+ :: Directory name containing your javascript source, inside :path (default: 'js')
-    # +js_headers+ :: A hash of additional headers for your rendered javascript files
-    # +js_opts+ :: Template options to pass to the render plugin (via :template_opts) when rendering javascript assets
-    # +js_route+ :: Route under :prefix for javascript assets (default: :js_dir)
-    # +path+ :: Path to your asset source directory (default: 'assets').   Relative
-    #          paths will be considered relative to the application's :root option.
-    # +postprocessor+ :: A block which should accept three arguments (asset name, asset type,
-    #                    content). This block can be used to hook into the asset system and
-    #                    make your own modifications before the asset is served. If the asset
-    #                    is to be compiled, the block is called at compile time.
-    # +prefix+ :: Prefix for assets path in your URL/routes (default: 'assets')
-    # +precompiled+ :: Path to the compiled asset metadata file.  If the file exists, will use compiled
-    #                  mode using the metadata in the file.  If the file does not exist, will use
-    #                  non-compiled mode, but will write the metadata to the file if compile_assets is called.
-    # +public+ :: Path to your public folder, in which compiled files are placed (default: 'public').
-    #             Relative paths will be considered relative to the application's :root option.
-    # +relative_paths+ :: Use relative paths instead of absolute paths when setting up link and script tags for
-    #                     assets.
-    # +sri+ :: Enables subresource integrity when setting up references to compiled assets. The value should be
-    #          :sha256, :sha384, or :sha512 depending on which hash algorithm you want to use.  This changes the
-    #          hash algorithm that Roda will use when naming compiled asset files. The default is :sha256, you
-    #          can use nil to disable subresource integrity.
-    # +timestamp_paths+ :: Include the timestamp of assets in asset paths in non-compiled mode. Doing this can
-    #                      slow down development requests due to additional requests to get last modified times,
-    #                      but it will make sure the paths change in development when there are modifications,
-    #                      which can fix issues when using a caching proxy in non-compiled mode. This can also
-    #                      be specified as a string to use that string to separate the timestamp from the asset.
-    #                      By default, <tt>/</tt> is used as the separator if timestamp paths are enabled.
+    # +:compiled_js_route+ :: Route under :prefix for compiled javscript assets (default: :compiled_js_dir)
+    # +:compiled_name+ :: Compiled file name prefix (default: 'app')
+    # +:compiled_path+ :: Path inside public folder in which compiled files are stored (default: :prefix)
+    # +:compiled_digest_segment+ :: Include the digest for the compiled asset in a segment before the filename,
+    #                               instead of in the filename. The segment is ignored, allowing links from
+    #                               previous assets to still work after asset changes (similar to how
+    #                               +timestamp_paths+ works, but for compiled mode).
+    # +:css+ :: The files contain the CSS assets, or a hash to use asset groups.
+    # +:css_compressor+ :: Compressor callable to use for compressing CSS
+    # +:css_dir+ :: Directory name containing your css source, inside :path (default: 'css')
+    # +:css_headers+ :: A hash of additional headers for your rendered css files
+    # +:css_opts+ :: Template options to pass to the render plugin (via :template_opts) when rendering css assets
+    # +:css_route+ :: Route under :prefix for css assets (default: :css_dir)
+    # +:dependencies+ :: A hash of dependencies for your asset files.  Keys should be paths to asset files,
+    #                    values should be arrays of paths your asset files depends on.  This is used to
+    #                    detect changes in your asset files.
+    # +:early_hints+ :: Automatically send early hints for all assets.  Requires the early_hints plugin.
+    # +:group_subdirs+ :: Whether a hash used in :css and :js options requires the assets for the
+    #                     related group are contained in a subdirectory with the same name (default: true)
+    # +:gzip+ :: Store gzipped compiled assets files, and serve those to clients who accept gzip encoding.
+    # +:headers+ :: A hash of additional headers for both js and css rendered files
+    # +:js+ :: The files contain the javascript assets, or a hash to use assets groups.
+    # +:js_compressor+ :: Compressor callable to use for compressing javascript
+    # +:js_dir+ :: Directory name containing your javascript source, inside :path (default: 'js')
+    # +:js_headers+ :: A hash of additional headers for your rendered javascript files
+    # +:js_opts+ :: Template options to pass to the render plugin (via :template_opts) when rendering javascript assets
+    # +:js_route+ :: Route under :prefix for javascript assets (default: :js_dir)
+    # +:path+ :: Path to your asset source directory (default: 'assets').   Relative
+    #            paths will be considered relative to the application's :root option.
+    # +:postprocessor+ :: A block which should accept three arguments (asset name, asset type,
+    #                     content). This block can be used to hook into the asset system and
+    #                     make your own modifications before the asset is served. If the asset
+    #                     is to be compiled, the block is called at compile time.
+    # +:prefix+ :: Prefix for assets path in your URL/routes (default: 'assets')
+    # +:precompiled+ :: Path to the compiled asset metadata file.  If the file exists, will use compiled
+    #                   mode using the metadata in the file.  If the file does not exist, will use
+    #                   non-compiled mode, but will write the metadata to the file if compile_assets is called.
+    # +:public+ :: Path to your public folder, in which compiled files are placed (default: 'public').
+    #              Relative paths will be considered relative to the application's :root option.
+    # +:relative_paths+ :: Use relative paths instead of absolute paths when setting up link and script tags for
+    #                      assets.
+    # +:sri+ :: Enables subresource integrity when setting up references to compiled assets. The value should be
+    #           :sha256, :sha384, or :sha512 depending on which hash algorithm you want to use.  This changes the
+    #           hash algorithm that Roda will use when naming compiled asset files. The default is :sha256, you
+    #           can use nil to disable subresource integrity.
+    # +:timestamp_paths+ :: Include the timestamp of assets in asset paths in non-compiled mode. Doing this can
+    #                       slow down development requests due to additional requests to get last modified times,
+    #                       but it will make sure the paths change in development when there are modifications,
+    #                       which can fix issues when using a caching proxy in non-compiled mode. This can also
+    #                       be specified as a string to use that string to separate the timestamp from the asset.
+    #                       By default, <tt>/</tt> is used as the separator if timestamp paths are enabled.
     module Assets
       DEFAULTS = {
         :compiled_name    => 'app'.freeze,

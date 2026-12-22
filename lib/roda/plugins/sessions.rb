@@ -50,32 +50,32 @@ class Roda
     # and should be randomly generated.  The first 32 bytes are used as the secret for the
     # cipher, any remaining bytes are used for the secret for the HMAC.
     #
-    # = Optional Keyword Arguments
+    # = Options
     #
-    # +cookie_options+ :: Any cookie options to set on the session cookie. By default, uses
-    #                     <tt>httponly: true, path: '/', same_site: :lax</tt> so that the cookie is not accessible
-    #                     to javascript, allowed for all paths, and will not be used for cross-site non-GET requests.
-    #                     If the +:secure+ option is not present in the hash, then
-    #                     <tt>secure: true</tt> is also set if the request is made over HTTPS.  If this option is
-    #                     given, it will be merged into the default cookie options.
-    # +env_key+ :: The key in `env` where the session should be located. Defaults to <tt>"rack.session"</tt>, the
-    #              default key for sessions in Rack.
-    # +key+ :: The cookie name to use (default: <tt>'roda.session'</tt>)
-    # +max_idle_seconds+ :: The maximum number of seconds to allow since the session was last updated.
-    #                       Default is <tt>86400*7</tt> (7 days).  Can be set to nil to disable session idleness
-    #                       checks.
-    # +max_seconds+ :: The maximum number of seconds to allow for total session lifetime, starting with when
-    #                  the session was originally created.  Default is <tt>86400*30</tt> (30 days). Can be set to
-    #                  +nil+ to disable session lifetime checks.
-    # +old_secret+ :: The previous secret to use, allowing for secret rotation.  Must be a string of at least 64
-    #                 bytes if given.
-    # +pad_size+ :: Pad session data to a multiple of this many bytes (default: 32).  This can be between
-    #               2-4096 bytes, or +nil+ to disable padding.
-    # +parser+ :: The parser for the serialized session data (default: <tt>JSON.method(:parse)</tt>).
-    # :serializer :: The serializer for the session data (default +:to_json.to_proc+).
-    # :skip_within :: If the last update time for the session cookie is less than this number of seconds from the
-    #                 current time, and the session has not been modified, do not set a new session cookie
-    #                 (default: 3600).
+    # +:cookie_options+ :: Any cookie options to set on the session cookie. By default, uses
+    #                      <tt>httponly: true, path: '/', same_site: :lax</tt> so that the cookie is not accessible
+    #                      to javascript, allowed for all paths, and will not be used for cross-site non-GET requests.
+    #                      If the +:secure+ option is not present in the hash, then
+    #                      <tt>secure: true</tt> is also set if the request is made over HTTPS.  If this option is
+    #                      given, it will be merged into the default cookie options.
+    # +:env_key+ :: The key in `env` where the session should be located. Defaults to <tt>"rack.session"</tt>, the
+    #               default key for sessions in Rack.
+    # +:key+ :: The cookie name to use (default: <tt>'roda.session'</tt>)
+    # +:max_idle_seconds+ :: The maximum number of seconds to allow since the session was last updated.
+    #                        Default is <tt>86400*7</tt> (7 days).  Can be set to nil to disable session idleness
+    #                        checks.
+    # +:max_seconds+ :: The maximum number of seconds to allow for total session lifetime, starting with when
+    #                   the session was originally created.  Default is <tt>86400*30</tt> (30 days). Can be set to
+    #                   +nil+ to disable session lifetime checks.
+    # +:old_secret+ :: The previous secret to use, allowing for secret rotation.  Must be a string of at least 64
+    #                  bytes if given.
+    # +:pad_size+ :: Pad session data to a multiple of this many bytes (default: 32).  This can be between
+    #                2-4096 bytes, or +nil+ to disable padding.
+    # +:parser+ :: The parser for the serialized session data (default: <tt>JSON.method(:parse)</tt>).
+    # +:serializer+ :: The serializer for the session data (default +:to_json.to_proc+).
+    # +:skip_within+ :: If the last update time for the session cookie is less than this number of seconds from the
+    #                   current time, and the session has not been modified, do not set a new session cookie
+    #                   (default: 3600).
     #
     # = Not a Rack Middleware
     # 
