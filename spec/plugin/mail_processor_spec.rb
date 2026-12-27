@@ -91,6 +91,27 @@ describe "mail_processor plugin" do
     check{app.process_mail(new_mail{|m| m.body 'XID: 1234'})}.must_equal [:sb, '1234']
   end
 
+  it "does not match subject matchers if the mail has no subject" do
+    @processed = processed = []
+    app(:mail_processor) do |r|
+      r.handle_subject('Sub') do
+        processed << :s1
+      end
+      r.handle_subject(['Su', 'Si']) do
+        processed << :s2
+      end
+      r.handle_subject(//) do
+        processed << :s3
+      end
+      r.handle_body('Bod') do
+        processed << :b
+      end
+    end
+
+    check{app.process_mail(new_mail{|m| m.subject = nil})}.must_equal [:b]
+    check{app.process_mail(Mail.new("To: a@example.com\r\n\r\nBod"))}.must_equal [:b]
+  end
+
   it "supports processing Mail instances via the routing tree using header matchers" do
     @processed = processed = []
     app(:mail_processor) do |r|

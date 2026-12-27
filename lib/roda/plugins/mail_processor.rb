@@ -586,7 +586,8 @@ class Roda
 
         # Match the value against the mail subject.
         def match_subject(val)
-          _match_content(:subject, val, mail.subject)
+          return unless subject = mail.subject
+          _match_content(:subject, val, subject)
         end
 
         # Match the given address against all recipients in the mail.
