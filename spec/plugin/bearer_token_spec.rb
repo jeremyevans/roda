@@ -14,5 +14,8 @@ describe "bearer_token plugin" do
     body("HTTP_AUTHORIZATION" => "Bearer foo").must_equal 'foo'
     body("HTTP_AUTHORIZATION" => "bearer foo").must_equal 'foo'
     body("HTTP_AUTHORIZATION" => "BEArer foo").must_equal 'foo'
+    body("HTTP_AUTHORIZATION" => "Bearer  foo").must_equal 'foo'
+    body("HTTP_AUTHORIZATION" => "Bearer ").must_equal ''
+    body("HTTP_AUTHORIZATION" => "Bearer foo bar").must_equal ''
   end
 end
