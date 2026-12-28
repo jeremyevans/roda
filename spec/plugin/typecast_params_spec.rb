@@ -883,6 +883,24 @@ describe "typecast_params plugin" do
     end.must_equal("c"=>{"x"=>nil, "z"=>nil})
   end
 
+  it "#convert! with :skip_missing and :symbolize options should include present values" do
+    tp = tp()
+    tp.convert!(:skip_missing=>true, :symbolize=>true) do |ptp|
+      ptp.int(%w'a x')
+      ptp.array(:int, %w'b y')
+      ptp['c'].convert! do |stp|
+        stp.int(%w'd e z')
+      end
+    end.must_equal(:a=>1, :b=>[2, 3], :c=>{:d=>4, :e=>5})
+
+    tp.convert!(:symbolize=>true) do |ptp|
+      ptp.int(%w'a x')
+      ptp['c'].convert!(:skip_missing=>true) do |stp|
+        stp.int(%w'd z')
+      end
+    end.must_equal(:a=>1, :x=>nil, :c=>{:d=>4})
+  end
+
   it "#convert_each! should convert each entry in an array" do
     tp = tp('a[][b]=1&a[][c]=2&a[][b]=3&a[][c]=4')
     tp['a'].convert_each! do |tp0|

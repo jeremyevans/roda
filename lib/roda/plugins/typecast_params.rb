@@ -1021,11 +1021,9 @@ class Roda
           when String
             v = process(meth, key, default, type)
 
-            if @capture
+            if @capture && (!@skip_missing || @obj.has_key?(key))
               key = key.to_sym if symbolize?
-              if !@skip_missing || @obj.has_key?(key)
-                @params[key] = v
-              end
+              @params[key] = v
             end
 
             v
