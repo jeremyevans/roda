@@ -296,7 +296,8 @@ class Roda
     # +:compiled_digest_segment+ :: Include the digest for the compiled asset in a segment before the filename,
     #                               instead of in the filename. The segment is ignored, allowing links from
     #                               previous assets to still work after asset changes (similar to how
-    #                               +timestamp_paths+ works, but for compiled mode).
+    #                               +timestamp_paths+ works, but for compiled mode). This disables
+    #                               subresource integrity for the compiled assets.
     # +:css+ :: The files contain the CSS assets, or a hash to use asset groups.
     # +:css_compressor+ :: Compressor callable to use for compressing CSS
     # +:css_dir+ :: Directory name containing your css source, inside :path (default: 'css')
@@ -496,6 +497,7 @@ class Roda
         opts[:js_prefix]           = sj.call(:prefix, :js_route)
         opts[:css_prefix]          = sj.call(:prefix, :css_route)
         if opts[:compiled_digest_segment]
+          opts[:sri]                 = nil
           opts[:compiled_js_prefix]  = sj.call(:prefix, :compiled_js_route)
           opts[:compiled_css_prefix] = sj.call(:prefix, :compiled_css_route)
         else

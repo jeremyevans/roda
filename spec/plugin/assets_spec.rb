@@ -641,6 +641,7 @@ END
         css_path = "#{css_prefix}#{css_digest}/#{name}.css"
         js_path = "#{js_prefix}#{js_digest}/#{name}.head.js"
         html = body('/test')
+        html.wont_include ' integrity="'
         html.scan(/<link/).length.must_equal 1
         html[/href="([^"]+)"/, 1].must_equal css_path
         html.scan(/<script/).length.must_equal 1
