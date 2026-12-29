@@ -73,13 +73,15 @@ describe "error_email plugin" do
     email[:host].must_equal 'foo.bar.com'
   end
 
-  it "handles error messages with new lines" do
-    app.route do |r|
-      raise "foo\nbar\nbaz" rescue error_email($!)
-      'e'
+  ["\n", "\r", "\r\n"].each do |line_end|
+    it "handles error messages with #{line_end.inspect}" do
+      app.route do |r|
+        raise "foo#{line_end}bar#{line_end}baz" rescue error_email($!)
+        'e'
+      end
+      body('rack.input'=>rack_input).must_equal 'e'
+      email[:message].must_match %r{From: f\r\nSubject: RuntimeError: foo\r\n bar\r\n baz\r\nTo: t\r\n\r\n}
     end
-    body('rack.input'=>rack_input).must_equal 'e'
-    email[:message].must_match %r{From: f\r\nSubject: RuntimeError: foo\r\n bar\r\n baz\r\nTo: t\r\n\r\n}
   end
 
   it "adds :prefix option to subject line" do

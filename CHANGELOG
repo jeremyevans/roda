@@ -1,5 +1,7 @@
 === master
 
+* Treat CR without LF the same as LF when processing headers in the error_email plugin (zachariah-mithani, jeremyevans)
+
 * Fix bearer_token plugin to handle multiple spaces after Bearer and reject empty tokens or tokens containing spaces (baimocn, jeremyevans) (#448)
 
 * Make typecast_params convert! skip_missing and symbolize arguments work together (amalsaidov) (#447)

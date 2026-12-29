@@ -143,7 +143,7 @@ END
           email_opts = self.class.error_email_opts
           headers = email_opts[:default_headers].call(email_opts, exception)
           headers = headers.merge(email_opts[:headers])
-          headers = headers.map{|k,v| "#{k}: #{v.gsub(/\r?\n/m, "\r\n ")}"}.sort.join("\r\n")
+          headers = headers.map{|k,v| "#{k}: #{v.gsub(/\r\n|\r|\n/, "\r\n ")}"}.sort.join("\r\n")
           body = email_opts[:body].call(self, exception)
           "#{headers}\r\n\r\n#{body}"
         end
