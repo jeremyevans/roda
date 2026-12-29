@@ -1,5 +1,7 @@
 === master
 
+* Fix r.is_exactly and r.on_branch in optimized_string_matchers plugin returning the remaining path if the request is not handled (7a6163)
+
 * Treat CR without LF the same as LF when processing headers in the error_email plugin (zachariah-mithani, jeremyevans)
 
 * Fix bearer_token plugin to handle multiple spaces after Bearer and reject empty tokens or tokens containing spaces (baimocn, jeremyevans, 7a6163) (#448, #450)
