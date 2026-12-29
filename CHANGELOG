@@ -1,5 +1,7 @@
 === master
 
+* Make typecast_params convert! skip_missing and symbolize arguments work together (amalsaidov) (#447)
+
 * Avoid race conditions in callbacks when using async streaming in the streaming plugin (jeremyevans)
 
 * Add support for assets :compiled_digest_segment plugin option (jeremyevans)
