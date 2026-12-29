@@ -206,6 +206,23 @@ class Roda
     #     m.deliver
     #   end
     #   
+    # If routing raises a StandardError exception other than UnhandledMail, you can use the
+    # +exception_mail+ hook, which is called with the exception.  This can happen for mail
+    # that the mail library cannot decode, as well as for bugs in the routing tree.
+    #
+    # The default is to reraise the exception.  With +process_mailbox+, that leaves the mail in
+    # the mailbox and does not process the mail after it.  If the hook does not raise,
+    # +process_mailbox+ deletes the mail and continues with the next mail, so make sure to save
+    # the mail and report the exception in the hook:
+    #
+    #   MailProcessor.exception_mail do |exception|
+    #     # raise by default
+    #
+    #     # Save the mail for manual review using Sequel
+    #     DB[:exception_mail].insert(message: Sequel.blob(mail.raw_source),
+    #       error: "#{exception.class}: #{exception.message}")
+    #   end
+    #
     # Finally, for all processed mail, regardless of whether it was handled or not,
     # there is an +after_mail+ hook, which can be used to archive all processed mail:
     #
@@ -216,10 +233,11 @@ class Roda
     #     DB[:received_mail].insert(message: mail.encoded)
     #   end
     #
-    # The +after_mail+ hook is called after the +handled_mail+ or +unhandled_mail+ hook
-    # is called, even if routing, the +handled_mail+ hook, or the +unhandled_mail+ hook
-    # raises an exception.  The +handled_mail+ and +unhandled_mail+ hooks are not called
+    # The +after_mail+ hook is called after the +handled_mail+, +unhandled_mail+, or
+    # +exception_mail+ hook is called, even if routing or one of those hooks raises an
+    # exception.  The +handled_mail+ and +unhandled_mail+ hooks are not called
     # if an exception is raised during routing (other than for UnhandledMail exceptions).
+    # The +exception_mail+ hook is not called for exceptions raised by other hooks.
     #
     # = Extracting Text from Mail
     #
@@ -308,6 +326,8 @@ class Roda
               scope.process_mail
             rescue UnhandledMail
               scope.unhandled_mail_hook
+            rescue => e
+              scope.exception_mail_hook(e)
             else
               scope.handled_mail_hook
             end
@@ -354,7 +374,7 @@ class Roda
           nil
         end
 
-        %w'after_mail handled_mail unhandled_mail'.each do |meth|
+        %w'after_mail exception_mail handled_mail unhandled_mail'.each do |meth|
           class_eval(<<-END, __FILE__, __LINE__+1)
             def #{meth}(&block)
               define_method(:#{meth}_hook, &block)
@@ -415,6 +435,13 @@ class Roda
         # handled or not.  Does nothing by default.
         def after_mail_hook
           nil
+        end
+
+        # Hook called with the exception if a StandardError exception other than
+        # UnhandledMail is raised during mail processing. Reraises the exception
+        # by default.
+        def exception_mail_hook(exception)
+          raise exception
         end
 
         # Hook called after processing a mail, when the mail was handled.

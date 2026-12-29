@@ -358,6 +358,90 @@ describe "mail_processor plugin" do
     proc{app.process_mail(new_mail{|m| m.subject 'Si'})}.must_raise Roda::RodaError
   end
 
+  it "calls exception_mail block with exception for StandardError exceptions raised during routing" do
+    @processed = processed = []
+    error = nil
+    app(:mail_processor) do |r|
+      r.handle_to('a@example.com') do
+        processed << :t
+      end
+      r.handle_to('b@example.com') do
+        raise error
+      end
+    end
+    app.handled_mail do
+      processed << :h
+    end
+    app.unhandled_mail do
+      processed << :uh
+    end
+    app.exception_mail do |e|
+      processed << :e << e << mail.to.first
+    end
+    app.after_mail do
+      processed << :a
+    end
+    b_mail = new_mail{|m| m.to 'b@example.com'}
+
+    check{app.process_mail(new_mail)}.must_equal [:t, :h, :a]
+    check{app.process_mail(new_mail{|m| m.to 'd@example.com'})}.must_equal [:uh, :a]
+
+    error = ArgumentError.new("foo")
+    check{app.process_mail(b_mail)}.must_equal [:e, error, 'b@example.com', :a]
+
+    error = Roda::RodaPlugins::MailProcessor::UnhandledMail.new("foo")
+    check{app.process_mail(b_mail)}.must_equal [:uh, :a]
+
+    error = NotImplementedError.new("foo")
+    check{proc{app.process_mail(b_mail)}.must_raise NotImplementedError}.must_equal [:a]
+  end
+
+  it "reraises exceptions raised during routing by default" do
+    app(:mail_processor) do |r|
+      raise ArgumentError, "foo"
+    end
+    proc{app.process_mail(new_mail)}.must_raise(ArgumentError).message.must_equal "foo"
+  end
+
+  it "does not call exception_mail block for exceptions raised by other hooks" do
+    @processed = processed = []
+    app(:mail_processor) do |r|
+      r.handle_to('a@example.com'){}
+    end
+    app.handled_mail do
+      raise "foo"
+    end
+    app.exception_mail do |e|
+      processed << :e
+    end
+    app.after_mail do
+      processed << :a
+    end
+    check{proc{app.process_mail(new_mail)}.must_raise RuntimeError}.must_equal [:a]
+    check{proc{app.process_mail(new_mail{|m| m.to 'd@example.com'})}.must_raise Roda::RodaPlugins::MailProcessor::UnhandledMail}.must_equal [:a]
+  end
+
+  it "continues processing mailbox after exception_mail hook is called" do
+    @processed = processed = []
+    app(:mail_processor) do |r|
+      r.handle_to('a@example.com') do
+        processed << :to_a
+      end
+      raise "foo"
+    end
+    mails = [new_mail{|m| m.to 'b@example.com'}, new_mail]
+
+    Mail::TestRetriever.emails = mails.dup
+    check{proc{app.process_mailbox}.must_raise RuntimeError}.must_equal []
+
+    app.exception_mail do |e|
+      processed << e.message
+    end
+    Mail::TestRetriever.emails = mails.dup
+    check{app.process_mailbox}.must_equal ['foo', :to_a]
+    Mail::TestRetriever.emails.must_equal []
+  end
+
   it "supports processing retrieved mail from a mailbox via the routing tree" do
     @processed = processed = []
     app(:mail_processor) do |r|

@@ -1,5 +1,7 @@
 === master
 
+* Add exception_mail hook to mail_processor plugin, called with StandardError exceptions raised during routing (7a6163)
+
 * Do not raise in mail_processor plugin matchers for repeated or empty headers, unknown content transfer encodings, and addresses without a domain (7a6163)
 
 * Treat CR without LF the same as LF when processing headers in the error_email plugin (zachariah-mithani, jeremyevans)
