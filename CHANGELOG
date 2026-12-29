@@ -1,8 +1,10 @@
 === master
 
-* Add exception_mail hook to mail_processor plugin, called with StandardError exceptions raised during routing (7a6163)
+* Fix r.is_exactly and r.on_branch in optimized_string_matchers plugin returning the remaining path if the request is not handled (7a6163) (#452)
 
-* Do not raise in mail_processor plugin matchers for repeated or empty headers, unknown content transfer encodings, and addresses without a domain (7a6163)
+* Add exception_mail hook to mail_processor plugin, called with StandardError exceptions raised during routing (7a6163) (#451)
+
+* Do not raise in mail_processor plugin matchers for repeated or empty headers, unknown content transfer encodings, and addresses without a domain (7a6163) (#451)
 
 * Treat CR without LF the same as LF when processing headers in the error_email plugin (zachariah-mithani, jeremyevans)
 

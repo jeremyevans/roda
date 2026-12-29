@@ -40,4 +40,47 @@ describe "optimized_string_matchers plugin" do
     body('/e/f/').must_equal 'ee'
     body('/e/fe').must_equal 'ee'
   end
+
+  it "should not use remaining path as response body if is_exactly does not match" do
+    app(:optimized_string_matchers) do |r|
+      r.on_branch "a" do
+        r.is_exactly "b" do
+          "b"
+        end
+      end
+
+      r.is_exactly "c" do
+        "c"
+      end
+    end
+
+    body('/a/b').must_equal 'b'
+    body('/c').must_equal 'c'
+    %w'/a /a/b/ /a/b/c /a/c /c/ /c/d /d'.each do |path|
+      status(path).must_equal 404
+      body(path).must_equal ''
+    end
+  end
+
+  it "should not use remaining path as response body when using pass plugin" do
+    app(:bare) do
+      plugin :optimized_string_matchers
+      plugin :pass
+
+      route do |r|
+        r.is_exactly "a" do
+          r.pass
+        end
+
+        r.on_branch "b" do
+          r.pass
+        end
+      end
+    end
+
+    %w'/a /a/c /b /b/c'.each do |path|
+      status(path).must_equal 404
+      body(path).must_equal ''
+    end
+  end
 end

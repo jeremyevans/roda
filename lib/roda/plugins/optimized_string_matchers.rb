@@ -32,6 +32,7 @@ class Roda
           if _match_string(s)
             always{yield}
             @remaining_path = rp
+            nil
           end
         end
 
@@ -43,6 +44,7 @@ class Roda
               always{yield}
             end
             @remaining_path = rp
+            nil
           end
         end
       end
