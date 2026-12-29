@@ -141,6 +141,92 @@ describe "mail_processor plugin" do
     check{app.process_mail(new_mail{|m| m.header['X-Test2'] = 'foo 3'})}.must_equal [:x4, '3']
   end
 
+  it "does not match body and text matchers if the mail has an unknown content transfer encoding" do
+    @processed = processed = []
+    app(:mail_processor) do |r|
+      r.handle_body('Bod') do
+        processed << :b
+      end
+      r.handle_text(/Bod/) do
+        processed << :t
+      end
+      r.handle do
+        processed << :f
+      end
+    end
+
+    check{app.process_mail(Mail.new("To: a@example.com\r\nContent-Transfer-Encoding: 7bit\r\n\r\nBod"))}.must_equal [:b]
+    check{app.process_mail(Mail.new("To: a@example.com\r\nContent-Transfer-Encoding: foo\r\n\r\nBod"))}.must_equal [:f]
+  end
+
+  it "uses first header for header matchers if the header is repeated" do
+    @processed = processed = []
+    app(:mail_processor) do |r|
+      r.handle_header('X-Test', '1') do
+        processed << :x1
+      end
+      r.handle_header('X-Test', ['2', '3']) do |v|
+        processed << :x2 << v
+      end
+      r.handle_header('X-Test', /(4)/) do |v|
+        processed << :x3 << v
+      end
+      r.handle_header('X-Test') do |v|
+        processed << :x4 << v
+      end
+    end
+
+    check{app.process_mail(Mail.new("X-Test: 1\r\nX-Test: 2\r\n\r\nBod"))}.must_equal [:x1]
+    check{app.process_mail(Mail.new("X-Test: 2\r\nX-Test: 1\r\n\r\nBod"))}.must_equal [:x2, '2']
+    check{app.process_mail(Mail.new("X-Test: 4\r\nX-Test: 1\r\n\r\nBod"))}.must_equal [:x3, '4']
+    check{app.process_mail(Mail.new("X-Test: 5\r\nX-Test: 1\r\n\r\nBod"))}.must_equal [:x4, '5']
+  end
+
+  it "does not match header matchers with a value if the header is empty" do
+    @processed = processed = []
+    app(:mail_processor) do |r|
+      r.handle_header('X-Test', 'Foo') do
+        processed << :x1
+      end
+      r.handle_header('X-Test', ['Foo', 'Bar']) do
+        processed << :x2
+      end
+      r.handle_header('X-Test', /Foo/) do
+        processed << :x3
+      end
+      r.handle_header('X-Test') do
+        processed << :x4
+      end
+    end
+
+    check{app.process_mail(Mail.new("X-Test:\r\n\r\nBod"))}.must_equal [:x4]
+  end
+
+  it "does not match address matchers if the address does not have a domain" do
+    @processed = processed = []
+    app(:mail_processor) do |r|
+      [:from, :to, :cc, :rcpt].each do |meth|
+        r.send(meth, 'a@example.com') do
+          processed << meth << 1
+        end
+        r.send(meth, ['a@example.com', 'b@example.com']) do
+          processed << meth << 2
+        end
+        r.send(meth, /example/) do
+          processed << meth << 3
+        end
+      end
+      r.handle do
+        processed << :f
+      end
+    end
+    app.rcpt('a@example.com', /example/) do |r|
+      processed << :rcpt
+    end
+
+    check{app.process_mail(Mail.new("From: Foo <foo>\r\nTo: Bar <bar>\r\nCc: Baz <baz>\r\n\r\nBod"))}.must_equal [:f]
+  end
+
   it "calls unhandled_mail block for email not handled by a routing block" do
     @processed = processed = []
     app(:mail_processor) do |r|

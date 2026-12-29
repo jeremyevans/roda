@@ -129,7 +129,8 @@ class Roda
     # called with a key and not a value, it matches if a header matching the key is present
     # in the message, yielding the header value.  If the matcher is called with a key and a
     # value, it matches if a header matching the key is present and the header value matches
-    # the value given, using the same criteria as the content matchers.
+    # the value given, using the same criteria as the content matchers.  If the header is
+    # repeated, only the first one is used.
     #
     # In all cases for matchers, if a string is given and matches, the match block is called without
     # arguments.  If an array of strings is given, and one of the strings matches,
@@ -525,6 +526,9 @@ class Roda
         # strings (case insensitive match of any string), or regexp
         # (normal regexp match).
         def _match_address(field, val, addresses)
+          # mail uses nil for some addresses without a domain
+          addresses = addresses.compact
+
           case val
           when String
             addresses.any?{|a| address_match?(a, val)}
@@ -579,9 +583,12 @@ class Roda
           end
         end
 
-        # Match the value against the full mail body.
+        # Match the value against the full mail body. Does not match if the
+        # mail uses an unknown Content-Transfer-Encoding.
         def match_body(val)
           _match_content(:body, val, mail.body.decoded)
+        rescue Mail::UnknownEncodingType
+          nil
         end
 
         # Match the value against the mail subject.
@@ -595,20 +602,25 @@ class Roda
           _match_address(:rcpt, address, scope.mail_recipients)
         end
 
-        # Match the value against the extracted mail text.
+        # Match the value against the extracted mail text. Does not match if the
+        # mail uses an unknown Content-Transfer-Encoding.
         def match_text(val)
           _match_content(:text, val, scope.mail_text)
+        rescue Mail::UnknownEncodingType
+          nil
         end
 
         # Match against a header specified by key with the given
-        # value (which may be nil).
+        # value (which may be nil). Uses the first header if the header
+        # is repeated.
         def match_header((key, value))
           return unless content = mail.header[key]
+          content = content.first if content.is_a?(Array)
           decoded = content.decoded
 
           if value.nil?
             @captures << decoded
-          else
+          elsif decoded
             _match_content(:header, value, decoded)
           end
         end

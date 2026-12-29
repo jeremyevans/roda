@@ -1,5 +1,7 @@
 === master
 
+* Do not raise in mail_processor plugin matchers for repeated or empty headers, unknown content transfer encodings, and addresses without a domain (7a6163)
+
 * Treat CR without LF the same as LF when processing headers in the error_email plugin (zachariah-mithani, jeremyevans)
 
 * Fix bearer_token plugin to handle multiple spaces after Bearer and reject empty tokens or tokens containing spaces (baimocn, jeremyevans, 7a6163) (#448, #450)
