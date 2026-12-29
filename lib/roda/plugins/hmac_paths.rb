@@ -106,11 +106,10 @@ class Roda
     #   hmac_path('/widget/1', params: {foo: 'bar'})
     #   # => "/fe8d03f9572d5af6c2866295bd3c12c2ea11d290b1cbd016c3b68ee36a678139/p/widget/1?foo=bar"
     #
-    # For GET requests, which cannot have request bodies, that is sufficient to ensure that the
-    # submitted params are exactly as specified. However, POST requests can have request bodies,
-    # and request body params override query string params in +r.params+.  So if you are using
-    # this for POST requests (or other HTTP verbs that can have request bodies), use +r.GET+
-    # instead of +r.params+ to specifically check query string parameters.
+    # This only checks the query string. Requests can also have request bodies (including GET
+    # requests), and request body params override query string params in +r.params+.  So always
+    # use +r.GET+ (or +typecast_query_params+ if using the typecast_params plugin) instead of
+    # +r.params+ to access the params checked by the HMAC.
     #
     # The generated paths can be timestamped, so that they are only valid until a given time
     # or for a given number of seconds after they are generated, using the +valid_until+ or +seconds+
