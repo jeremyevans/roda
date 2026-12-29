@@ -26,7 +26,7 @@ class Roda
               token.strip!(" ")
             else
               token.sub!(/\A +/, "")
-              token.sub!(/ +\z/, "")
+              token.sub!(/(?<! ) +\z/, "")
             end
             token unless /\s/.send(METHOD, token)
           end
