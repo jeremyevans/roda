@@ -24,9 +24,11 @@ class Roda
             token = auth[7, 100000000]
             if USE_STRIP
               token.strip!(" ")
+            # simplecov:disable
             else
               token.sub!(/\A +/, "")
               token.sub!(/(?<! ) +\z/, "")
+            # simplecov:enable
             end
             token unless /\s/.send(METHOD, token)
           end
