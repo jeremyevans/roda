@@ -146,6 +146,9 @@ class Roda
           case authorized_host
           when Array
             authorized_host.any?{|auth_host| host_authorized?(host, auth_host)}
+          when String
+            # Host names are case insensitive.
+            authorized_host.downcase == host.downcase
           else
             authorized_host === host
           end
