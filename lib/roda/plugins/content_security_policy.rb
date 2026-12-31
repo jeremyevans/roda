@@ -146,6 +146,7 @@ class Roda
             else
               @opts[setting] = args.freeze
             end
+            @header_value = nil
             nil
           end
 
@@ -159,6 +160,7 @@ class Roda
               else
                 @opts[setting] = args.freeze
               end
+              @header_value = nil
             end
             nil
           end
@@ -180,6 +182,7 @@ class Roda
             else
               @opts.delete(setting)
             end
+            @header_value = nil
 
             nil
           end

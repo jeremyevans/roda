@@ -187,4 +187,21 @@ describe "content_security_policy plugin" do
     # Don't include updates before the error
     header(RodaResponseHeaders::CONTENT_SECURITY_POLICY, '/a').must_equal "default-src 'self'; img-src 'self' example.com; style-src 'sha256-abc'; "
   end
+
+  it "reflects changes made after the header value has been calculated" do
+    app(:bare) do
+      plugin :content_security_policy do |csp|
+        csp.default_src :none
+      end
+
+      route do |r|
+        content_security_policy.header_value
+        content_security_policy.default_src :self
+        content_security_policy.add_img_src :self
+        content_security_policy.block_all_mixed_content
+        ''
+      end
+    end
+    header(RodaResponseHeaders::CONTENT_SECURITY_POLICY).must_equal "default-src 'self'; img-src 'self'; block-all-mixed-content; "
+  end
 end

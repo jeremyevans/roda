@@ -172,4 +172,20 @@ describe "permissions_policy plugin" do
     # Don't include updates before the error
     header(RodaResponseHeaders::PERMISSIONS_POLICY, '/a').must_equal 'fullscreen=(self), camera=(self "https://example.com"), midi=()'
   end
+
+  it "reflects changes made after the header value has been calculated" do
+    app(:bare) do
+      plugin :permissions_policy do |pp|
+        pp.camera :none
+      end
+
+      route do |r|
+        permissions_policy.header_value
+        permissions_policy.camera :self
+        permissions_policy.add_fullscreen :self
+        ''
+      end
+    end
+    header(RodaResponseHeaders::PERMISSIONS_POLICY).must_equal 'camera=(self), fullscreen=(self)'
+  end
 end

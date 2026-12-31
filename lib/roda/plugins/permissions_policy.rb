@@ -149,6 +149,7 @@ class Roda
             else
               @opts[setting] = option_value(args)
             end
+            @header_value = nil
             nil
           end
 
@@ -165,6 +166,7 @@ class Roda
               else
                 @opts[setting] = option_value(args)
               end
+              @header_value = nil
             end
             nil
           end
