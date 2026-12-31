@@ -50,20 +50,23 @@ class Roda
     # For applications supporting arbitrary subdomains, you can use a regexp. If using
     # a regexp, make sure you use <tt>\A<tt> and <tt>\z</tt> in your regexp, and restrict
     # the allowed characters to the minimum required, otherwise you can potentionally
-    # introduce a security issue:
+    # introduce a security issue. You should probably make the regexp case insensitive
+    # as well, since hostnames should be considered case insensitive:
     #
-    #   plugin :host_authorization, /\A[-0-9a-f]+\.example\.com\z/
+    #   plugin :host_authorization, /\A[-0-9a-f]+\.example\.com\z/i
     #
     # For applications with more complex requirements, you can use a proc.  Similarly
     # to the regexp case, the proc should be aware the host contains user-submitted
-    # values, and not assume it is in any particular format:
+    # values, and not assume it is in any particular format or case:
     #
     #   plugin :host_authorization, proc{|host| ExternalService.allowed_host?(host)}
     #
+    # If a string values is passed as the host argument, the host is authorized if
+    # the string matches case insensitively.
     # If an array of values is passed as the host argument, the host is authorized if
-    # it matches any value in the array.  Otherwise, host authorization checks use the
-    # <tt>===</tt> method, which is why it works for strings, regexps, and procs.
-    # It can also work with arbitrary objects that support <tt>===</tt>.
+    # it matches any value in the array case insensitively.  Otherwise, host
+    # authorization checks use the <tt>===</tt> method, which is why it works for
+    # regexps and procs. It can also work with arbitrary objects that support <tt>===</tt>.
     #
     # For security reasons, only the +Host+ header is checked by default.  If you are
     # sure that your application is being run behind a forwarding proxy that sets the
@@ -147,8 +150,8 @@ class Roda
           when Array
             authorized_host.any?{|auth_host| host_authorized?(host, auth_host)}
           when String
-            # Host names are case insensitive.
-            authorized_host.downcase == host.downcase
+            # RODA4: Switch to casecmp?
+            authorized_host.casecmp(host) == 0
           else
             authorized_host === host
           end

@@ -1,5 +1,7 @@
 === master
 
+* Make host_authorization plugin use case-insensitive comparison for host strings (baimocn, jeremyevans) (#453)
+
 * Fix r.is_exactly and r.on_branch in optimized_string_matchers plugin returning the remaining path if the request is not handled (7a6163) (#452)
 
 * Add exception_mail hook to mail_processor plugin, called with StandardError exceptions raised during routing (7a6163) (#451)

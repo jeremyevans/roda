@@ -26,11 +26,16 @@ describe "host_authorization plugin" do
     status('HTTP_HOST'=>'foo.example.com').must_equal 200
     status('HTTP_HOST'=>'bar.example.com').must_equal 403
 
-    app.plugin :host_authorization, /\A(foo|bar)\.example\.com\z/
+    app.plugin :host_authorization, %w'FOO.EXAMPLE.COM'
+    status('HTTP_HOST'=>'foo.example.com').must_equal 200
+    status('HTTP_HOST'=>'bar.example.com').must_equal 403
+
+    app.plugin :host_authorization, /\A(foo|bar)\.example\.com\z/i
     status.must_equal 403
     body.must_equal ''
     status('HTTP_HOST'=>'foo.example.com').must_equal 200
     status('HTTP_HOST'=>'bar.example.com').must_equal 200
+    status('HTTP_HOST'=>'BAR.example.com').must_equal 200
     status('HTTP_HOST'=>'baz.example.com').must_equal 403
 
     app.plugin :host_authorization, %w'foo.example.com bar.example.com'
