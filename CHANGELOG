@@ -1,5 +1,7 @@
 === master
 
+* Make additional_render_engines plugin work with :engine_opts (jeremyevans)
+
 * Convert :engine render option to string when looking up in :engine_opts (jeremyevans)
 
 * Support changing content security policy or permissions policy after header value is set (baimocn) (#454)

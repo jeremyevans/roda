@@ -45,14 +45,22 @@ class Roda
         # using each of the render engines, in order, returning
         # the first path that exists. If no template path exists for the
         # default any or any additional engines, return the original path.
+        #
+        # Note that this mutates opts if opts is not frozen in order to set
+        # the :engine option for the :engine that was used if the default
+        # path that would be used is not a file.
         def template_path(opts)
           orig_path = super
 
           unless File.file?(orig_path)
+            opts = opts.dup if opts.frozen?
+            orig_engine = opts[:engine]
             self.class.additional_render_engines.each do |engine|
-              path = super(opts.merge(:engine=>engine))
+              opts[:engine] = engine
+              path = super
               return path if File.file?(path)
             end
+            opts[:engine] = orig_engine
           end
 
           orig_path
