@@ -1,5 +1,7 @@
 === master
 
+* Convert :engine render option to string when looking up in :engine_opts (jeremyevans)
+
 * Support changing content security policy or permissions policy after header value is set (baimocn) (#454)
 
 * Make host_authorization plugin use case-insensitive comparison for host strings (baimocn, jeremyevans) (#453)

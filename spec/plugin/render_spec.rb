@@ -1210,5 +1210,18 @@ describe ":render plugin :escape option" do
     body('/a').must_equal '<> &lt;&gt;'
     body('/b').must_equal '0&lt;&gt; <>'
   end
+
+  it "should escape with :escape=>String plugin option and :path and :engine render option" do
+    app(:bare) do
+      plugin :render, :views=>"spec/views", :escape=>'erubi'
+
+      route do |r|
+        render(:path=>"./spec/views/about.erb", :locals=>{:title => "R&B"}, :layout_opts=>{:locals=>{:title=>"Home"}}, :engine=>r.query_string.to_sym)
+      end
+    end
+
+    body.must_equal "<h1>R&B</h1>\n"
+    body("QUERY_STRING"=>"erubi").must_equal "<h1>R&amp;B</h1>\n"
+  end
 end
 end

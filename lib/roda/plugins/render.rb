@@ -59,8 +59,10 @@ class Roda
     #                            created with the current content of the file.
     # +:engine+ :: The tilt engine to use for rendering, also the default file extension for
     #              templates, defaults to <tt>'erb'</tt>.
-    # +:engine_opts+ :: The tilt options to use per template engine.  Keys are
-    #                   engine strings, values are hashes of template options.
+    # +:engine_opts+ :: The tilt options to use per specified template +:engine+.  Keys are
+    #                   engine strings, values are hashes of template options. This allows you to use
+    #                   different options for the same underlying Tilt template class by specifying
+    #                   different +:engine+ options when calling +render+/+view+.
     # +:escape+ :: Use Erubi as the ERB template engine, and enable escaping by default,
     #              which makes <tt><%= %></tt> escape output and  <tt><%== %></tt> not escape output.
     #              If given, sets the <tt>escape: true</tt> option for all template engines, which
@@ -84,6 +86,7 @@ class Roda
     # +:content+ :: Only respected by +view+, provides the content to render
     #              inside the layout, instead of rendering a template to get
     #              the content.
+    # +:engine+ :: Override the engine for the template render, should be a string or symbol.
     # +:inline+ :: Use the value given as the template code, instead of looking for template code in
     #              a file. In general, it is best to avoid this option as it cannot be optimized in
     #              the same manner as template code in a file.
@@ -91,7 +94,10 @@ class Roda
     # +:path+ :: Use the value given as the full pathname for the file, instead
     #            of using the +:views+ and +:engine+ option in combination with the
     #            template name. When this is provided, Roda does not check the path is inside the
-    #            allowed paths, so only use this option if the path is trusted.
+    #            allowed paths, so only use this option if the path is trusted. Roda does not
+    #            attempt to parse this path to determine the engine. By default, the +:engine_opts+
+    #            for the default engine will be used, unless the +:engine+ option is specified to
+    #            override it.
     # +:scope+ :: The object in which context to evaluate the template.  By
     #            default, this is the Roda instance.
     # +:template+ :: Provides the name of the template to use.  This allows you
@@ -936,7 +942,7 @@ class Roda
             klass = self.class
             render_config = klass.render_config
             template_opts = render_config.template_opts
-            if engine_opts = render_config.engine_opts[opts[:engine]]
+            if engine_opts = render_config.engine_opts[opts[:engine].to_s]
               template_opts = template_opts.merge(engine_opts)
             end
             if current_template_opts = opts[:template_opts]
