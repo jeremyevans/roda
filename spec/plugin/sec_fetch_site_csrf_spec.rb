@@ -111,6 +111,14 @@ describe "sec_fetch_site_csrf plugin" do
     body("REQUEST_METHOD"=>'POST').must_equal '/2'
   end
 
+  it "keeps allow options when reconfiguring plugin" do
+    sec_fetch_site_app(:allow_same_site=>true, :allow_missing=>true)
+    app.plugin(:sec_fetch_site_csrf, :csrf_failure=>:empty_403)
+    body("REQUEST_METHOD"=>'POST', 'HTTP_SEC_FETCH_SITE'=>'same-site').must_equal 'allowed'
+    body("REQUEST_METHOD"=>'POST').must_equal 'allowed'
+    req("REQUEST_METHOD"=>'POST', 'HTTP_SEC_FETCH_SITE'=>'cross-site').must_equal [403, {RodaResponseHeaders::CONTENT_TYPE=>'text/html', RodaResponseHeaders::CONTENT_LENGTH=>'0'}, []]
+  end
+
   it "raises Error if configuring plugin with invalid :csrf_failure option" do
     proc{sec_fetch_site_app(:csrf_failure=>:foo)}.must_raise Roda::RodaError
   end

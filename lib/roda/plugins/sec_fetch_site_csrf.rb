@@ -90,9 +90,9 @@ class Roda
         options = app.opts[:sec_fetch_site_csrf] = (app.sec_fetch_site_csrf_opts || DEFAULTS).merge(opts)
 
         allowed_values = options[:allowed_values] = ["same-origin"]
-        allowed_values << "same-site" if opts[:allow_same_site]
-        allowed_values << "none" if opts[:allow_none]
-        allowed_values << nil if opts[:allow_missing]
+        allowed_values << "same-site" if options[:allow_same_site]
+        allowed_values << "none" if options[:allow_none]
+        allowed_values << nil if options[:allow_missing]
         allowed_values.freeze
 
         if block
