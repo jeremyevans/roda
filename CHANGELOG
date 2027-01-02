@@ -1,5 +1,7 @@
 === master
 
+* Respect previously configured options when reconfiguring sec_fetch_site_csrf plugin (baimocn) (#455)
+
 * Make additional_render_engines plugin work with :engine_opts (jeremyevans)
 
 * Convert :engine render option to string when looking up in :engine_opts (jeremyevans)
